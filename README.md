@@ -1,8 +1,3 @@
-# claude-buddy-pip-ol-pal
-my buddy made in claude that claude named pip
-
-
-
 PIP - the little cloud buddy
 ============================
 
@@ -22,6 +17,8 @@ WHAT'S IN HERE
   buddy\install-mac-linux.sh  One-step install for Mac and Linux
   buddy\pip-phone.html        Pip's phone page (games, food, gas, outfits...) used everywhere
   buddy\pip-festive.json      Holiday outfits and dates   (+ pip-festive.ps1, pip_festive.py, make-watch-festive.ps1)
+  buddy\pip-friends.ps1       Reads news from other widgets you allow (how it works: PIP-LINK.md)
+  buddy\pip-music.ps1         Notices Spotify playing, so Pip can dance (Windows)
   buddy\pip-jokes.txt         Pip's jokes - add your own lines
   buddy\pip-q20.json          Pip's Q20 brain - he adds to it when you stump him
   buddy\pip-hangman.txt       Hangman words - add your own lines
@@ -30,7 +27,7 @@ WHAT'S IN HERE
   buddy\watch\PipWatch\       Firmware for the Waveshare ESP32-S3-Touch-LCD-1.28 watch
 
 Left out on purpose (Pip makes fresh ones on each computer): the home address, security
-"known good" lists, settings, jokes already told, gas prices and saved stories.
+"known good" lists, settings, friends and their keys, jokes already told, gas prices and saved stories.
 
 
 WINDOWS
@@ -182,6 +179,23 @@ FRIENDS (other widgets, like the watering timer; Windows, Mac and Linux)
 Both sides must allow it: turn on sharing in the other widget and copy its Pip key, then Pip -> Friends ->
 Add a friend. Pip reads its news once a minute and can't control it. Untick Allowed to stop.
 A widget needs to support Pip link first: see PIP-LINK.md. Keys stay in pip-friends.json on this computer.
+
+HOME HUB (optional, a separate project that isn't in this zip)
+If you run the home hub on the same PC as Windows Pip, the hub's Pip copies his colour, outfit and
+background by itself. For house news on the desktop: open the hub, sign in as a thermostat admin, choose
+Share with Pip, and enter the address and key it shows in Pip -> Friends -> Add a friend. News only
+updates while someone who is signed in has the hub page showing on a screen.
+
+ROCK OUT TO SPOTIFY (Windows; off until you tick Pip -> Rock out to Spotify)
+While Spotify plays, Pip puts on headphones, dances on a stage with spotlights, music notes and an
+equalizer, and shows the song. If the sound comes out of this PC, he hops on the beat and the bars follow
+how loud it is. If it plays on another device (a Jam on your phone or a speaker), he keeps his own beat.
+He reads only the Spotify window's title and its volume level on this PC: no account, nothing sent anywhere.
+The Spotify app must be open on this PC.
+
+GUARD ON WINDOWS: Pip -> Guard -> Mark changes as safe tells Pip you recognise the recent changes. It also
+clears threats Defender has already caught, so look at Windows Security > Protection history first. New
+threats still show, and so does Defender or the firewall being off.
 
 DICE GAMES (in Games; on Windows: Games -> Dice, Letters, Magic, Yacht & 10,000..., which opens in your browser)
   Dice      Tap d4, d6, d8, d10, d12, d20 or d100 to fill the tray (up to 6, any mix), add or take away a
