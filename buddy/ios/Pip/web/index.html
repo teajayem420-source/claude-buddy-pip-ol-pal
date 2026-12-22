@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pip">
+<meta name="theme-color" content="#1d2747">
+<title>Pip</title>
+<style>
+  :root { --ink: #1f3a2e; --soft: #5f7a6c; --card: #ffffff; --bg: #eef6f1; --mint: #6cc79a; --mint-d: #2b5d46; --line: #d6e6dc; --warn: #b54a4a; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); padding: env(safe-area-inset-top) 12px 24px; }
+  main { max-width: 460px; margin: 0 auto; }
+  #stage { position: relative; margin: 12px auto 0; width: 100%; }
+  canvas { width: 100%; image-rendering: pixelated; border-radius: 16px; display: block; }
+  #bubble { margin: 10px auto 0; background: var(--card); border: 1.5px solid var(--mint); border-radius: 12px; padding: 10px 14px; min-height: 44px; font-size: 16px; text-align: center; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  button { font: inherit; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 12px; padding: 12px 6px; min-height: 48px; }
+  button:active { transform: scale(0.97); }
+  button.primary { background: var(--mint-d); color: #fff; border-color: var(--mint-d); }
+  button:disabled { opacity: 0.4; }
+  .panel { background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 14px; margin-top: 12px; }
+  .panel h2 { font-size: 17px; margin: 0 0 8px; }
+  .row { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+  .row > * { flex: 1; }
+  input[type=text], input[type=tel], input[type=number] { font: inherit; padding: 10px; border: 1.5px solid var(--line); border-radius: 10px; width: 100%; }
+  ul.list { list-style: none; margin: 0; padding: 0; }
+  ul.list li { padding: 10px 2px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; }
+  ul.list li:last-child { border-bottom: 0; }
+  .muted { color: var(--soft); font-size: 14px; }
+  .err { color: var(--warn); font-size: 14px; min-height: 18px; }
+  .word { font-family: Consolas, Menlo, monospace; font-size: 26px; letter-spacing: 3px; text-align: center; margin: 10px 0; word-break: break-word; }
+  .letters { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+  .letters button { padding: 8px 0; min-height: 40px; }
+  .letters button.hit { background: #c0e6c8; } .letters button.miss { background: #f0c8c8; }
+  .story { font-family: Georgia, serif; font-size: 18px; line-height: 1.5; min-height: 54px; }
+  .hidden { display: none; }
+  .gi { border-left: 4px solid var(--line); padding: 8px 10px; margin: 8px 0; background: #f7faf8; border-radius: 0 10px 10px 0; }
+  .gi.high { border-color: var(--warn); background: #fbf0f0; } .gi.warn { border-color: #d9a23a; background: #fcf6ea; }
+  .gi p { margin: 4px 0 6px; font-size: 14px; } .gi button { min-height: 36px; padding: 6px 10px; }
+  .oklist { margin: 6px 0 0; padding-left: 0; list-style: none; font-size: 14px; color: var(--soft); } .oklist li::before { content: '\2713  '; color: var(--mint-d); }
+  a { color: var(--mint-d); }
+  .dice, .tray { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0; min-height: 40px; align-items: center; }
+  .die { width: 54px; height: 54px; display: block; } .die.small { width: 40px; height: 40px; }
+  .die.spin { animation: wob 0.5s ease-out; }
+  @keyframes wob { 0% { transform: rotate(-30deg) scale(0.7); } 60% { transform: rotate(15deg) scale(1.1); } 100% { transform: none; } }
+  button.dieBtn { padding: 3px; min-height: 0; border-radius: 12px; } button.dieBtn.held { background: #cfe9d9; border-color: var(--mint-d); border-width: 2.5px; }
+  .dicepick { grid-template-columns: repeat(3, 1fr); } .dicepick button { padding: 4px; min-height: 0; display: flex; flex-direction: column; align-items: center; font-size: 13px; }
+  .total { font-size: 34px; font-weight: 700; text-align: center; }
+  table.card { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  table.card th, table.card td { padding: 4px 2px; border-bottom: 1px solid var(--line); text-align: center; }
+  table.card th { font-weight: 600; overflow: hidden; text-overflow: ellipsis; max-width: 60px; white-space: nowrap; } table.card th.cur { color: var(--mint-d); text-decoration: underline; }
+  table.card td:first-child { text-align: left; white-space: nowrap; } table.card tr.sub td { color: var(--soft); background: #f7faf8; }
+  table.card button { min-height: 30px; padding: 2px 8px; background: #fff7d6; border-color: #e3c75a; }
+  .magic { display: flex; justify-content: center; margin: 10px 0; } .magic svg { width: 210px; height: 210px; } .magic.spin svg { animation: shake 0.9s; }
+  @keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-10px) rotate(-8deg); } 40% { transform: translateX(10px) rotate(8deg); } 60% { transform: translateX(-8px) rotate(-5deg); } 80% { transform: translateX(6px); } }
+  details summary { cursor: pointer; margin-top: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <div id="pair" class="panel hidden">
+    <h2>Pair with Pip</h2>
+    <p class="muted">On your PC, click Pip, then <b>Phone link</b>. Type the 6-digit code it shows.</p>
+    <div class="row"><input id="code" type="tel" inputmode="numeric" maxlength="6" placeholder="123456"><button class="primary" id="pairBtn">Pair</button></div>
+    <div class="err" id="pairErr"></div>
+  </div>
+
+  <div id="app" class="hidden">
+    <div id="stage"><canvas id="pip" width="256" height="208"></canvas></div>
+    <div id="bubble">Hi!</div>
+    <div class="grid">
+      <button id="bJoke">Tell me a joke</button>
+      <button id="bFood">Food nearby</button>
+      <button id="bGas">Gas nearby</button>
+      <button id="bGames">Games</button>
+      <button id="bOutfit">Outfits</button>
+      <button id="bWave">Wave at Pip</button>
+      <button id="bBg" style="grid-column: span 2">Backgrounds</button>
+      <button id="bGuard">Guard</button>
+    </div>
+    <div id="panel"></div>
+    <p class="muted" style="text-align:center;margin-top:18px">Tip: add this page to your home screen to use Pip like an app.</p>
+  </div>
+</main>
+
+<script>window.PIP_LOCAL = {"festive": {"about": ["Pip's festive outfits. The desktop widget and status line read this file; run make-watch-festive.ps1 to copy it into the watch firmware.", "when: every = same day each year (MM-DD); dates = list of first days (YYYY-MM-DD); easter = days after Easter Sunday. days = how many days in a row.", "Moon-based dates (Eid, Diwali, Holi, Vesak, Gurpurab...) can differ by a day between communities: fix any date here.", "art: rows of pixels. at 'pip' = drawn on Pip (x 0-21, y 0-15 is his body; negative y is above his head); at 'scene' = fixed in the sky. '.' = empty, other letters use colors.", "effect: fall (things drifting down), twinkle (sparkles) or aura (power-up glow). sky: day, sunny or night."], "skins_about": "Pip's buddies in other colours (Outfits > Colours). name and say = what he's called and his hello. body = fill, edge, highlight; stripes = rainbow rows top to bottom. under = soft shadow on his belly. face = eyes, mouth and feet. No id = his natural mint green.", "skins": [{"id": "marshmallow", "name": "Sumo", "say": "I'm Sumo! Big, white and extra fluffy.", "body": ["f3f7fb", "c6d2dd", "ffffff"], "under": "e1e8ef", "face": "3d4a5c"}, {"id": "cherry", "name": "Rick", "say": "Rick here. Cool, calm and cherry red.", "body": ["ef7a73", "c9524d", "f8aaa4"], "face": "6e1e22"}, {"id": "tangerine", "name": "Hip", "say": "Hip, hip, hooray! It's Hip!", "body": ["f6a35a", "d4803a", "fbc994"], "face": "6b3612"}, {"id": "lemon", "name": "Zip", "say": "Zip! Zippy and zesty!", "body": ["f4d65c", "cfb23c", "faea9c"], "face": "6a5414"}, {"id": "blueberry", "name": "Sip", "say": "Sip here. Fancy a drizzle?", "body": ["62aaea", "4387c6", "98caf5"], "face": "1b3b66"}, {"id": "indigo", "name": "Kip", "say": "Kip here... *yawn* nap time?", "body": ["7474dc", "5454b2", "a0a0ee"], "face": "1e1e58"}, {"id": "lavender", "name": "Steve", "say": "Hey. I'm Steve.", "body": ["bb8de2", "9868c2", "d8b9f2"], "face": "4a2468"}, {"id": "prism", "name": "Dave", "say": "Dave! Every colour at once!", "stripes": ["e8605a", "f2a541", "f5d547", "66bb6a", "4fa3e0", "8f6bd6"], "face": "33334a"}], "events": [{"id": "newyear", "name": "New Year", "say": "Happy New Year!", "sky": "night", "when": {"every": "12-31", "days": 2}, "art": [{"at": "pip", "x": 12, "y": -3, "rows": ["..y..", "..p..", ".pbp.", ".ppp.", "pbpbp"], "colors": {"y": "f5c842", "p": "e8605a", "b": "4fa3e0"}}], "effect": {"type": "fall", "colors": ["e8605a", "f5c842", "4fa3e0", "66bb6a", "b38ce8"]}}, {"id": "lunarnewyear", "name": "Lunar New Year", "say": "Happy Lunar New Year!", "sky": "night", "when": {"dates": ["2026-02-17", "2027-02-06", "2028-01-26", "2029-02-13", "2030-02-03"], "days": 3}, "art": [{"at": "pip", "x": 22, "y": 7, "rows": ["..k..", ".rrr.", "rrrrr", "rkrkr", "rrrrr", ".rrr.", "..y.."], "colors": {"k": "c8a03a", "r": "d63a3a", "y": "f5c842"}}, {"at": "pip", "x": -5, "y": 8, "rows": ["..k..", ".rrr.", "rrrrr", "rkrkr", "rrrrr", ".rrr.", "..y.."], "colors": {"k": "c8a03a", "r": "d63a3a", "y": "f5c842"}}], "effect": {"type": "fall", "colors": ["d63a3a", "f5c842"]}}, {"id": "valentines", "name": "Valentine's Day", "say": "Happy Valentine's Day!", "sky": "sunny", "when": {"every": "02-14", "days": 1}, "art": [{"at": "pip", "x": 22, "y": 9, "rows": [".r.r.", "rrrrr", "rrrrr", ".rrr.", "..r.."], "colors": {"r": "e8507a"}}], "effect": {"type": "fall", "colors": ["f4a6c0", "e8507a"]}}, {"id": "eidfitr", "name": "Eid al-Fitr", "say": "Eid Mubarak!", "sky": "night", "when": {"dates": ["2026-03-20", "2027-03-10", "2028-02-27", "2029-02-15", "2030-02-05"], "days": 2}, "art": [{"at": "pip", "x": 22, "y": 8, "rows": ["..k..", ".kkk.", "kyyyk", "kyyyk", "kkkkk", "..k.."], "colors": {"k": "c8a03a", "y": "fff2a8"}}, {"at": "scene", "x": 2, "y": 1, "rows": [".yy...", "y....y", "y.....", ".yy..."], "colors": {"y": "f3efd0"}}], "effect": {"type": "twinkle", "colors": ["fff6c8", "f5c842"]}}, {"id": "eidadha", "name": "Eid al-Adha", "say": "Eid Mubarak!", "sky": "night", "when": {"dates": ["2026-05-27", "2027-05-16", "2028-05-05", "2029-04-24", "2030-04-13"], "days": 2}, "art": [{"at": "pip", "x": 22, "y": 8, "rows": ["..k..", ".kkk.", "kyyyk", "kyyyk", "kkkkk", "..k.."], "colors": {"k": "c8a03a", "y": "fff2a8"}}, {"at": "scene", "x": 2, "y": 1, "rows": [".yy...", "y....y", "y.....", ".yy..."], "colors": {"y": "f3efd0"}}], "effect": {"type": "twinkle", "colors": ["fff6c8", "f5c842"]}}, {"id": "mar10", "name": "MAR10 Day", "say": "Happy MAR10 Day! Game on!", "sky": "day", "when": {"every": "03-10", "days": 1}, "art": [{"at": "pip", "x": -1, "y": 8, "rows": [".b.....................b.", "b.......................b", ".bbb.......hbh.......bbb.", "...bbbbhbbbbbbbbbhbbbb...", ".....bbbbbbb.bbbbbbb.....", "........bbbb.bbbb........"], "colors": {"b": "5a3a22", "h": "8a5a3a"}}, {"at": "pip", "x": 22, "y": 10, "rows": [".kkk.", "kdkak", "dddkk", "kdkbk", "kk.kk"], "colors": {"k": "444a55", "d": "c8d0d8", "a": "e8605a", "b": "4fa3e0"}}], "effect": {"type": "twinkle", "colors": ["f5c842", "ffe27a"]}}, {"id": "holi", "name": "Holi", "say": "Happy Holi!", "sky": "sunny", "when": {"dates": ["2026-03-04", "2027-03-22", "2028-03-11", "2029-03-01", "2030-03-20"], "days": 1}, "art": [{"at": "pip", "x": 3, "y": 4, "rows": ["pp.......yy.....", "p..........y....", "................", "..........bb....", "g.........b.....", "gg............pp"], "colors": {"p": "e8509a", "y": "f5c842", "b": "4fa3e0", "g": "5cc85c"}}], "effect": {"type": "fall", "colors": ["e8509a", "f5c842", "4fa3e0", "5cc85c", "b38ce8"]}}, {"id": "piday", "name": "Pi Day", "say": "Happy Pi Day! 3.14159...", "sky": "day", "when": {"every": "03-14", "days": 1}, "art": [{"at": "pip", "x": 22, "y": 9, "rows": ["ppppp", ".p.p.", ".p.p.", ".p..p"], "colors": {"p": "4fa3e0"}}]}, {"id": "stpatricks", "name": "St. Patrick's Day", "say": "Happy St. Patrick's Day!", "sky": "sunny", "when": {"every": "03-17", "days": 1}, "art": [{"at": "pip", "x": 22, "y": 9, "rows": [".g.g.", "ggggg", ".ggg.", "..g..", "..g.."], "colors": {"g": "3fae4f"}}]}, {"id": "nowruz", "name": "Nowruz", "say": "Happy Nowruz!", "sky": "sunny", "when": {"every": "03-20", "days": 1}, "art": [{"at": "pip", "x": 22, "y": 10, "rows": ["g.g.g", "ggggg", "ggggg", "kkkkk", ".kkk."], "colors": {"g": "5cc85c", "k": "c8a03a"}}]}, {"id": "passover", "name": "Passover", "say": "Happy Passover!", "sky": "day", "when": {"dates": ["2026-04-02", "2027-04-22", "2028-04-11", "2029-03-31", "2030-04-18"], "days": 2}, "art": [{"at": "pip", "x": 22, "y": 10, "rows": ["ttttt", "tdtdt", "ttttt", "tdtdt", "ttttt"], "colors": {"t": "e8cf9a", "d": "b08a4a"}}]}, {"id": "easter", "name": "Easter", "say": "Happy Easter!", "sky": "sunny", "when": {"easter": 0, "days": 1}, "art": [{"at": "pip", "x": 8, "y": -4, "rows": ["ww....ww", "wp....pw", "wp....pw", "wp....pw", "ww....ww", "ww....ww", "ww....ww"], "colors": {"w": "f4f4f4", "p": "f4a6c0"}}, {"at": "pip", "x": 22, "y": 11, "rows": [".pp.", "pyyp", "pppp", ".pp."], "colors": {"p": "b38ce8", "y": "f5c842"}}]}, {"id": "vaisakhi", "name": "Vaisakhi", "say": "Happy Vaisakhi!", "sky": "sunny", "when": {"every": "04-14", "days": 1}, "art": [{"at": "pip", "x": 22, "y": 9, "rows": ["y.y.y", "y.y.y", ".yyy.", "..b..", ".y.y.", "y...y"], "colors": {"y": "e8b84a", "b": "8a5a2a"}}]}, {"id": "starwars", "name": "Star Wars Day", "say": "Happy Star Wars Day!", "sky": "night", "when": {"every": "05-04", "days": 1}, "art": [{"at": "pip", "x": 0, "y": 0, "rows": ["......................", "......................", "............gggg......", "......ggggggssssg.....", ".....gwwsssgsssssg....", ".....gwssssgsssssg....", "....gslssssgsssssg....", "...gsvvvvvvvvvvvvsg...", "..gsv............vsg..", ".gssv............vssg.", ".gssv............vssg.", ".gssv............vssg.", ".gsssvvvvvvvvvvvvsssg.", "..gssssssgsgsgsssssg..", "...gggggggggggggggg..."], "colors": {"g": "7a8390", "s": "c8d0d8", "w": "f4f8fb", "v": "2a3240", "l": "e8605a"}}, {"at": "pip", "x": 23, "y": 1, "rows": ["c", "c", "c", "c", "c", "c", "c", "c", "c", "h", "h"], "colors": {"c": "7ff0ff", "h": "9aa0a8"}}], "effect": {"type": "twinkle", "colors": ["fff6c8", "c8e8ff"]}}, {"id": "gokuday", "name": "Goku Day", "say": "Happy Goku Day! Power up!", "sky": "sunny", "when": {"every": "05-09", "days": 1}, "art": [{"at": "pip", "x": 3, "y": 6, "rows": ["rrrrrrrrrrrrrrrr....", "................rr..", "..................rr"], "colors": {"r": "d63a3a"}}], "effect": {"type": "aura", "colors": ["f5c842", "fff2a8"]}}, {"id": "vesak", "name": "Vesak", "say": "Happy Vesak!", "sky": "night", "when": {"dates": ["2027-05-20", "2028-05-08", "2029-05-27", "2030-05-17"], "days": 1}, "art": [{"at": "pip", "x": 22, "y": 11, "rows": ["..p..", "p.p.p", "ppppp", ".ggg."], "colors": {"p": "f4a6c0", "g": "4a8f42"}}], "effect": {"type": "twinkle", "colors": ["fff6c8", "f5c842"]}}, {"id": "canadaday", "name": "Canada Day", "say": "Happy Canada Day!", "sky": "sunny", "when": {"every": "07-01", "days": 1}, "art": [{"at": "pip", "x": 22, "y": 9, "rows": ["..r..", "r.r.r", "rrrrr", ".rrr.", "..r.."], "colors": {"r": "d63a3a"}}], "effect": {"type": "fall", "colors": ["d63a3a", "f4f4f4"]}}, {"id": "roshhashanah", "name": "Rosh Hashanah", "say": "Shana Tova!", "sky": "day", "when": {"dates": ["2026-09-12", "2027-10-02", "2028-09-21", "2029-09-10", "2030-09-28"], "days": 2}, "art": [{"at": "pip", "x": 22, "y": 10, "rows": ["..g..", ".rrr.", "rrrrr", "rrrrr", ".r.r."], "colors": {"g": "4a8f42", "r": "d63a3a"}}, {"at": "pip", "x": -5, "y": 11, "rows": [".kkk.", "yyyyy", "yyyyy", ".yyy."], "colors": {"k": "c8a03a", "y": "f5b830"}}]}, {"id": "diwali", "name": "Diwali", "say": "Happy Diwali!", "sky": "night", "when": {"dates": ["2026-11-08", "2027-10-29", "2028-10-17", "2029-11-05", "2030-10-26"], "days": 1}, "art": [{"at": "pip", "x": 22, "y": 10, "rows": ["..y..", ".yoy.", "..y..", "bbbbb", ".bbb."], "colors": {"y": "f5c842", "o": "e8892c", "b": "c8742c"}}, {"at": "pip", "x": -5, "y": 11, "rows": ["..y..", ".yoy.", "..y..", "bbbbb", ".bbb."], "colors": {"y": "f5c842", "o": "e8892c", "b": "c8742c"}}], "effect": {"type": "twinkle", "colors": ["f5c842", "ffe27a", "e8892c"]}}, {"id": "halloween", "name": "Halloween", "say": "Happy Halloween!", "sky": "night", "when": {"every": "10-31", "days": 1}, "art": [{"at": "pip", "x": 8, "y": -4, "rows": ["......kk....", ".....kkk....", "....kkkk....", "...kkkkkk...", "...oooooo...", "dddddddddddd"], "colors": {"k": "8a5ab8", "o": "e8892c", "d": "6a3a98"}}, {"at": "pip", "x": 22, "y": 10, "rows": ["..g..", ".ooo.", "oyoyo", "ooooo", ".ooo."], "colors": {"g": "4a8f42", "o": "e8892c", "y": "f5c842"}}], "effect": {"type": "twinkle", "colors": ["e8892c", "b38ce8"]}}, {"id": "gurpurab", "name": "Guru Nanak Gurpurab", "say": "Happy Gurpurab!", "sky": "night", "when": {"dates": ["2026-11-24", "2027-11-14", "2028-11-02", "2029-11-21", "2030-11-10"], "days": 1}, "art": [{"at": "pip", "x": 22, "y": 10, "rows": ["..y..", ".yoy.", "..y..", "bbbbb", ".bbb."], "colors": {"y": "f5c842", "o": "e8892c", "b": "c8742c"}}, {"at": "pip", "x": -5, "y": 11, "rows": ["..y..", ".yoy.", "..y..", "bbbbb", ".bbb."], "colors": {"y": "f5c842", "o": "e8892c", "b": "c8742c"}}], "effect": {"type": "twinkle", "colors": ["f5c842", "ffe27a"]}}, {"id": "hanukkah", "name": "Hanukkah", "say": "Happy Hanukkah!", "sky": "night", "when": {"dates": ["2026-12-05", "2027-12-25", "2028-12-13", "2029-12-02", "2030-12-21"], "days": 8}, "art": [{"at": "pip", "x": 22, "y": 9, "rows": ["..s..", ".bbb.", "bbwbb", "bbbbb", ".bbb.", "..b.."], "colors": {"s": "9aa0a8", "b": "3a6fd6", "w": "f4f4f4"}}], "effect": {"type": "twinkle", "colors": ["f4f4f4", "8fc1ff", "f5c842"]}}, {"id": "christmas", "name": "Christmas", "say": "Merry Christmas!", "sky": "night", "when": {"every": "12-24", "days": 3}, "art": [{"at": "pip", "x": 9, "y": -3, "rows": [".......ww.", "......rww.", "....rrrr..", "...rrrrr..", "..rrrrrrr.", ".wwwwwwwww"], "colors": {"r": "d63a3a", "w": "f4f4f4"}}], "effect": {"type": "fall", "colors": ["f4f4f4", "e8f2ff"]}}]}, "q20": {"about": "Pip's 20 Questions brain. Each thing has one letter per question, in order: y = yes, n = no, ? = depends or don't know. Pip adds things and questions here when you teach him.", "questions": [{"id": "animal", "text": "Is it an animal?"}, {"id": "mammal", "text": "Is it a mammal?"}, {"id": "pet", "text": "Do people keep it as a pet?"}, {"id": "water", "text": "Does it live in or near water?"}, {"id": "fly", "text": "Can it fly?"}, {"id": "big", "text": "Is it bigger than a person?"}, {"id": "eat", "text": "Can you eat it?"}, {"id": "sweet", "text": "Is it sweet?"}, {"id": "fruitveg", "text": "Is it a fruit or a vegetable?"}, {"id": "electric", "text": "Does it use electricity or batteries?"}, {"id": "ride", "text": "Can you ride in it or on it?"}, {"id": "home", "text": "Would you usually find it inside a home?"}, {"id": "kitchen", "text": "Would you find it in a kitchen?"}, {"id": "handheld", "text": "Can you hold it in one hand?"}, {"id": "wild", "text": "Does it live or grow in the wild?"}, {"id": "legs4", "text": "Does it have four legs?"}, {"id": "plant", "text": "Is it a plant, or does it grow on one?"}, {"id": "outdoors", "text": "Is it usually outdoors?"}, {"id": "metal", "text": "Is it mostly made of metal?"}, {"id": "screen", "text": "Does it have a screen?"}, {"id": "farm", "text": "Would you find it on a farm?"}, {"id": "dangerous", "text": "Can it be dangerous?"}, {"id": "noise", "text": "Does it make noise?"}, {"id": "wheels", "text": "Does it have wheels?"}, {"id": "cold", "text": "Is it cold, or found in cold places?"}, {"id": "toy", "text": "Is it something people play with?"}, {"id": "wear", "text": "Do people wear it?"}, {"id": "green", "text": "Is it usually green?"}, {"id": "round", "text": "Is it round?"}, {"id": "imaginary", "text": "Is it imaginary, or from myths and legends?"}, {"id": "character", "text": "Is it a character from a story, show or movie?"}, {"id": "starwars", "text": "Is it from Star Wars?"}, {"id": "startrek", "text": "Is it from Star Trek?"}, {"id": "superhero", "text": "Is it a superhero or comic book character?"}, {"id": "villain", "text": "Is it a villain (one of the bad guys)?"}, {"id": "powers", "text": "Does it have special powers, or use the Force?"}, {"id": "robot", "text": "Is it a robot, droid or android?"}, {"id": "ship", "text": "Is it a spaceship or space station?"}, {"id": "saber", "text": "Does it use a lightsaber?"}, {"id": "cape", "text": "Does it wear a cape?"}, {"id": "marvel", "text": "Is it from Marvel?"}, {"id": "dc", "text": "Is it from DC Comics?"}, {"id": "mask", "text": "Does it wear a mask or helmet?"}, {"id": "alien", "text": "Is it an alien (not from Earth)?"}, {"id": "paranormal", "text": "Is it paranormal, a cryptid or a spooky creature (like ghosts or Bigfoot)?"}], "items": [{"name": "a dog", "a": "yyynnnnnnnnynnnynnnnynynnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a cat", "a": "yyynnnnnnnnynnnynnnnnnynnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a horse", "a": "yynnnynnnnynnnnynynnynynnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a cow", "a": "yynnnyynnnnnnnnynynnynynnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a chicken", "a": "ynnnnnynnnnnnnnnnynnynynnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a goldfish", "a": "ynyynnnnnnnynynnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a shark", "a": "ynnynynnnnnnnnynnynnnynnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a whale", "a": "yynynynnnnnnnnynnynnnnynnnnnnnnnnnnnnnnnnnnnn"}, {"name": "an eagle", "a": "ynnnynnnnnnnnnynnynnnyynnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a parrot", "a": "ynynynnnnnnynynnnnnnnnynnnnynnnnnnnnnnnnnnnnn"}, {"name": "a lion", "a": "yynnnynnnnnnnnyynynnnyynnnnnnnnnnnnnnnnnnnnnn"}, {"name": "an elephant", "a": "yynnnynnnn?nnnyynynnnnynnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a penguin", "a": "ynnynnnnnnnnnnynnynnnnynynnnnnnnnnnnnnnnnnnnn"}, {"name": "a frog", "a": "ynnynnnnnnnnnyynnynnnnynnnnynnnnnnnnnnnnnnnnn"}, {"name": "a snake", "a": "ynnnnnnnnnnnnnynnynnnyynnnn?nnnnnnnnnnnnnnnnn"}, {"name": "a bee", "a": "ynnnynnnnnnnnyynnynn?yynnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a butterfly", "a": "ynnnynnnnnnnnyynnynnnnnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a rabbit", "a": "yyynnnnnnnnynynyn?nnynnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a mouse", "a": "yynnnnnnnnny?yyynnnnynynnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a polar bear", "a": "yynynynnnnnnnnyynynnnyynynnnnnnnnnnnnnnnnnnnn"}, {"name": "a dragon", "a": "y?nnyynnnnnnnnyynynnnyynnnnynynnnnnnnnnnnnnn?"}, {"name": "an apple", "a": "nnnnnnyyynnyyynnynnnynnnnnn?ynnnnnnnnnnnnnnnn"}, {"name": "a banana", "a": "nnnnnnyyynnyyynnynnnynnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a carrot", "a": "nnnnnnynynnyyynnynnnynnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a watermelon", "a": "nnnnnnyyynnyynnnynnnynnnnnnyynnnnnnnnnnnnnnnn"}, {"name": "pizza", "a": "nnnnnnynnnnyyynnnnnnnnnnnnnnynnnnnnnnnnnnnnnn"}, {"name": "ice cream", "a": "nnnnnnyynnnyyynnnnnnnnnnynnnnnnnnnnnnnnnnnnnn"}, {"name": "a cookie", "a": "nnnnnnyynnnyyynnnnnnnnnnnnnnynnnnnnnnnnnnnnnn"}, {"name": "bread", "a": "nnnnnnynnnnyyynnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "cheese", "a": "nnnnnnynnnnyyynnnnnn?nnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "an egg", "a": "nnnnnnynnnnyyynnnnnnynnnnnnn?nnnnnnnnnnnnnnnn"}, {"name": "a car", "a": "nnnnnynnnyynnnnnnyy?nyyynnnnnnnnnnnnnnnnnnnnn"}, {"name": "a bicycle", "a": "nnnnnnnnnnynnnnnnyynnnnyn?nnnnnnnnnnnnnnnnnnn"}, {"name": "an airplane", "a": "nnnnyynnnyynnnnnnyynnyyynnnnnnnnnnnnnnnnnnnnn"}, {"name": "a boat", "a": "nnnynynnnnynnnnnnyynn?nnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a phone", "a": "nnnnnnnnnynynynnnn?ynnynnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a TV", "a": "nnnnnnnnnynynnnnnn?ynnynnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a laptop", "a": "nnnnnnnnnynynnnnnn?ynnnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a fridge", "a": "nnnnn?nnnynyynnnnnynnn?nynnnnnnnnnnnnnnnnnnnn"}, {"name": "a toaster", "a": "nnnnnnnnnynyynnnnnynnnnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a spoon", "a": "nnnnnnnnnnnyyynnnnynnnnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a chair", "a": "nnnnnnnnnnnynnnynnnnnnnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a table", "a": "nnnnnnnnnnny?nnynnnnnnnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a bed", "a": "nnnnn?nnnnnynnn?nnnnnnnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a ball", "a": "nnnnnnnnnnn?nynnnnnnnnnnnynnynnnnnnnnnnnnnnnn"}, {"name": "a teddy bear", "a": "nnnnnnnnnnnynynnnnnnnnnnnynnnnnnnnnnnnnnnnnnn"}, {"name": "a hat", "a": "nnnnnnnnnnnynynnnnnnnnnnnnynnnnnnnnnnnnnnnnnn"}, {"name": "a shoe", "a": "nnnnnnnnnnnynynnnnnnnnnnnnynnnnnnnnnnnnnnnnnn"}, {"name": "a guitar", "a": "nnnnnnnnn?nynnnnnnnnnnynn?nnnnnnnnnnnnnnnnnnn"}, {"name": "a tree", "a": "nnnnnynnnnnnnnynyynnnnnnnnnynnnnnnnnnnnnnnnnn"}, {"name": "a flower", "a": "nnnnnnnnnnn?nyynyynnnnnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a cactus", "a": "nnnnnnnnnnn?nyynyynnnynnnnnynnnnnnnnnnnnnnnnn"}, {"name": "the sun", "a": "nnnnnynnnnnnnnnnnynnnynnnnnnynnnnnnnnnnnnnnnn"}, {"name": "a snowman", "a": "nnnnnnnnnnnnnnnnnynnnnnnyynnynnnnnnnnnnnnnnnn"}, {"name": "a rock", "a": "nnnnnnnnnnnnnyynnynnnnnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a pencil", "a": "nnnnnnnnnnnynynnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a book", "a": "nnnnnnnnnnnynynnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a robot", "a": "nnnnnnnnnynynnnnnny?nnynn?nnnnnnnnnnnnnnnnnnn"}, {"name": "a cloud", "a": "nnnnyynnnnnnnnnnnynnnnnn?nnnnnnnnnnnnnnnnnnnn"}, {"name": "a yeti", "a": "y?nnnynnnnnnnnynnynnnyynynnnnynnnnnnnnnnnnnny"}, {"name": "a unicorn", "a": "yynnnynnnn?nnnyynynnnnnnnnnnnynnnnnnnnnnnnnn?"}, {"name": "a teacup", "a": "nnnnnnnnnnnyyynnnnnnnnnnnnnn?nnnnnnnnnnnnnnnn"}, {"name": "a kettle", "a": "nnnnnnnnnynyyynnnn?nnnynnnnnnnnnnnnnnnnnnnnnn"}, {"name": "an umbrella", "a": "nnnnnnnnnnnynynnn?nnnnnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a clock", "a": "nnnnnnnnn?nynnnnnnnnnnynnnnnynnnnnnnnnnnnnnnn"}, {"name": "a lamp", "a": "nnnnnnnnnynynnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a toothbrush", "a": "nnnnnnnnn?nynynnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a pillow", "a": "nnnnnnnnnnnynynnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a train", "a": "nnnnnynnnyynnnnnnyynnyyynnnnnnnnnnnnnnnnnnnnn"}, {"name": "a bus", "a": "nnnnnynnnyynnnnnnyynnyyynnnnnnnnnnnnnnnnnnnnn"}, {"name": "a rocket", "a": "nnnnyynnnyynnnnnnyynnyyynnnnnnnnnnnnnnnnnnnnn"}, {"name": "a ghost", "a": "nnnnynnnnnnynnnnnnnnn?ynnnnnnynnnnnnnnnnnnnny"}, {"name": "a mermaid", "a": "y?nynnnnnnnnnnynnynnnnnnnnnnnynnnnnnnnnnnnnn?"}, {"name": "a monkey", "a": "yynnnnnnnnnnnnynnynnnnynnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a spider", "a": "ynnnnnnnnnnynyynnnnnn?nnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "an owl", "a": "ynnnynnnnnnnnnynnynnnnynnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a pumpkin", "a": "nnnnnnyyynn??nnnyynnynnnnnnnynnnnnnnnnnnnnnnn"}, {"name": "a strawberry", "a": "nnnnnnyyynnyyynny?nnynnnnnnnnnnnnnnnnnnnnnnnn"}, {"name": "a hamburger", "a": "nnnnnnynnnnyyynnnnnnnnnnnnnnynnnnnnnnnnnnnnnn"}, {"name": "a snowflake", "a": "nnnnnnnnnnnnnyynnynnnnnnynnnnnnnnnnnnnnnnnnnn"}, {"name": "the moon", "a": "nnnnnynnnnnnnnnnnynnnnnn?nnnynnnnnnnnnnnnnnnn"}, {"name": "a sock", "a": "nnnnnnnnnnnynynnnnnnnnnnnnynnnnnnnnnnnnnnnnnn"}, {"name": "Darth Vader", "a": "??nnnnnnnnnnnnnnn??nnyynn?nnn?yynnyynnyynnynn"}, {"name": "Luke Skywalker", "a": "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?yynnnynnynnnnnn"}, {"name": "Yoda", "a": "??nnnnnnnnnnn?nnn?nnn?ynn?nyn?yynnnynnynnnnyn"}, {"name": "Princess Leia", "a": "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?yynnnnnnnnnnnnn"}, {"name": "Han Solo", "a": "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?yynnnnnnnnnnnnn"}, {"name": "Chewbacca", "a": "??nnnynnnnnnnnnnn?nnn?ynn?nnn?yynnnnnnnnnnnyn"}, {"name": "R2-D2", "a": "nnnnnnnnnynnnnnnnnynnny?n?nn?nyynnnnynnnnnnnn"}, {"name": "C-3PO", "a": "nnnnnnnnnynnnnnnnnynnnynn?nnnnyynnnnynnnnnnnn"}, {"name": "Obi-Wan Kenobi", "a": "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?yynnnynnynnnnnn"}, {"name": "Boba Fett", "a": "??nnnnnnnnnnnnnnn??nnyynn?nnn?yynn?nnnnnnnynn"}, {"name": "a stormtrooper", "a": "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?yynnynnnnnnnynn"}, {"name": "Grogu (Baby Yoda)", "a": "??nnnnnnnnnnn?nnn?nnn??nn?nyn?yynnnynnnnnnnyn"}, {"name": "Kylo Ren", "a": "??nnnnnnnnnnnnnnn?nnnyynn?nnn?yynnyynnynnnynn"}, {"name": "Rey", "a": "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?yynnnynnynnnnnn"}, {"name": "Jabba the Hutt", "a": "??nnnynnnnnnnnnnn?nnn?ynn?n?n?yynnynnnnnnnnyn"}, {"name": "a lightsaber", "a": "nnnnnnnnnynnnynnnn?nnyynn?nnnnnynnnnnnnnnnnnn"}, {"name": "the Millennium Falcon", "a": "nnnnyynnnyynnnnnn?ynnnynnnnnnnnynnnnnynnnnnnn"}, {"name": "the Death Star", "a": "nnnnnynnnynnnnnnnnynnynnnnnnynnynn?nnynnnnnnn"}, {"name": "Spock", "a": "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?ynynn?nnnnnnnyn"}, {"name": "Captain Kirk", "a": "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?ynynnnnnnnnnnnn"}, {"name": "Captain Picard", "a": "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?ynynnnnnnnnnnnn"}, {"name": "Data", "a": "??nnnnnnnynnnnnnn??nn?ynn?nnn?ynynnnynnnnnnnn"}, {"name": "Worf", "a": "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?ynynnnnnnnnnnyn"}, {"name": "Uhura", "a": "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?ynynnnnnnnnnnnn"}, {"name": "a Borg", "a": "??nnnnnnnnnnnnnnn??nnyynn?nnn?ynynyn?nnnnnnyn"}, {"name": "the USS Enterprise", "a": "nnnnyynnnyynnnnnnnynnn?nnnnnnnnnynnnnynnnnnnn"}, {"name": "Spider-Man", "a": "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?ynnynynnnnynynn"}, {"name": "Batman", "a": "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?ynnynnnnnynyynn"}, {"name": "Superman", "a": "??nnynnnnnnnnnnnn?nnn?ynn?nnn?ynnynynnnynynyn"}, {"name": "Wonder Woman", "a": "??nn?nnnnnnnnnnnn?nnn?ynn?nnn?ynnynynnnnnynnn"}, {"name": "Iron Man", "a": "??nnynnnnynnnnnnn?ynn?ynn?nnn?ynnynnnnnnynynn"}, {"name": "the Hulk", "a": "??nnnynnnnnnnnnnn?nnnyynn?nyn?ynnynynnnnynnnn"}, {"name": "Captain America", "a": "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?ynnynnnnnnyn?nn"}, {"name": "Thor", "a": "??nnynnnnnnnnnnnn?nnn?ynn?nnn?ynnynynnnyynn?n"}, {"name": "Black Panther", "a": "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?ynnyn?nnnnynynn"}, {"name": "the Joker", "a": "??nnnnnnnnnnnnnnn?nnnyynn?n?n?ynnyynnnnnnynnn"}, {"name": "Wolverine", "a": "??nnnnnnnnnnnnnnn?nnnyynn?nnn?ynnynynnnnynnnn"}, {"name": "Thanos", "a": "??nnnynnnnnnnnnnn?nnnyynn?nnn?ynnyyynnnnynnyn"}, {"name": "Groot", "a": "??nnnynnnnnnnnnny?nnn?ynn?n?n?ynnynnnnnnynnyn"}, {"name": "a Dalek", "a": "nnnnnnnnnnnnnnnnnnynnyynn?nnn?ynnnyn?nnnnnnyn"}, {"name": "the TARDIS", "a": "nnnn??nnn?ynnnnnnnnnnn?nnnnnn?nnnnnnnynnnnnnn"}, {"name": "E.T.", "a": "??nnnnnnnnnnn?nnn?nnn?ynn?nnn?ynnnnnnnnnnnnyn"}, {"name": "Optimus Prime", "a": "??nnnynnny?nnnnnn?ynn?yyn?nnn?ynnnnnynnnnnnnn"}, {"name": "Godzilla", "a": "??nynynnnnnnnnnnn?nnnyynn?nnn?ynnnnnnnnnnnnnn"}, {"name": "Sasquatch (Bigfoot)", "a": "??nnnynnnnnnnnynnynnn?yn?nnnn?nnnnnnnnnnnnnny"}, {"name": "the Loch Ness Monster", "a": "?nnynynnnnnnnnynnnnnnnnn?nnnn?nnnnnnnnnnnnnny"}, {"name": "Ogopogo", "a": "?nnynynnnnnnnnynnnnnnnnn?nnnn?nnnnnnnnnnnnnny"}, {"name": "Mothman", "a": "nnnnynnnnnnnnnynnynnn??nnnnnn?nnnnnnnnnnnnnny"}, {"name": "a chupacabra", "a": "??nnnnnnnnnnnnynnynn?y?nnnnnn?nnnnnnnnnnnnnny"}, {"name": "a vampire", "a": "nnnn?nnnnnnnnnnnnnnnny?nnnnnn??nnn?ynnnynnnny"}, {"name": "a werewolf", "a": "??nnnnnnnnnnnnynn?nnnyynnnnnn??nnnnynnnnnnnny"}, {"name": "a zombie", "a": "nnnnnnnnnnnnnnnnnnnnnyynnnnnn??nnn?nnnnnnnnny"}, {"name": "a UFO", "a": "nnnnynnnn?nnnnnnnn?nnnnnnnnn??nnnnnnnynnnnnyy"}, {"name": "a grey alien", "a": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnn??nnnn?nnnnnnnyy"}, {"name": "a poltergeist", "a": "nnnnnnnnnnnynnnnnnnnn?ynnnnnn?nnnnnnnnnnnnnny"}, {"name": "a banshee", "a": "nnnn?nnnnnnnnnnnnnnnn?ynnnnnn?nnnnnnnnnnnnnny"}, {"name": "a mummy", "a": "nnnnnnnnnnnnnnnnnnnnnynnnnnnn??nnn?nnnnnnnnny"}, {"name": "the Kraken", "a": "?nnynynnnnnnnnnnnnnnnynnnnnnn?nnnnnnnnnnnnnny"}, {"name": "the Jersey Devil", "a": "?nnnynnnnnnnnnynnnnnnyynnnnnn?nnnnnnnnnnnnnny"}]}, "hangman": "# Words Pip picks for Hangman: \"Category: word\". Add your own lines any time.\nAnimal: penguin\nAnimal: giraffe\nAnimal: kangaroo\nAnimal: octopus\nAnimal: hedgehog\nAnimal: raccoon\nAnimal: flamingo\nAnimal: squirrel\nAnimal: dolphin\nAnimal: armadillo\nAnimal: walrus\nAnimal: chameleon\nAnimal: hamster\nAnimal: moose\nAnimal: beaver\nFood: spaghetti\nFood: pancake\nFood: avocado\nFood: pretzel\nFood: blueberry\nFood: popcorn\nFood: burrito\nFood: cupcake\nFood: pineapple\nFood: lasagna\nFood: marshmallow\nFood: poutine\nFood: waffle\nFood: mango\nWeather: thunderstorm\nWeather: rainbow\nWeather: blizzard\nWeather: drizzle\nWeather: hurricane\nWeather: snowflake\nWeather: sunshine\nWeather: fog\nThing: umbrella\nThing: telescope\nThing: backpack\nThing: lighthouse\nThing: skateboard\nThing: toothbrush\nThing: lantern\nThing: keyboard\nThing: trampoline\nThing: kite\nThing: compass\nThing: hammock\nThing: teacup\nThing: blanket\nPlace: volcano\nPlace: library\nPlace: jungle\nPlace: island\nPlace: castle\nPlace: desert\nPlace: aquarium\nPlace: playground\nPlace: waterfall\nPlace: canyon\nMake-believe: dragon\nMake-believe: unicorn\nMake-believe: wizard\nMake-believe: mermaid\nMake-believe: yeti\nMake-believe: goblin\nMake-believe: spaceship\nMake-believe: treasure\nStar Wars: lightsaber\nStar Wars: wookiee\nStar Wars: tatooine\nStar Wars: yoda\nStar Wars: chewbacca\nStar Wars: stormtrooper\nStar Wars: jedi\nStar Wars: skywalker\nStar Wars: millennium falcon\nStar Wars: death star\nStar Wars: darth vader\nStar Wars: obi-wan kenobi\nStar Wars: ewok\nStar Wars: endor\nStar Wars: hyperspace\nStar Wars: mandalorian\nStar Trek: enterprise\nStar Trek: vulcan\nStar Trek: klingon\nStar Trek: starfleet\nStar Trek: tricorder\nStar Trek: phaser\nStar Trek: tribble\nStar Trek: transporter\nStar Trek: spock\nStar Trek: warp drive\nSuperhero: spider-man\nSuperhero: batman\nSuperhero: superman\nSuperhero: wonder woman\nSuperhero: wolverine\nSuperhero: avengers\nSuperhero: kryptonite\nSuperhero: gotham city\nSuperhero: vibranium\nSuperhero: iron man\nSuperhero: black panther\nSuperhero: aquaman\nSci-fi: tardis\nSci-fi: dalek\nSci-fi: teleporter\nSci-fi: asteroid\nSci-fi: time machine\nSci-fi: robot\nSci-fi: galaxy\nSci-fi: flying saucer\n", "jokes": "# Pip's jokes: one per line, \"setup | punchline\". Pip never tells the same one twice\n# (he remembers in pip-jokes-told.json). Add your own lines any time.\nI asked the firewall out. | It said it doesn't open up to strangers.\nWhy did Pip bring a ladder to the meeting? | He heard the forecast was going up.\nMy laptop fan and I have a lot in common. | We both get loud right before we give up.\nWhy is Pip bad at hide and seek? | He always leaves a little drizzle trail.\nPip tried going vegan. | It lasted until he smelled the hot dogs at the gas bar.\nWhat does Pip call a chilly password guess? | A brrr-ute force attempt.\nPip's diet is simple. | If it fits in a cloud, it's a snack.\nWhy did the cursor apologize? | It kept hovering over everyone's business.\nPip started a podcast. | It's mostly hot air, but the ratings keep rising.\nWhy don't printers ever win arguments? | They jam up the moment it matters.\nPip asked the GPS for directions to happiness. | It said \"recalculating\" and never stopped.\nWhy did the spreadsheet look so calm? | It had all its cells in order.\nPip tried yoga. | He was amazing at downward drift.\nMy browser has 47 tabs open. | Pip calls it a storm system.\nWhy was the antivirus never invited to parties? | It kept quarantining the snacks.\nPip doesn't do sarcasm. | He's strictly partly cloudy with a chance of irony.\nPip ordered extra cheese on his pizza. | Now he's officially a cheddar cloud.\nWhy did the email go to the gym? | It wanted to lose a few attachments.\nPip took a selfie. | It came out blurry, which he insists is his aesthetic.\nWhy don't routers ever get lonely? | They're always making new connections. Mostly with the fridge.\nWhy did the battery icon cry? | Everyone only noticed it at 2%.\nPip tried stand-up comedy. | He kept floating off the stage.\nWhy did the alarm clock get fired? | It kept ringing in sick at 7 every morning.\nPip's car is very eco-friendly. | It runs on wishful thinking and road snacks.\nWhy do updates always arrive at the worst time? | They checked your calendar first.\nPip once rained on a parade. | He still says it was a sprinkler malfunction.\nPip got a parking ticket. | He argued he was technically hovering.\nWhy was the screenshot so smug? | It captured the moment and never let go.\nPip's gas mileage is incredible. | Turns out clouds just drift downhill.\nWhy did the hamburger log in twice? | It wanted two-factor bun-thentication.\nPip asked for a window seat on the plane. | He wanted to see what he looks like from outside.\nWhy did the Bluetooth speaker get dumped? | It kept pairing up with whoever walked by.\nPip doesn't count calories. | He counts raindrops. Way more satisfying.\nWhy did the fries sit alone at lunch? | They were feeling a little salty.\nPip tried coffee once. | He was a thunderstorm for six hours.\nWhy did the trash can get promoted? | It handled everything nobody else wanted.\nPip learned to code. | Now every bug report says \"works on my cloud.\"\nWhy did the drive-thru speaker get therapy? | Nobody ever understood a word it said.\nPip went to an all-you-can-eat buffet. | The buffet has since changed its policy on clouds.\nWhy did the Wi-Fi password break up with the guest? | It was tired of being written on a sticky note.\nPip tried to fill up at the gas bar. | The attendant asked if he wanted regular or cumulus.\nWhy did the toaster join the security team? | It's great at popping up when something's burning.\n"};</script>
+<script>
+// ---------- talking to desktop Pip (or, inside the Android app, Pip on his own) ----------
+let KEY = localStorage.getItem('pipKey') || '';
+const LOCAL = !!window.PIP_LOCAL;   // the Android app bundles Pip's data and runs without the PC
+const DESK = window.PIP_DESKTOP || null;   // opened from desktop Pip on a Mac or Linux computer
+const FILE = location.protocol === 'file:' && !LOCAL;   // opened straight from the Windows widget: just the dice games
+function deskSet(change) { if (DESK) fetch('/desk/set', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(change) }).catch(() => {}); }
+async function api(path, body) {
+  if (LOCAL) return localApi(path, body);
+  const opts = { headers: { 'X-Pip-Key': KEY } };
+  if (body !== undefined) { opts.method = 'POST'; opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  const r = await fetch(path, opts);
+  if (r.status === 401) { showPair('That code didn\'t work. Check it on your PC.'); throw new Error('unpaired'); }
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const t = r.headers.get('Content-Type') || '';
+  return t.includes('json') ? r.json() : r.text();
+}
+const $ = id => document.getElementById(id);
+function showPair(msg) { $('pair').classList.remove('hidden'); $('app').classList.add('hidden'); $('pairErr').textContent = msg || ''; }
+$('pairBtn').onclick = async () => {
+  KEY = $('code').value.trim();
+  if (!/^\d{6}$/.test(KEY)) { $('pairErr').textContent = 'The code is 6 digits.'; return; }
+  try { await api('/api/state'); localStorage.setItem('pipKey', KEY); start(); } catch (e) { if (e.message !== 'unpaired') $('pairErr').textContent = 'Can\'t reach Pip. Are you on home Wi-Fi?'; }
+};
+
+// ---------- Pip's pixel art (same as the desktop and watch) ----------
+const P = 8, GW = 32, GH = 26, OX = 5, OY = 4, HZ = 23;
+const DK = '#2b5d46', SK = { n: ['#6cc79a', '#4fa87e', '#93dcb7'], rain: ['#86b7b4', '#628f8d', '#a8d0cd'], storm: ['#5e7f78', '#435e58', '#7a9a92'] };
+const SC = { day: [['#9fd8f5','#b8e3f8','#d2eef9'], ['#7cc46b','#5aa64f','#4a8f42']], sunny: [['#7fcbf5','#a6dcf8','#ffe8a3'], ['#86cf6f','#5aa64f','#4a8f42']],
+  night: [['#1d2747','#26315a','#313d6b'], ['#2f5a43','#24402f','#1c3326']], rain: [['#76838f','#8a96a1','#9fa9b3'], ['#6c8a74','#5f7d68','#4e6a57']],
+  storm: [['#343b4e','#3f475b','#4b5468'], ['#4a5f52','#3d5246','#30443a']], rainbow: [['#a9dcf2','#c6e8f5','#e3f3f8'], ['#7cc46b','#5aa64f','#4a8f42']],
+  alert: [['#4a2238','#6b2d3f','#8f3d45'], ['#5a4a3a','#463a30','#372d25']],
+  cloudy: [['#a8b8c8','#b8c6d4','#c8d4de'], ['#7cb46b','#5a9a4f','#4a8442']], snow: [['#b8c4d6','#cdd6e3','#e2e8f0'], ['#f4f8fb','#e2e8ef','#c8d2dc']],
+  sunset: [['#5a3a7a','#c8607a','#f2a060'], ['#4a6a4a','#3a5a3a','#2a4a2a']], fog: [['#c8ccd0','#d4d8dc','#e0e3e6'], ['#9aa8a0','#8a988f','#7a887f']],
+  beach: [['#7fcbf5','#a6dcf8','#cdeefa'], ['#f2dca0','#e8cc88','#d8b870']], space: [['#0b0d1a','#111530','#181c3a'], ['#5a5a6a','#45455a','#33334a']] };
+const BACKGROUNDS = [['auto', 'Auto (follows Pip\'s mood)'], ['live', 'Live weather where I am'], ['day', 'Day'], ['sunny', 'Sunny'], ['cloudy', 'Cloudy'], ['night', 'Night'],
+  ['sunset', 'Sunset'], ['rain', 'Rain'], ['storm', 'Storm'], ['snow', 'Snow'], ['fog', 'Fog'], ['rainbow', 'Rainbow'], ['beach', 'Beach'], ['space', 'Space']];
+const circ = [[11,9,6.2],[5.5,11,4.3],[16.5,11,4.3],[14,6,4.2],[8,6.5,3.6]];
+const M = []; for (let y = 0; y < 16; y++) { M[y] = []; for (let x = 0; x < 22; x++) M[y][x] = y <= 14 && circ.some(([cx,cy,r]) => (x+.5-cx)**2 + (y+.5-cy)**2 <= r*r); }
+const inM = (x, y) => y >= 0 && y < 16 && x >= 0 && x < 22 && M[y][x];
+const E = { n: [7,9,8,9,7,10,8,10,13,9,14,9,13,10,14,10], blink: [7,10,8,10,13,10,14,10], wink: [7,9,8,9,7,10,8,10,13,10,14,10],
+  happy: [7,9,8,9,6,10,9,10,13,9,14,9,12,10,15,10], xx: [7,8,8,9,7,10,14,8,13,9,14,10] };
+const MO = { flat: [10,12,11,12,12,12], smile: [9,11,13,11,10,12,11,12,12,12], open: [10,12,11,12,12,12,10,13,12,13], frown: [10,12,11,12,12,12,9,13,13,13], tiny: [11,12],
+  growl: [9,12,10,12,11,12,12,12,13,12,9,13,10,13,11,13,12,13,13,13] };
+const FEET = [7,15,8,15,13,15,14,15], STARS = [9,3,14,1,19,4,28,2,30,8,6,8,12,10,23,9,3,13,29,14];
+const TW = [3,3,9,1,27,2,29,8,2,12,30,15,24,0,6,6,28,20,1,19,15,0,20,2];
+let festiveData = null, mirror = { mood: 'idle', say: '', festive: null };
+// Pip's body colours (Outfits > Colours), from "skins" in pip-festive.json. Outfits go on top of any colour.
+const mixHex = (a, b, t) => '#' + [0, 2, 4].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+function skinList() { const d = festiveData || (window.PIP_LOCAL && PIP_LOCAL.festive); return (d && d.skins) || []; }
+function skinCell(sk, m, shade, y) {   // colour of one body cell (shade 0 body, 1 edge, 2 highlight)
+  let c;
+  if (sk.stripes) { const base = sk.stripes[Math.min(5, Math.max(0, Math.floor((y - 1) * 6 / 14)))]; c = shade === 1 ? mixHex(base, '000000', .22).slice(1) : shade === 2 ? mixHex(base, 'ffffff', .45).slice(1) : base; }
+  else c = shade === 0 && sk.under && y >= 12 ? sk.under : sk.body[shade];
+  if (m === 'rain') return mixHex(c, '8a9aa4', .5);
+  if (m === 'storm') return mixHex(c, '4a5a60', .55);
+  return '#' + c;
+}
+let localMood = null;   // set while the phone shows its own reaction (games)
+
+function draw(ctx, m, f) {
+  const px = (x, y, c) => { if (x < 0 || y < 0 || x >= GW || y >= GH) return; ctx.fillStyle = c; ctx.fillRect(x * P, y * P, P, P); };
+  const cells = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x * P, y * P, w * P, h * P); };
+  const shape = (a, ox, oy, c) => { for (let i = 0; i < a.length; i += 2) px(a[i] + ox, a[i+1] + oy, c); };
+  const fest = mirror.festive;
+  const calm = ['idle','blink','wink','curious','drift','sunny','big'].includes(m);
+  let scene = { sunny: 'sunny', big: 'sunny', sleepy: 'night', rain: 'rain', storm: 'storm', rainbow: 'rainbow', guard: 'alert' }[m] || 'day';
+  if (fest && !fest.worn && calm) scene = fest.sky === 'night' ? 'night' : fest.sky === 'sunny' ? 'sunny' : 'day';
+  if (mirror.bg && SC[mirror.bg] && (calm || m === 'sleepy')) scene = mirror.bg;   // chosen background or live weather
+  const [sky, gr] = SC[scene], band = Math.ceil(HZ / 3);
+  for (let i = 0; i < 3; i++) cells(0, i * band, GW, Math.min(band, HZ - i * band), sky[i]);
+  cells(0, HZ, GW, 1, gr[0]); cells(0, HZ + 1, GW, GH - HZ - 1, gr[1]);
+  [2,9,17,25,30].forEach(x => { px(x, HZ - 1, gr[0]); px(x + 1, HZ + 2, gr[2]); });
+  const cloudlet = (x, y, c) => { [[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1],[4,1]].forEach(([a, b]) => px(x + a, y + b, c)); };
+  if (['day','sunny','rainbow','beach'].includes(scene)) { cloudlet((Math.floor(f / 4) + 3) % 40 - 6, 2, '#f4fbff'); cloudlet((Math.floor(f / 6) + 22) % 40 - 6, 8, '#eaf6fb'); }
+  if (scene === 'cloudy') [[3,1,4],[22,3,6],[12,7,5],[28,10,3]].forEach(([x, y, s]) => { cloudlet((Math.floor(f / s) + x) % 40 - 6, y, '#e4e9ee'); cloudlet((Math.floor(f / s) + x + 3) % 40 - 6, y + 1, '#d2d9e0'); });
+  if (scene === 'night') for (let i = 0; i < STARS.length; i += 2) if ((f + i) % 5) px(STARS[i], STARS[i+1], '#fff6c8');
+  if (scene === 'rain' || scene === 'storm') for (let i = 0, x = 1; x < GW; i++, x += 4) { const y = (f * 3 + i * 7) % HZ; px(x, y, '#b5c0ca'); px(x, y + 1, '#b5c0ca'); }
+  if (scene === 'fog') for (let i = 0; i < 6; i++) cells((Math.floor(f / 5) + i * 7) % 38 - 6, 8 + i * 2, 7, 1, '#eef0f2');
+  if (scene === 'snow') { for (let i = 0; i < 11; i++) px((1 + i * 3 + Math.floor(f / 4) % 2) % GW, (f + i * 5) % HZ, '#ffffff'); [3,12,20,27].forEach(x => px(x, HZ - 1, '#f4f8fb')); }
+  if (scene === 'sunset') { cells(0, HZ - 1, 7, 1, '#f2a060'); cells(1, HZ - 2, 5, 1, '#f5b83a'); cells(2, HZ - 3, 3, 1, '#f5c842'); }
+  if (scene === 'rainbow' && m !== 'rainbow') {   // the rainbow background gets its arc too
+    const RB = ['#e8605a','#f2a541','#f5d547','#66bb6a','#4fa3e0','#8f6bd6'], cx = OX + 11, cy = OY + 13;
+    for (let y = 0; y < cy; y++) for (let x = 0; x < GW; x++) { const b = Math.floor(15.5 - Math.hypot(x + .5 - cx, y + .5 - cy)); if (b >= 0 && b < 6) px(x, y, RB[(b + f) % 6]); }
+  }
+  if (scene === 'beach') { cells(26, 1, 3, 3, '#f5c842'); cells(0, HZ - 3, GW, 3, '#4fa3e0'); for (let i = 0; i < 6; i++) px((f + i * 6) % GW, HZ - 3 + i % 3, '#cdeefa'); }
+  if (scene === 'space') {
+    for (let i = 0; i < STARS.length; i += 2) if ((f + i) % 4) px(STARS[i], STARS[i+1], '#ffffff');
+    [[4,2],[17,1],[25,6],[1,9],[31,12]].forEach(([x, y]) => px(x, y, '#c8c8ff'));
+    cells(25, 2, 4, 3, '#b38ce8'); cells(26, 1, 2, 1, '#b38ce8'); cells(26, 5, 2, 1, '#b38ce8'); cells(23, 3, 8, 1, '#f2d0a0');
+  }
+  const ev = fest && festiveData ? festiveData.events.find(e => e.id === fest.id) : null;
+  if (ev && ev.effect && calm) {
+    const cols = ev.effect.colors;
+    if (ev.effect.type === 'fall') for (let i = 0; i < 11; i++) px(1 + i * 3, (f * 2 + i * 7) % GH, '#' + cols[(i + Math.floor(f / 3)) % cols.length]);
+    if (ev.effect.type === 'twinkle') for (let i = 0; i < TW.length; i += 2) if ((f + i / 2) % 3) px(TW[i], TW[i+1], '#' + cols[(i / 2) % cols.length]);
+  }
+  let dx = 0, dy = f % 4 < 2 ? 0 : 1, sk = SK.n, e = E.n, mo = MO.flat;
+  if (m === 'drift') dx = [-2,-1,0,1,2,1,0,-1][f % 8];
+  if (m === 'big') dy = f % 2 ? -1 : 1;
+  if (m === 'rain') sk = SK.rain;
+  if (m === 'storm') { sk = SK.storm; dy = f % 2; }
+  if (m === 'guard') { dx = f % 2 ? -1 : 0; dy = 0; }
+  const skin = mirror.skin ? skinList().find(s => s.id === mirror.skin) : null, D = skin ? '#' + skin.face : DK;
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 22; x++) if (M[y][x]) {
+    const edge = !inM(x-1,y) || !inM(x+1,y) || !inM(x,y-1) || !inM(x,y+1);
+    const shade = edge ? 1 : (!inM(x,y-2) || !inM(x-2,y)) && x < 12 && y < 10 ? 2 : 0;
+    px(x + OX + dx, y + OY + dy, skin ? skinCell(skin, m, shade, y) : sk[shade]);
+  }
+  if (m === 'blink' && f % 6 === 0) e = E.blink;
+  if (m === 'wink' && f % 4 < 2) e = E.wink;
+  if (m === 'idle' && f % 9 === 0) e = E.blink;
+  if (m === 'curious') mo = MO.tiny;
+  if (['sunny','rainbow'].includes(m)) { e = E.happy; mo = MO.smile; }
+  if (m === 'big') { e = E.happy; mo = MO.open; }
+  if (m === 'sleepy') { e = E.blink; mo = MO.tiny; }
+  if (m === 'rain') mo = MO.frown;
+  if (m === 'storm') { e = E.xx; mo = MO.open; }
+  if (m === 'guard') mo = MO.growl;
+  const fx = OX + dx, fy = OY + dy;
+  shape(e, fx, fy, D); shape(mo, fx, fy, D); shape(FEET, fx, fy, D);
+  if (m === 'big') px(11 + fx, 13 + fy, '#e87c8a');
+  if (m === 'guard') { shape([6,7,7,7,8,8,13,8,14,7,15,7], fx, fy, D); shape([10,12,12,12,11,13,9,13,13,13], fx, fy, '#f4fbf7'); }
+  if (ev) for (const a of ev.art) a.rows.forEach((row, j) => [...row].forEach((ch, i) => {
+    const col = a.colors[ch]; if (!col) return;
+    if (a.at === 'pip') px(a.x + i + fx, a.y + j + fy, '#' + col); else px(a.x + i, a.y + j, '#' + col);
+  }));
+}
+let frame = 0;
+setInterval(() => { const c = $('pip'); draw(c.getContext('2d'), localMood || mirror.mood, frame++); }, 320);
+let bubbleUntil = 0;
+function say(text, secs = 5) { $('bubble').textContent = text; bubbleUntil = Date.now() + secs * 1000; }
+
+async function poll() {
+  try {
+    const s = await api('/api/state');
+    mirror = s;
+    if (Date.now() > bubbleUntil && s.say) $('bubble').textContent = s.say;
+    if (LOCAL) pushWidget();
+  } catch (e) { if (e.message !== 'unpaired') $('bubble').textContent = 'I can\'t reach the PC right now. Are you on home Wi-Fi?'; }
+}
+
+// ---------- panels ----------
+const panel = $('panel');
+function setPanel(html) { panel.innerHTML = html ? '<div class="panel">' + html + '</div>' : ''; }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+$('bJoke').onclick = async () => {
+  setPanel('');
+  const j = await api('/api/joke', {});
+  localMood = 'curious'; say(j.setup, 5);
+  setTimeout(() => { localMood = 'big'; say(j.punch, 7); setTimeout(() => localMood = null, 7000); }, 4500);
+};
+$('bWave').onclick = async () => { await api('/api/wave', {}); localMood = 'wink'; say('Hi! I see you waving!', 4); setTimeout(() => localMood = null, 2500); };
+
+async function showPlaces(kind) {
+  setPanel('<h2>' + (kind === 'gas' ? 'Gas nearby' : 'Food nearby') + '</h2><p class="muted">Sniffing around...</p>');
+  for (let tries = 0; tries < 40; tries++) {
+    const r = await api('/api/places?kind=' + kind);
+    if (!r.pending) {
+      if (r.error) { setPanel('<h2>Hmm</h2><p>' + (r.error === 'nolocation' ? (LOCAL ? 'Pip needs your location. Allow location for Pip (and turn on location in your phone settings), then try again.' : 'Pip doesn\'t know where you are. Set a location on the PC.') : 'Couldn\'t search right now. Try again in a minute.') + '</p>'); return; }
+      const items = r.places.map(p => '<li><span><b>' + esc(p.name) + '</b><br><span class="muted">' + p.km.toFixed(1) + ' km' + (p.extra ? ' &middot; ' + esc(p.extra) : '') + (p.price ? ' &middot; ' + esc(p.price) : '') +
+        '</span></span><span>' + (LOCAL && kind === 'gas' ? '<button data-price="' + esc(p.key) + '" style="min-height:36px;padding:6px 10px">Price</button> ' : '') +
+        '<a href="https://www.google.com/maps/dir/?api=1&destination=' + p.lat + ',' + p.lon + '" target="_blank">Go</a></span></li>').join('');
+      setPanel('<h2>' + (kind === 'gas' ? 'Gas nearby' : 'Food nearby') + '</h2><ul class="list">' + (items || '<li>Nothing found within 5 km</li>') + '</ul><p class="muted">Near ' + esc(r.source) + '</p>');
+      return;
+    }
+    await new Promise(ok => setTimeout(ok, 2000));
+  }
+  setPanel('<p>That\'s taking too long. Try again later.</p>');
+}
+$('bFood').onclick = () => showPlaces('food');
+$('bGas').onclick = () => showPlaces('gas');
+
+$('bOutfit').onclick = async () => {
+  if (!festiveData) festiveData = await api('/api/festive');
+  const s = await api('/api/state');
+  const opts = [['', 'Nude']].concat(festiveData.events.map(e => [e.id, e.name]));
+  const skins = [['', 'Pip', ['6cc79a']]].concat(skinList().map(k => [k.id, k.name, k.stripes || [k.body[0]]]));
+  const chip = cols => '<span style="display:inline-block;width:22px;height:16px;border-radius:8px;margin-right:8px;vertical-align:-3px;border:1px solid #0003;background:' +
+    (cols.length > 1 ? 'linear-gradient(' + cols.map(c => '#' + c).join(',') + ')' : '#' + cols[0]) + '"></span>';
+  setPanel('<h2>Colours</h2><ul class="list">' + skins.map(([id, name, cols]) => '<li><span>' + chip(cols) + esc(name) + ((s.skin || '') === id ? ' &check;' : '') + '</span><button data-k="' + id + '">Be this</button></li>').join('') + '</ul>' +
+    '<h2>Outfits</h2><ul class="list">' + opts.map(([id, name]) => '<li><span>' + esc(name) + (s.outfit === id ? ' &check;' : '') + '</span><button data-o="' + id + '">Wear</button></li>').join('') + '</ul><p class="muted">Every outfit fits every colour. On holidays Pip wears that day\'s outfit.</p>');
+  panel.querySelectorAll('button[data-o]').forEach(b => b.onclick = async () => { await api('/api/outfit', { id: b.dataset.o }); say(b.dataset.o ? 'Ooh, how do I look?' : 'Back to my natural fluff!', 4); poll(); $('bOutfit').onclick(); });
+  panel.querySelectorAll('button[data-k]').forEach(b => b.onclick = async () => { await api('/api/skin', { id: b.dataset.k }); mirror.skin = b.dataset.k; localMood = 'big'; say((skinList().find(k => k.id === b.dataset.k) || {}).say || 'It\'s me, Pip! Minty fresh.', 4); setTimeout(() => localMood = null, 3000); poll(); $('bOutfit').onclick(); });
+};
+
+$('bBg').onclick = async () => {
+  const s = await api('/api/state');
+  setPanel('<h2>Backgrounds</h2><ul class="list">' + BACKGROUNDS.map(([id, name]) => '<li><span>' + esc(name) + ((s.background || 'auto') === id ? ' &check;' : '') + '</span><button data-bg="' + id + '">Use</button></li>').join('') + '</ul>' +
+    '<p class="muted">' + (LOCAL ? 'Live weather uses your phone\'s GPS and updates every 20 minutes.' : 'Live weather uses the PC\'s location setting (home address, or GPS if you turned that on).') + '</p>');
+  panel.querySelectorAll('button[data-bg]').forEach(b => b.onclick = async () => {
+    await api('/api/background', { id: b.dataset.bg });
+    say(b.dataset.bg === 'live' ? 'Checking the sky where you are...' : 'Ooh, nice view!', 4); await poll(); $('bBg').onclick();
+  });
+};
+const DICE_GAMES = '<button id="gDice">Dice</button><button id="gYacht">Yacht</button><button id="gTen">10,000</button>';
+$('bGames').onclick = () => setPanel('<h2>Games</h2><div class="grid">' + (FILE ? DICE_GAMES + '<button id="gMagic">Magic</button><button id="gLetters" style="grid-column: span 2">Letter dice</button>' :
+  '<button id="gQ20">Q20</button><button id="gHang">Hangman</button><button id="gStory">One-word story</button>' + DICE_GAMES +
+  '<button id="gMagic">Magic</button><button id="gLetters">Letters</button><button id="gPoem">Haiku &amp; poems</button>') + '</div>');
+panel.addEventListener('click', e => {
+  const t = e.target.closest('button') || e.target;
+  if (t.id === 'gLetters') return letterDice();
+  if (t.id === 'gMagic') return magicBall();
+  if (e.target.id === 'gDice') diceRoller();
+  if (e.target.id === 'gYacht') yachtSetup();
+  if (e.target.id === 'gTen') tenSetup();
+  if (e.target.id === 'gQ20') startQ20();
+  if (e.target.id === 'gHang') startHangman();
+  if (e.target.id === 'gStory') storySetup();
+  if (e.target.id === 'gPoem') poemSetup();
+});
+
+// ---------- Haiku & poems: players and Pip take turns writing lines ----------
+const FORMS = {
+  haiku: { name: 'Haiku', syl: [5, 7, 5], rhyme: '', note: '3 lines: 5, 7 and 5 syllables' },
+  tanka: { name: 'Tanka', syl: [5, 7, 5, 7, 7], rhyme: '', note: '5 lines: 5, 7, 5, 7 and 7 syllables' },
+  cinquain: { name: 'Cinquain', syl: [2, 4, 6, 8, 2], rhyme: '', note: '5 lines: 2, 4, 6, 8 and 2 syllables' },
+  limerick: { name: 'Limerick', syl: [8, 8, 5, 5, 8], rhyme: 'AABBA', note: '5 bouncy lines that rhyme AABBA' },
+  couplets: { name: 'Rhyming couplets', syl: [], rhyme: 'pairs', note: 'pairs of lines that rhyme (up to 12 lines)' },
+  acrostic: { name: 'Acrostic', syl: [], rhyme: '', note: 'each line starts with the next letter of your word' },
+  free: { name: 'Free verse', syl: [], rhyme: '', note: 'any lines you like (up to 16)' } };
+const PW = { adj: ['soft','bright','quiet','gentle','silver','golden','sleepy','misty','tiny','giant','fluffy','happy','cold','warm','wild','shiny','purple','rainy','windy','sparkly','lazy','brave','ancient','sneaky','jolly','velvet','yellow','icy'],
+  noun: ['cloud','rain','sun','moon','star','sky','wind','snow','leaf','tree','river','mountain','bird','frog','dream','puddle','rainbow','pizza','teacup','dragon','morning','garden','ocean','meadow','lantern','kitten','robot','pebble'],
+  verb: ['drifts','sings','sleeps','glows','dances','whispers','falls','shines','wanders','giggles','floats','waits','hums','sparkles','tumbles','wobbles'],
+  vbase: ['sing','glow','dance','drift','sleep','shine','wander','float','hum','chase','paint','find'],
+  adverb: ['softly','slowly','gently','quietly','brightly','sleepily','happily','always','never'],
+  place: ['over the hill','in the garden','across the sky','by the river','under the moon','through the window','on my roof','in the morning','near the ocean','past the clouds','in the rain'] };
+const PT = ['{adj} {noun} {verb}','the {noun} {verb} {adverb}','{noun} {verb} {place}','a {adj} {noun} {place}','{adverb} the {adj} {noun} {verb}','the {adj} {noun} {verb} {place}','{adj} {noun} and {adj} {noun}',
+  'I {vbase} the {adj} {noun}','{adj}, {adj} {noun}','{noun}','{adj} {noun}','the {noun} {verb}','{noun} {verb} {adverb} {place}','oh {adj} {noun}, why do you {vbase}?','{adj} {noun}','the {adj} {noun}'];
+const PRT = ['and the {noun} whispered {E}','a {adj} {noun} said {E}','{adverb} the {noun} sang {E}','with a {adj} {noun} and a {E}','the {adj} {noun} {verb} like a {E}','the {noun} {verb} {E}'];
+const RH = [['day','way','play','gray','hay','bay','stay','say','sway','away'],['night','light','bright','flight','sight','kite','white','bite'],['moon','soon','noon','balloon','spoon','raccoon'],
+  ['tree','bee','free','sea','tea','me','see','glee','key'],['rain','train','plain','again','brain','chain'],['ball','fall','tall','small','wall','call','hall'],['sing','spring','wing','king','ring','swing','thing'],
+  ['snow','glow','slow','grow','show','below','throw','know'],['cake','lake','snake','awake','shake','bake'],['cat','hat','bat','flat','mat','splat'],['cloud','loud','proud','crowd'],['star','far','car','jar','guitar'],
+  ['frog','fog','log','dog'],['bed','red','sled','bread','head'],['blue','shoe','zoo','true','two','glue','flew','new','you'],['sky','fly','high','pie','why','goodbye'],['line','shine','fine','pine','nine','mine'],
+  ['sleep','deep','sheep','keep','peep'],['fun','sun','run','bun','done','one']];
+const STARTERS = { a:'always', b:'bright', c:'clouds', d:'dancing', e:'every', f:'fluffy', g:'gentle', h:'happy', i:'icy', j:'jolly', k:'kindly', l:'lazy', m:'misty', n:'nearby', o:'only', p:'purple', q:'quietly',
+  r:'rainy', s:'sleepy', t:'tiny', u:'under', v:'velvet', w:'windy', x:'x-rays', y:'yellow', z:'zooming' };
+function syllables(text) {
+  let total = 0;
+  for (let w of text.toLowerCase().split(/[\s\-]+/)) {
+    w = w.replace(/[^a-z]/g, ''); if (!w) continue;
+    if (w.length <= 3) { total++; continue; }
+    w = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').replace(/^y/, '');
+    total += Math.max(1, (w.match(/[aeiouy]{1,2}/g) || []).length);
+  }
+  return total;
+}
+function rhymeKey(word) {
+  const w = word.toLowerCase().replace(/[^a-z]/g, ''); if (!w) return '';
+  for (const fam of RH) if (fam.includes(w)) return fam[0];
+  for (const [end, key] of [['ight','night'],['ite','night'],['ead','bed'],['ue','blue'],['ew','blue'],['oo','blue'],['ea','tree'],['ee','tree'],['igh','sky'],['ie','sky']]) if (w.endsWith(end)) return key;
+  const m = w.match(/([aeiouy]+[^aeiouy]*)$/); return m ? m[1].replace(/e$/, '') : w;
+}
+const lastWord = line => { const ws = line.replace(/[^A-Za-z\s'-]/g, ' ').trim().split(/\s+/).filter(Boolean); return ws.length ? ws[ws.length - 1] : ''; };
+function fillT(t, topic) { return t.replace(/\{(adj|noun|verb|vbase|adverb|place)\}/g, (_, slot) => slot === 'noun' && topic && Math.random() < 0.5 ? topic : rnd(PW[slot])); }
+function pipLine(target, rhymeWith, letter, topic, startsRhyme) {
+  let best = null, bestScore = 999, ends = [];
+  if (rhymeWith) { const key = rhymeKey(rhymeWith); const fam = RH.find(f => f[0] === key); if (fam) ends = fam.filter(x => x !== rhymeWith.toLowerCase()); }
+  else if (startsRhyme) ends = rnd(RH);
+  for (let t = 0; t < 400; t++) {
+    let line = (rhymeWith || startsRhyme) ? fillT(rnd(PRT), topic).replace('{E}', ends.length ? rnd(ends) : rhymeWith.toLowerCase()) : fillT(rnd(PT), topic);
+    if (letter) line = (STARTERS[letter.toLowerCase()] || letter) + ' ' + line;
+    const score = target ? Math.abs(syllables(line) - target) : 0;
+    if (score < bestScore) { best = line; bestScore = score; }
+    if (!bestScore) break;
+  }
+  return best[0].toUpperCase() + best.slice(1);
+}
+function poemRule(form, i, lines, word) {
+  const f = FORMS[form], target = i < f.syl.length ? f.syl[i] : null;
+  let rhymeWith = null;
+  if (f.rhyme === 'pairs' && i % 2 === 1) rhymeWith = lastWord(lines[i - 1]);
+  else if (f.rhyme && f.rhyme !== 'pairs' && i < f.rhyme.length) { const j = f.rhyme.indexOf(f.rhyme[i]); if (j < i) rhymeWith = lastWord(lines[j]); }
+  const letter = form === 'acrostic' && word && i < word.length ? word[i] : null;
+  const max = form === 'couplets' ? 12 : form === 'free' ? 16 : form === 'acrostic' ? word.length : f.syl.length;
+  const startsRhyme = (f.rhyme === 'pairs' && i % 2 === 0) || (!!f.rhyme && f.rhyme !== 'pairs' && !rhymeWith && i < f.rhyme.length && f.rhyme.slice(i + 1).includes(f.rhyme[i]));
+  return { target, rhymeWith, letter, max, startsRhyme };
+}
+function ruleText(r) {
+  const bits = []; if (r.target) bits.push(r.target + ' syllables'); if (r.rhymeWith) bits.push('rhyme with \'' + r.rhymeWith + '\''); if (r.letter) bits.push('start with ' + r.letter.toUpperCase());
+  return bits.length ? bits.join(', ') : 'anything you like';
+}
+let pm = null;
+function poemSetup() {
+  setPanel('<h2>Haiku &amp; poems</h2><p class="muted">Kind of poem</p><select id="pForm" style="font:inherit;padding:10px;border-radius:10px;width:100%">' +
+    Object.entries(FORMS).map(([k, f]) => '<option value="' + k + '">' + f.name + '</option>').join('') + '</select><p class="muted" id="pNote"></p>' +
+    '<p class="muted" id="pTopicLbl">Topic (optional)</p><input type="text" id="pTopic" maxlength="20" placeholder="rain">' +
+    '<p class="muted">Poets, separated by commas (up to 6):</p><input type="text" id="pPlayers" value="Me, Friend">' +
+    '<label class="row" style="justify-content:flex-start"><input type="checkbox" id="pPip" checked style="flex:0"> Pip writes lines too (the poem gets saved)</label>' +
+    '<div class="err" id="pErr"></div><button class="primary" id="pGo">Start the poem</button>');
+  const sync = () => { const k = $('pForm').value; $('pNote').textContent = FORMS[k].note; $('pTopicLbl').textContent = k === 'acrostic' ? 'Your word' : 'Topic (optional)'; };
+  $('pForm').onchange = sync; sync();
+  $('pGo').onclick = () => {
+    const form = $('pForm').value, topic = $('pTopic').value.trim().replace(/[^A-Za-z\s-]/g, '');
+    if (form === 'acrostic' && !/^[A-Za-z]{2,12}$/.test(topic)) { $('pErr').textContent = 'Type a word of 2-12 letters for the acrostic.'; return; }
+    const players = $('pPlayers').value.split(',').map(s => s.trim()).filter(Boolean).slice(0, 6);
+    if (!players.length) { $('pErr').textContent = 'Add at least one poet.'; return; }
+    const pip = $('pPip').checked; if (pip) players.push('Pip');
+    pm = { form, topic, players, pip, turn: 0, lines: [], who: [] }; say('Let\'s write a ' + FORMS[form].name.toLowerCase() + '!', 4); poemTurn();
+  };
+}
+function poemTitle() { return pm.form === 'acrostic' ? pm.topic.toUpperCase() : pm.topic ? pm.topic[0].toUpperCase() + pm.topic.slice(1) : FORMS[pm.form].name; }
+function poemTurn() {
+  const who = pm.players[pm.turn], r = poemRule(pm.form, pm.lines.length, pm.lines, pm.topic), isPip = who === 'Pip' && pm.pip;
+  setPanel('<h2>' + (isPip ? 'Pip\'s line...' : esc(who) + '\'s line') + '</h2><p class="muted">This line: ' + esc(ruleText(r)) + '</p>' +
+    '<div class="story"><b>' + esc(poemTitle()) + '</b><br>' + pm.lines.map(esc).join('<br>') + '</div>' +
+    (isPip ? '<p class="muted">Pip is thinking...</p>' : '<input type="text" id="pLine" maxlength="80" placeholder="your line"><p class="muted" id="pCheck"></p><button class="primary" id="pAdd">Add my line</button>') +
+    '<div class="row"><button id="pEnd">The end</button></div>');
+  $('pEnd').onclick = endPoem;
+  if (isPip) { localMood = 'curious'; setTimeout(() => { const l = pipLine(r.target, r.rhymeWith, r.letter, pm.form === 'acrostic' ? '' : pm.topic, r.startsRhyme); say(l, 6); addPoemLine('Pip', l); }, 1600); return; }
+  const inp = $('pLine'); inp.focus();
+  inp.oninput = () => {
+    const t = inp.value.trim(); if (!t) { $('pCheck').textContent = ''; return; }
+    const n = syllables(t), bits = [r.target ? (n === r.target ? n + ' syllables ✓' : n + ' syllables (needs ' + r.target + ')') : n + ' syllables'];
+    if (r.rhymeWith) bits.push(rhymeKey(lastWord(t)) === rhymeKey(r.rhymeWith) ? 'rhymes ✓' : 'doesn\'t rhyme with \'' + r.rhymeWith + '\' yet');
+    if (r.letter) bits.push(t[0].toLowerCase() === r.letter.toLowerCase() ? 'starts with ' + r.letter.toUpperCase() + ' ✓' : 'should start with ' + r.letter.toUpperCase());
+    $('pCheck').textContent = bits.join('   ');
+  };
+  const go = () => { const t = inp.value.trim(); if (!t) { $('pCheck').textContent = 'Type a line first.'; return; } addPoemLine(who, t); };
+  $('pAdd').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+function addPoemLine(who, text) {
+  pm.lines.push(text); pm.who.push(who); pm.turn = (pm.turn + 1) % pm.players.length; localMood = null;
+  if (pm.lines.length >= poemRule(pm.form, pm.lines.length, pm.lines, pm.topic).max) return endPoem();
+  poemTurn();
+}
+async function endPoem() {
+  const text = poemTitle() + '\n\n' + pm.lines.join('\n');
+  if (pm.pip && pm.lines.length) await api('/api/poem', { form: FORMS[pm.form].name, players: pm.players, lines: pm.lines, who: pm.who, poem: text });
+  localMood = 'big'; say(pm.lines.length ? 'What a poem! Bravo, poets!' : 'No lines yet!', 5); setTimeout(() => localMood = null, 3000);
+  setPanel('<h2>The end!</h2><div class="story">' + esc(text).replace(/\n/g, '<br>') + '</div>' + (pm.pip && pm.lines.length ? '<p class="muted">Saved' + (LOCAL ? ' on this phone.' : ' in Pip\'s stories folder on your PC.') + '</p>' : '') + '<button class="primary" id="gPoem">New poem</button>');
+}
+
+// ---------- Hangman ----------
+let hm = null;
+async function startHangman() {
+  const lines = (await api('/api/hangman')).split(/\r?\n/).filter(l => /^\s*[^#].*:\s*\S/.test(l));
+  const pick = lines[Math.floor(Math.random() * lines.length)].split(':');
+  hm = { hint: pick[0].trim(), word: pick.slice(1).join(':').trim().toUpperCase(), guessed: [], wrong: 0, over: false };
+  say('I\'ve got a word! ' + hm.hint + '.', 4); drawHangman();
+}
+function drawHangman() {
+  const shown = [...hm.word].map(c => (!/[A-Z]/.test(c) || hm.guessed.includes(c) || hm.over) ? c : '_').join(' ');
+  const letters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(L => {
+    const used = hm.guessed.includes(L); const cls = used ? (hm.word.includes(L) ? 'hit' : 'miss') : '';
+    return '<button class="' + cls + '" data-l="' + L + '"' + (used || hm.over ? ' disabled' : '') + '>' + L + '</button>';
+  }).join('');
+  const status = hm.over ? (hm.won ? 'You got it!' : 'Out of guesses! It was ' + hm.word + '.') : (6 - hm.wrong) + ' wrong guesses left';
+  setPanel('<h2>Hangman</h2><p class="muted">Hint: ' + esc(hm.hint) + '</p><div class="word">' + shown + '</div><p>' + status + '</p><div class="letters">' + letters + '</div>' +
+    (hm.over ? '<div class="row"><button class="primary" id="hmAgain">New word</button></div>' : ''));
+  panel.querySelectorAll('button[data-l]').forEach(b => b.onclick = () => guessHangman(b.dataset.l));
+  const again = $('hmAgain'); if (again) again.onclick = startHangman;
+}
+function guessHangman(L) {
+  if (hm.over || hm.guessed.includes(L)) return;
+  hm.guessed.push(L);
+  if (hm.word.includes(L)) { say(['Nice one!', 'Yes!', 'Good guess!'][Math.floor(Math.random() * 3)], 2); localMood = 'sunny'; }
+  else { hm.wrong++; say(['Uh oh!', 'Nope!', 'Eek!'][Math.floor(Math.random() * 3)], 2); localMood = 'rain'; }
+  setTimeout(() => localMood = null, 1500);
+  const missing = [...hm.word].filter(c => /[A-Z]/.test(c) && !hm.guessed.includes(c));
+  if (!missing.length) { hm.over = true; hm.won = true; say('You got it! ' + hm.word + '!', 6); localMood = 'big'; setTimeout(() => localMood = null, 4000); }
+  else if (hm.wrong >= 6) { hm.over = true; say('Aww! It was ' + hm.word + '.', 6); }
+  drawHangman();
+}
+
+// ---------- Dice: every D&D die, a magic answer die, Yacht and 10,000 ----------
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function rollDie(n) {   // fair 1..n, from the browser's secure random numbers
+  if (!window.crypto || !crypto.getRandomValues) return 1 + Math.floor(Math.random() * n);
+  const a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n;
+  do crypto.getRandomValues(a); while (a[0] >= lim);
+  return a[0] % n + 1;
+}
+const DIE_TYPES = [4, 6, 8, 10, 12, 20, 100];
+const DIE_LOOK = {   // outline, colour, where the number sits
+  4: ['50,5 97,92 3,92', '#f3b9b0', 74], 6: ['10,10 90,10 90,90 10,90', '#bfe6cf', 62], 8: ['50,3 97,50 50,97 3,50', '#b9d3f3', 62],
+  10: ['50,3 96,42 50,97 4,42', '#d6c2f0', 58], 12: ['50,4 95,37 78,93 22,93 5,37', '#f6cf9f', 66], 20: ['50,3 93,27 93,73 50,97 7,73 7,27', '#f3e19a', 62],
+  100: ['50,3 96,42 50,97 4,42', '#a9e0dc', 58] };
+const DOTS = { 1: [[50, 50]], 2: [[28, 28], [72, 72]], 3: [[28, 28], [50, 50], [72, 72]], 4: [[28, 28], [72, 28], [28, 72], [72, 72]],
+  5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]], 6: [[28, 25], [72, 25], [28, 50], [72, 50], [28, 75], [72, 75]] };
+function dieSvg(sides, value, cls) {
+  const [pts, fill, ty] = DIE_LOOK[sides];
+  let inner;
+  if (sides === 6 && typeof value === 'number') inner = DOTS[value].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#1f3a2e"/>').join('');
+  else { const t = String(value), fs = t.length > 3 ? 21 : t.length > 2 ? 27 : 34; inner = '<text x="50" y="' + ty + '" text-anchor="middle" font-size="' + fs + '" font-weight="700" fill="#1f3a2e" font-family="sans-serif">' + esc(t) + '</text>'; }
+  return '<svg viewBox="0 0 100 100" class="die ' + (cls || '') + '"><polygon points="' + pts + '" fill="' + fill + '" stroke="#2b5d46" stroke-width="4" stroke-linejoin="round"/>' + inner + '</svg>';
+}
+function react(mood, text, secs) { localMood = mood; say(text, secs || 3); setTimeout(() => { if (localMood === mood) localMood = null; }, 2500); }
+
+// --- the dice tray: up to 6 dice of any kind, plus or minus a number
+const LETTER_DICE = [[...'ABCDEFGHIJKL'], [...'MNOPRSTUVWYZ']];   // two d12s, 24 letters
+let dr = { tray: [], mod: 0, last: null, hist: [], letters: ['?', '?'] };
+function trayLabel(t) { const c = {}; t.forEach(s => c[s] = (c[s] || 0) + 1); return Object.keys(c).sort((a, b) => a - b).map(s => c[s] + 'd' + s).join(' + '); }
+const modText = m => m ? (m > 0 ? ' + ' : ' − ') + Math.abs(m) : '';
+function diceRoller(spin) {
+  const full = dr.tray.length >= 6, L = dr.last;
+  setPanel('<h2 id="dGame">Dice</h2><p class="muted">Tap dice to put them in the tray (up to 6, any mix), then roll. Tap a die in the tray to take it out.</p>' +
+    '<div class="grid dicepick">' + DIE_TYPES.map(s => '<button data-add="' + s + '"' + (full ? ' disabled' : '') + '>' + dieSvg(s, s === 100 ? '%' : s, 'small') + 'd' + s + '</button>').join('') +
+    '<button id="gMagic">' + magicSvg(null, 40) + 'Magic</button><button id="gLetters">' + dieSvg(12, 'A', 'small') + 'Letters</button></div>' +
+    '<div class="tray">' + (dr.tray.length ? dr.tray.map((s, i) => '<button class="dieBtn" data-rm="' + i + '" title="Take it out">' + dieSvg(s, 'd' + s, 'small') + '</button>').join('') : '<span class="muted">The tray is empty.</span>') + '</div>' +
+    '<div class="row"><span class="muted" style="flex:2">Add or take away</span><button id="dMinus">−</button><b style="text-align:center">' + (dr.mod < 0 ? '−' : '+') + Math.abs(dr.mod) + '</b><button id="dPlus">+</button></div>' +
+    '<div class="row"><button id="dClear">Clear</button><button class="primary" id="dRoll" style="flex:2"' + (dr.tray.length ? '' : ' disabled') + '>Roll ' + esc(trayLabel(dr.tray) + modText(dr.mod)) + '</button></div>' +
+    (L ? '<div class="dice">' + L.rolls.map(r => dieSvg(r.s, r.v, spin === true ? 'spin' : '')).join('') + '</div><div class="total">' + L.total + '</div>' +
+      '<p class="muted" style="text-align:center">' + esc(L.label) + ': ' + L.rolls.map(r => r.v).join(' + ') + esc(modText(L.mod)) + '</p>' : '') +
+    (dr.hist.length > 1 ? '<p class="muted">Earlier: ' + dr.hist.slice(1).map(esc).join(' &middot; ') + '</p>' : ''));
+  panel.querySelectorAll('button[data-add]').forEach(b => b.onclick = () => { if (dr.tray.length < 6) { dr.tray.push(+b.dataset.add); dr.tray.sort((a, c) => a - c); diceRoller(); } });
+  panel.querySelectorAll('button[data-rm]').forEach(b => b.onclick = () => { dr.tray.splice(+b.dataset.rm, 1); diceRoller(); });
+  $('dMinus').onclick = () => { dr.mod = Math.max(-20, dr.mod - 1); diceRoller(); };
+  $('dPlus').onclick = () => { dr.mod = Math.min(20, dr.mod + 1); diceRoller(); };
+  $('dClear').onclick = () => { dr = { ...dr, tray: [], mod: 0, last: null }; diceRoller(); };
+  $('dRoll').onclick = diceRoll;
+}
+// --- letter dice: two 12-sided dice with a letter on every side
+function letterDice(spin) {
+  setPanel('<h2 id="lGame">Letter dice</h2><p class="muted">Two 12-sided dice with a letter on every side. Between them they have 24 letters: ' +
+    LETTER_DICE.map(d => d.join('')).join(' and ') + ' (Q and X are left out).</p>' +
+    '<div class="dice">' + dr.letters.map(l => dieSvg(12, l, spin ? 'spin' : '')).join('') + '</div>' +
+    '<div class="row"><button id="lDice">Dice</button><button class="primary" id="lRoll" style="flex:2">Roll letters</button></div>');
+  $('lDice').onclick = () => diceRoller();
+  $('lRoll').onclick = () => {
+    dr.letters = LETTER_DICE.map(d => d[rollDie(12) - 1]); letterDice(true);
+    react('sunny', 'Your letters: ' + dr.letters.join(' and ') + '!', 4);
+  };
+}
+function diceRoll() {
+  if (!dr.tray.length) return;
+  const rolls = dr.tray.map(s => ({ s, v: rollDie(s) })), total = rolls.reduce((a, r) => a + r.v, 0) + dr.mod, label = trayLabel(dr.tray) + modText(dr.mod);
+  dr.last = { rolls, total, label, mod: dr.mod };
+  dr.hist.unshift(label + ' = ' + total); dr.hist = dr.hist.slice(0, 6);
+  diceRoller(true);
+  const d20 = rolls.filter(r => r.s === 20).map(r => r.v);
+  if (d20.includes(20)) react('big', 'Natural 20! Critical hit!', 5);
+  else if (d20.includes(1)) react('rain', 'Oof... a natural 1.', 4);
+  else react('sunny', 'You rolled ' + total + '!');
+}
+
+// --- the magic answer die: 20 sides, 10 yes, 5 maybe, 5 no
+const MAGIC = [['It is certain.', 'yes'], ['It is decidedly so.', 'yes'], ['Without a doubt.', 'yes'], ['Yes, definitely.', 'yes'], ['You may rely on it.', 'yes'],
+  ['As I see it, yes.', 'yes'], ['Most likely.', 'yes'], ['Outlook good.', 'yes'], ['Yes.', 'yes'], ['Signs point to yes.', 'yes'],
+  ['Reply hazy, try again.', 'maybe'], ['Ask again later.', 'maybe'], ['Better not tell you now.', 'maybe'], ['Cannot predict now.', 'maybe'], ['Concentrate and ask again.', 'maybe'],
+  ['Don\'t count on it.', 'no'], ['My reply is no.', 'no'], ['My sources say no.', 'no'], ['Outlook not so good.', 'no'], ['Very doubtful.', 'no']];
+let mg = { q: '', a: null, shaking: false };
+function magicSvg(text, size) {
+  const lines = [];
+  if (text) { let cur = ''; for (const w of text.split(' ')) { if (cur && (cur + ' ' + w).length > 11) { lines.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; } lines.push(cur); }
+  const y0 = 104 - (lines.length - 1) * 8.5;
+  return '<svg viewBox="0 0 200 200"' + (size ? ' width="' + size + '" height="' + size + '"' : '') + '><circle cx="100" cy="100" r="95" fill="#1d2747"/><circle cx="100" cy="100" r="60" fill="#0e1430"/>' +
+    '<polygon points="100,152 52,70 148,70" fill="#3b56c9" stroke="#7f95ff" stroke-width="2"/>' +
+    (text ? lines.map((l, i) => '<text x="100" y="' + (y0 + i * 17 - 8) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#eaf0ff" font-family="sans-serif">' + esc(l.toUpperCase()) + '</text>').join('')
+          : '<text x="100" y="108" text-anchor="middle" font-size="' + (size ? 46 : 40) + '" font-weight="700" fill="#eaf0ff" font-family="sans-serif">?</text>') + '</svg>';
+}
+function magicBall() {
+  setPanel('<h2 id="mGame">Magic answer die</h2><p class="muted">Ask a yes-or-no question, then shake. Inside is a 20-sided die: 10 yes sides, 5 maybe and 5 no.</p>' +
+    '<input type="text" id="mQ" maxlength="120" placeholder="Will it snow tomorrow?" value="' + esc(mg.q) + '">' +
+    '<div class="magic' + (mg.shaking ? ' spin' : '') + '">' + magicSvg(mg.shaking ? '' : mg.a, 0) + '</div>' +
+    '<div class="row"><button id="mDice">Dice</button><button class="primary" id="mGo" style="flex:2"' + (mg.shaking ? ' disabled' : '') + '>Shake</button></div>' +
+    '<details><summary class="muted">All 20 sides</summary><ol class="muted">' + MAGIC.map(([t, k]) => '<li>' + esc(t) + ' <i>(' + k + ')</i></li>').join('') + '</ol></details>');
+  $('mDice').onclick = () => diceRoller();
+  const go = async () => {
+    mg.q = $('mQ').value.trim(); mg.a = null; mg.shaking = true; localMood = 'curious'; say(mg.q ? 'Hmm... "' + mg.q + '"' : 'Shake shake shake...', 2); magicBall();
+    await sleep(900);
+    const [text, kind] = MAGIC[rollDie(20) - 1]; mg.a = text; mg.shaking = false;
+    if ($('mGame')) magicBall();
+    react(kind === 'yes' ? 'sunny' : kind === 'no' ? 'rain' : 'curious', text, 6);
+  };
+  $('mGo').onclick = go; $('mQ').onkeydown = e => { if (e.key === 'Enter' && !mg.shaking) go(); };
+}
+
+// --- choosing players (up to 6; Pip can take one of the seats)
+function playersSetup(title, note, start) {
+  setPanel('<h2>' + title + '</h2><p class="muted">' + note + '</p><p class="muted">Players, separated by commas (up to 6):</p>' +
+    '<input type="text" id="gpNames" value="' + esc(localStorage.getItem('pipDicePlayers') || 'Me') + '">' +
+    '<label class="row" style="justify-content:flex-start"><input type="checkbox" id="gpPip"' + (localStorage.getItem('pipDiceNoPip') ? '' : ' checked') + ' style="flex:0"> Pip plays too (he takes one of the 6 seats)</label>' +
+    '<div class="err" id="gpErr"></div><button class="primary" id="gpGo">Start</button>');
+  $('gpGo').onclick = () => {
+    const names = $('gpNames').value.split(',').map(s => s.trim().slice(0, 14)).filter(Boolean), pip = $('gpPip').checked;
+    if (!names.length) { $('gpErr').textContent = 'Add at least one player.'; return; }
+    if (names.length + (pip ? 1 : 0) > 6) { $('gpErr').textContent = pip ? 'Up to 6 players: 5 names plus Pip.' : 'Up to 6 players.'; return; }
+    localStorage.setItem('pipDicePlayers', names.join(', ')); if (pip) localStorage.removeItem('pipDiceNoPip'); else localStorage.setItem('pipDiceNoPip', '1');
+    const players = names.map(n => ({ name: n, pip: false })); if (pip) players.push({ name: 'Pip', pip: true });
+    start(players);
+  };
+}
+
+// --- Yacht: 5 dice, 3 rolls a turn, 13 boxes to fill
+const YCATS = [['ones', 'Ones'], ['twos', 'Twos'], ['threes', 'Threes'], ['fours', 'Fours'], ['fives', 'Fives'], ['sixes', 'Sixes'],
+  ['three', '3 of a kind'], ['four', '4 of a kind'], ['full', 'Full house'], ['small', 'Sm. straight'], ['large', 'Lg. straight'], ['yacht', 'Yacht'], ['chance', 'Chance']];
+const yCounts = d => { const c = [0, 0, 0, 0, 0, 0, 0]; d.forEach(v => c[v]++); return c; };
+function yScore(cat, d, joker) {
+  const c = yCounts(d), sum = d.reduce((a, b) => a + b, 0), mx = Math.max(...c), has = s => s.every(v => c[v]);
+  const up = YCATS.findIndex(x => x[0] === cat);
+  if (up < 6) return c[up + 1] * (up + 1);
+  switch (cat) {
+    case 'three': return mx >= 3 ? sum : 0;
+    case 'four': return mx >= 4 ? sum : 0;
+    case 'full': return joker || (c.includes(3) && c.includes(2)) ? 25 : 0;
+    case 'small': return joker || has([1, 2, 3, 4]) || has([2, 3, 4, 5]) || has([3, 4, 5, 6]) ? 30 : 0;
+    case 'large': return joker || has([1, 2, 3, 4, 5]) || has([2, 3, 4, 5, 6]) ? 40 : 0;
+    case 'yacht': return mx === 5 ? 50 : 0;
+    default: return sum;
+  }
+}
+const yJoker = (p, d) => Math.max(...yCounts(d)) === 5 && p.card.yacht !== undefined;   // extra Yachts count as a full house or straight
+function yTotals(p) {
+  const up = YCATS.slice(0, 6).reduce((a, [k]) => a + (p.card[k] || 0), 0), bonus = up >= 63 ? 35 : 0;
+  return { up, bonus, total: up + bonus + YCATS.slice(6).reduce((a, [k]) => a + (p.card[k] || 0), 0) + p.yb };
+}
+let ya = null;
+function yachtSetup() { playersSetup('Yacht', 'Roll 5 dice up to 3 times a turn, keeping the ones you like, then fill one of 13 boxes. Most points after 13 rounds wins.', yachtStart); }
+function yachtStart(players) { ya = { players: players.map(p => ({ ...p, card: {}, yb: 0 })), turn: 0, dice: [1, 2, 3, 4, 5], held: [false, false, false, false, false], rolls: 0, busy: false, over: false }; say('Let\'s play Yacht!', 3); yTurnStart(); }
+function yTurnStart() { ya.rolls = 0; ya.held = ya.held.map(() => false); drawYacht(); if (ya.players[ya.turn].pip) pipYacht(); }
+function yRoll() {
+  if (ya.rolls >= 3) return;
+  ya.dice = ya.dice.map((v, i) => ya.held[i] ? v : rollDie(6)); ya.rolls++;
+  drawYacht(true);
+  if (Math.max(...yCounts(ya.dice)) === 5) react('big', 'YACHT! Five of a kind!', 4);
+}
+function drawYacht(spin) {
+  const p = ya.players[ya.turn], canScore = !ya.over && !ya.busy && ya.rolls > 0, joker = canScore && yJoker(p, ya.dice);
+  const round = Math.min(13, Math.min(...ya.players.map(q => Object.keys(q.card).length)) + 1);
+  let h = '<h2 id="yGame">Yacht' + (ya.over ? ': game over' : ': round ' + round + ' of 13') + '</h2>';
+  if (ya.over) {
+    const best = Math.max(...ya.players.map(q => yTotals(q).total)), win = ya.players.filter(q => yTotals(q).total === best);
+    h += '<p><b>' + win.map(q => esc(q.name)).join(' and ') + (win.length > 1 ? ' tie' : ' wins') + '</b> with ' + best + ' points!</p><div class="row"><button class="primary" id="yAgain">Play again</button><button id="yNew">New players</button></div>';
+  } else {
+    h += '<p><b>' + esc(p.name) + '</b>\'s turn' + (p.pip ? ' (Pip is rolling...)' : '') + '</p>';
+    h += ya.rolls ? '<div class="dice">' + ya.dice.map((v, i) => '<button class="dieBtn' + (ya.held[i] ? ' held' : '') + '" data-h="' + i + '">' + dieSvg(6, v, spin && !ya.held[i] ? 'spin' : '') + '</button>').join('') + '</div>' +
+        '<p class="muted" style="text-align:center">' + (ya.rolls < 3 ? 'Tap dice to keep them, then roll the rest. Or pick a box below.' : 'Pick a box below to score.') + '</p>'
+      : '<p class="muted">Roll up to 3 times, then pick a box to score.</p>';
+    h += '<button class="primary" id="yRoll" style="width:100%"' + (ya.busy || ya.rolls >= 3 ? ' disabled' : '') + '>' + (ya.rolls ? 'Roll again (' + (3 - ya.rolls) + ' left)' : 'Roll') + '</button>';
+  }
+  let t = '<table class="card"><tr><th></th>' + ya.players.map((q, i) => '<th' + (i === ya.turn && !ya.over ? ' class="cur"' : '') + ' title="' + esc(q.name) + '">' + esc(q.name) + '</th>').join('') + '</tr>';
+  const row = (k, label) => '<tr><td>' + label + '</td>' + ya.players.map((q, i) =>
+    q.card[k] !== undefined ? '<td>' + q.card[k] + '</td>' : i === ya.turn && canScore ? '<td><button data-cat="' + k + '">' + yScore(k, ya.dice, joker) + '</button></td>' : '<td></td>').join('') + '</tr>';
+  YCATS.slice(0, 6).forEach(([k, l]) => t += row(k, l));
+  t += '<tr class="sub"><td>Bonus (63+)</td>' + ya.players.map(q => { const s = yTotals(q); return '<td>' + (s.bonus ? '35' : s.up + '/63') + '</td>'; }).join('') + '</tr>';
+  YCATS.slice(6).forEach(([k, l]) => t += row(k, l));
+  t += '<tr class="sub"><td>Yacht bonus</td>' + ya.players.map(q => '<td>' + (q.yb || '') + '</td>').join('') + '</tr>';
+  t += '<tr class="sub"><td><b>Total</b></td>' + ya.players.map(q => '<td><b>' + yTotals(q).total + '</b></td>').join('') + '</tr></table>';
+  h += t + '<details><summary class="muted">How to score</summary><p class="muted">Ones to Sixes: add up only that number. Get 63 or more in those six for a 35 bonus. ' +
+    '3 or 4 of a kind: add up all five dice. Full house (3 + 2): 25. Small straight (4 in a row): 30. Large straight (5 in a row): 40. Yacht (5 the same): 50. Chance: add up all five. ' +
+    'Each extra Yacht after scoring 50 gives 100 more, and can fill a full house or straight box at full value. If no box fits, you must put a 0 somewhere.</p></details>';
+  setPanel(h);
+  panel.querySelectorAll('button[data-h]').forEach(b => b.onclick = () => { if (ya.busy || ya.rolls >= 3) return; ya.held[+b.dataset.h] = !ya.held[+b.dataset.h]; drawYacht(); });
+  panel.querySelectorAll('button[data-cat]').forEach(b => b.onclick = () => yPick(b.dataset.cat));
+  if ($('yRoll')) $('yRoll').onclick = yRoll;
+  if ($('yAgain')) $('yAgain').onclick = () => yachtStart(ya.players);
+  if ($('yNew')) $('yNew').onclick = yachtSetup;
+}
+function yPick(k) {
+  const p = ya.players[ya.turn];
+  if (ya.over || !ya.rolls || p.card[k] !== undefined) return;
+  const joker = yJoker(p, ya.dice);
+  if (joker && p.card.yacht === 50) { p.yb += 100; react('big', 'Yacht bonus! +100', 3); }
+  p.card[k] = yScore(k, ya.dice, joker);
+  if (ya.players.every(q => Object.keys(q.card).length === 13)) {
+    ya.over = true; drawYacht();
+    const best = Math.max(...ya.players.map(q => yTotals(q).total)), w = ya.players.find(q => yTotals(q).total === best);
+    react('big', w.pip ? 'I win! What a game!' : 'Yay, ' + w.name + ' wins with ' + best + '!', 6);
+    return;
+  }
+  ya.turn = (ya.turn + 1) % ya.players.length; yTurnStart();
+}
+const PAR = { ones: 2, twos: 5, threes: 8, fours: 11, fives: 14, sixes: 17, three: 15, four: 8, full: 15, small: 18, large: 12, yacht: 10, chance: 22 };
+function pipYHolds(p, d) {
+  const c = yCounts(d), open = k => p.card[k] === undefined;
+  if (open('full') && c.includes(3) && c.includes(2)) return d.map(() => true);
+  if (open('large') || open('small')) for (const run of [[1, 2, 3, 4, 5], [2, 3, 4, 5, 6]]) {
+    if (run.filter(v => c[v]).length >= 4) { const used = new Set(); return d.map(v => { if (run.includes(v) && !used.has(v)) { used.add(v); return true; } return false; }); }
+  }
+  let best = 6; for (let f = 1; f <= 6; f++) if (c[f] * 10 + f > c[best] * 10 + best) best = f;
+  return d.map(v => v === best);
+}
+function pipYPick(p, d) {
+  const j = yJoker(p, d); let best = null, bv = -1e9;
+  for (const [k] of YCATS) if (p.card[k] === undefined) { const v = yScore(k, d, j) - PAR[k]; if (v > bv) { bv = v; best = k; } }
+  return best;
+}
+async function pipYacht() {
+  const p = ya.players[ya.turn], game = ya, alive = () => ya === game && !!$('yGame');
+  ya.busy = true; drawYacht(); localMood = 'curious'; say('My turn! Here goes...', 3);
+  for (let r = 0; r < 3; r++) {
+    await sleep(1000); if (!alive()) { game.busy = false; return; }
+    yRoll();
+    if (r < 2) { const h = pipYHolds(p, ya.dice); if (h.every(Boolean)) break; await sleep(900); if (!alive()) { game.busy = false; return; } ya.held = h; drawYacht(); }
+  }
+  await sleep(1200); if (!alive()) { game.busy = false; return; }
+  const k = pipYPick(p, ya.dice), pts = yScore(k, ya.dice, yJoker(p, ya.dice));
+  ya.busy = false; if (localMood === 'curious') localMood = null;
+  say('I\'ll put ' + pts + ' in ' + YCATS.find(c => c[0] === k)[1].toLowerCase() + '.', 3); yPick(k);
+}
+
+// --- 10,000: 6 dice, keep scoring dice and roll the rest, bank before you bust
+function tScore(v) {   // points for these dice if every one of them scores, else 0
+  if (!v.length) return 0;
+  const c = yCounts(v);
+  if (v.length === 6) { if (c.slice(1).every(n => n === 1)) return 1500; if (c.filter(n => n === 2).length === 3) return 1000; }
+  let s = 0;
+  for (let f = 1; f <= 6; f++) {
+    let n = c[f];
+    if (n >= 3) { s += (f === 1 ? 1000 : f * 100) * Math.pow(2, n - 3); n = 0; }
+    if (f === 1) s += n * 100; else if (f === 5) s += n * 50; else if (n) return 0;
+  }
+  return s;
+}
+function tBest(d) { let best = { s: 0, idx: [] }; for (let m = 1; m < (1 << d.length); m++) { const idx = d.map((_, i) => i).filter(i => m & (1 << i)), s = tScore(idx.map(i => d[i])); if (s > best.s) best = { s, idx }; } return best; }
+let tt = null;
+function tenSetup() { playersSetup('10,000', 'Roll 6 dice. Keep scoring dice and roll the rest to build up points, then bank them before you roll nothing. First to 10,000 wins.', tenStart); }
+function tenStart(players) { tt = { players: players.map(p => ({ ...p, score: 0, on: false, turns: 0 })), turn: 0, last: null, over: false, busy: false }; say('Let\'s play 10,000!', 3); tTurnStart(); }
+function tTurnStart() { Object.assign(tt, { dice: [], pick: [], pts: 0, left: 6, phase: 'start', msg: '' }); drawTen(); if (tt.players[tt.turn].pip) pipTen(); }
+const tSel = () => tScore(tt.dice.filter((_, i) => tt.pick[i]));
+function tRoll() {
+  if (tt.phase === 'pick') {
+    const s = tSel(); if (!s) return;
+    tt.pts += s; tt.left -= tt.pick.filter(Boolean).length; tt.msg = '';
+    if (!tt.left) { tt.left = 6; tt.msg = 'Hot dice! Every die scored, so you get all six back.'; react('big', 'Hot dice!', 3); }
+  }
+  tt.dice = Array.from({ length: tt.left }, () => rollDie(6)); tt.pick = tt.dice.map(() => false);
+  if (!tBest(tt.dice).s) { tt.phase = 'bust'; tt.msg = 'Nothing scores! ' + (tt.pts ? 'The ' + tt.pts + ' points from this turn are lost.' : ''); tt.pts = 0; react('rain', 'Oh no, nothing scores!', 3); }
+  else tt.phase = 'pick';
+  drawTen(true);
+}
+function tBank() {
+  const s = tSel(), p = tt.players[tt.turn], total = tt.pts + s;
+  if (!s || (!p.on && total < 500)) return;
+  p.score += total; p.on = true; p.turns++; say(p.name + ' banks ' + total + '!', 3);
+  if (p.score >= 10000 && tt.last === null) { tt.last = tt.turn; if (tt.players.length > 1) react('big', p.name + ' hit 10,000! Everyone else gets one last turn.', 5); }
+  tNext();
+}
+function tNext() {
+  if (tt.phase === 'bust') tt.players[tt.turn].turns++;
+  tt.turn = (tt.turn + 1) % tt.players.length;
+  if (tt.last !== null && tt.turn === tt.last) {
+    tt.over = true; drawTen();
+    const best = Math.max(...tt.players.map(q => q.score)), w = tt.players.find(q => q.score === best);
+    react('big', w.pip ? 'I win! Hooray!' : 'Yay, ' + w.name + ' wins with ' + best.toLocaleString() + '!', 6);
+    return;
+  }
+  tTurnStart();
+}
+function drawTen(spin) {
+  const p = tt.players[tt.turn], s = tSel(), picked = tt.pick.filter(Boolean).length;
+  let h = '<h2 id="tGame">10,000' + (tt.over ? ': game over' : tt.last !== null ? ': last round!' : '') + '</h2>';
+  h += '<ul class="list">' + tt.players.map((q, i) => '<li><span>' + (i === tt.turn && !tt.over ? '&#9654; ' : '') + esc(q.name) + (q.on ? '' : ' <span class="muted">(not on the board yet)</span>') + '</span><b>' + q.score.toLocaleString() + '</b></li>').join('') + '</ul>';
+  if (tt.over) {
+    const best = Math.max(...tt.players.map(q => q.score)), win = tt.players.filter(q => q.score === best);
+    h += '<p><b>' + win.map(q => esc(q.name)).join(' and ') + (win.length > 1 ? ' tie' : ' wins') + '</b> with ' + best.toLocaleString() + '!' + (tt.players.length === 1 ? ' It took ' + p.turns + ' turns.' : '') + '</p>' +
+      '<div class="row"><button class="primary" id="tAgain">Play again</button><button id="tNew">New players</button></div>';
+  } else {
+    h += '<p><b>' + esc(p.name) + '</b>\'s turn' + (p.pip ? ' (Pip is rolling...)' : '') + '. This turn: <b>' + tt.pts + '</b>' + (picked ? (s ? ' + ' + s + ' picked' : ' <span class="err">(those dice don\'t all score)</span>') : '') + '</p>';
+    if (tt.dice.length) h += '<div class="dice">' + tt.dice.map((v, i) => '<button class="dieBtn' + (tt.pick[i] ? ' held' : '') + '" data-p="' + i + '">' + dieSvg(6, v, spin ? 'spin' : '') + '</button>').join('') + '</div>';
+    if (tt.msg) h += '<p class="muted">' + esc(tt.msg) + '</p>';
+    const off = tt.busy ? ' disabled' : '';
+    if (tt.phase === 'start') h += '<button class="primary" id="tRoll" style="width:100%"' + off + '>Roll 6 dice</button>';
+    else if (tt.phase === 'bust') h += '<button class="primary" id="tNext" style="width:100%"' + off + '>Next player</button>';
+    else {
+      const next = (tt.left - picked) || 6, canBank = s && (p.on || tt.pts + s >= 500);
+      h += '<p class="muted">Tap the scoring dice you want to keep.' + (p.on ? '' : ' You need 500 in one turn to get on the board.') + '</p>' +
+        '<div class="row"><button id="tRoll"' + (s && !tt.busy ? '' : ' disabled') + '>Keep and roll ' + next + '</button><button class="primary" id="tBank"' + (canBank && !tt.busy ? '' : ' disabled') + '>Bank ' + (tt.pts + s) + '</button></div>';
+    }
+  }
+  h += '<details><summary class="muted">How to score</summary><p class="muted">Each 1: 100. Each 5: 50. Three of a kind: the number &times; 100 (three 1s: 1,000). ' +
+    'Each extra die of the same kind doubles it (four 2s: 400, five 2s: 800). 1-2-3-4-5-6 with all six dice: 1,500. Three pairs: 1,000. ' +
+    'Every die you keep must score. If a roll has nothing that scores, you lose that turn\'s points. Keep all six and you get "hot dice": roll all six again. ' +
+    'When someone reaches 10,000, everyone else gets one last turn.</p></details>';
+  setPanel(h);
+  panel.querySelectorAll('button[data-p]').forEach(b => b.onclick = () => { if (tt.busy || tt.phase !== 'pick') return; tt.pick[+b.dataset.p] = !tt.pick[+b.dataset.p]; drawTen(); });
+  if ($('tRoll')) $('tRoll').onclick = tRoll;
+  if ($('tBank')) $('tBank').onclick = tBank;
+  if ($('tNext')) $('tNext').onclick = tNext;
+  if ($('tAgain')) $('tAgain').onclick = () => tenStart(tt.players);
+  if ($('tNew')) $('tNew').onclick = tenSetup;
+}
+async function pipTen() {
+  const p = tt.players[tt.turn], game = tt, alive = () => tt === game && !!$('tGame') && tt.players[tt.turn] === p;
+  tt.busy = true; drawTen(); localMood = 'curious'; say('My turn!', 2);
+  const stop = () => { game.busy = false; };
+  await sleep(1000); if (!alive()) return stop();
+  tRoll();
+  while (tt.phase === 'pick') {
+    await sleep(1000); if (!alive()) return stop();
+    const b = tBest(tt.dice); tt.pick = tt.dice.map((_, i) => b.idx.includes(i)); drawTen();
+    await sleep(1100); if (!alive()) return stop();
+    const pts = tt.pts + b.s, left = (tt.left - b.idx.length) || 6, lead = Math.max(0, ...tt.players.filter(q => q !== p).map(q => q.score));
+    let bank;
+    if (!p.on && pts < 500) bank = false;
+    else if (tt.last !== null) bank = p.score + pts > lead;                         // last round: only stop once ahead
+    else if (p.score + pts >= 10000) bank = true;
+    else bank = left !== 6 && (pts >= 1000 || (left <= 2 && pts >= 300) || (left === 3 && pts >= 500));   // all six back: always roll
+    if (bank) { tt.busy = false; if (localMood === 'curious') localMood = null; tBank(); return; }
+    tRoll();
+  }
+  await sleep(1600); if (!alive()) return stop();
+  tt.busy = false; tNext();
+}
+
+// ---------- Q20 ----------
+let q = null;
+async function startQ20() {
+  const kb = await api('/api/q20');
+  kb.items.forEach(it => { it.a = it.a.replace(/\|/g, '').padEnd(kb.questions.length, '?'); });
+  q = { kb, asked: [], rejected: [], used: 0, step: null, lastGuess: null, over: false };
+  say('Think of anything... got it? Let\'s play!', 4); nextQ20();
+}
+function q20Score(it) { let s = 0; for (const x of q.asked) { if (x.ans === '?') continue; const c = it.a[x.qi]; if (c === '?') s += 0.3; else if (c !== x.ans) s += 1; } return s; }
+function q20Step() {
+  const ranked = q.kb.items.filter(it => !q.rejected.includes(it.name)).map(it => ({ it, s: q20Score(it) })).sort((a, b) => a.s - b.s);
+  if (!ranked.length) return { type: 'stumped' };
+  const best = ranked[0].s, alive = ranked.filter(r => r.s <= best + 1), top = ranked.filter(r => r.s === best);
+  const guess = { type: 'guess', item: top[Math.floor(Math.random() * top.length)].it };
+  if (q.used >= 19) return guess;
+  if (top.length === 1 && (alive.length === 1 || q.used >= 12)) return guess;
+  let bq = -1, bv = 0;
+  for (let qi = 0; qi < q.kb.questions.length; qi++) {
+    if (q.asked.some(x => x.qi === qi)) continue;
+    const ny = alive.filter(r => r.it.a[qi] === 'y').length, nn = alive.filter(r => r.it.a[qi] === 'n').length;
+    if (!ny || !nn) continue;
+    const v = Math.min(ny, nn) * 2 + (ny + nn) * 0.1; if (v > bv) { bv = v; bq = qi; }
+  }
+  return bq < 0 ? guess : { type: 'question', qi: bq };
+}
+function nextQ20() {
+  if (q.used >= 20) return loseQ20();
+  q.step = q20Step();
+  if (q.step.type === 'stumped') return loseQ20();
+  const text = q.step.type === 'guess' ? 'Is it ' + q.step.item.name + '?' : q.kb.questions[q.step.qi].text;
+  localMood = q.step.type === 'guess' ? 'big' : 'curious'; say(text, 60);
+  setPanel('<h2>Q20 &middot; question ' + (q.used + 1) + ' of 20</h2><p style="font-size:19px;font-weight:600">' + esc(text) + '</p>' +
+    '<div class="grid"><button class="primary" id="qY">Yes</button><button id="qN">No</button><button id="qU"' + (q.step.type === 'guess' ? ' disabled' : '') + '>Not sure</button></div>');
+  $('qY').onclick = () => answerQ20('y'); $('qN').onclick = () => answerQ20('n'); $('qU').onclick = () => answerQ20('?');
+}
+function answerQ20(ans) {
+  q.used++;
+  if (q.step.type === 'guess') {
+    if (ans === 'y') { localMood = 'big'; say('Yay! It\'s ' + q.step.item.name + '!', 8); api('/api/q20/learn', { name: q.step.item.name, asked: q.asked }); setPanel('<h2>I got it in ' + q.used + '!</h2><button class="primary" id="gQ20">Play again</button>'); setTimeout(() => localMood = null, 5000); return; }
+    q.rejected.push(q.step.item.name); q.lastGuess = q.step.item.name;
+  } else q.asked.push({ qi: q.step.qi, ans });
+  nextQ20();
+}
+function loseQ20() {
+  localMood = 'rain'; say('You stumped me! What was it?', 60);
+  setPanel('<h2>You stumped Pip!</h2><p>What were you thinking of?</p><input type="text" id="qName" placeholder="a giraffe">' +
+    (q.lastGuess ? '<p class="muted">Teach Pip a yes/no question that\'s YES for your thing but NO for ' + esc(q.lastGuess) + ' (optional):</p><input type="text" id="qNew" placeholder="Does it have a long neck?">' : '') +
+    '<div class="row"><button class="primary" id="qTeach">Teach Pip</button></div>');
+  $('qTeach').onclick = async () => {
+    const name = $('qName').value.trim(); if (!name) return;
+    const nq = $('qNew') ? $('qNew').value.trim() : '';
+    const r = await api('/api/q20/learn', { name, asked: q.asked, question: nq, lastGuess: q.lastGuess });
+    localMood = 'big'; say('Ooh, ' + r.name + '! I\'ll remember.', 6); setTimeout(() => localMood = null, 4000);
+    setPanel('<h2>Thanks!</h2><p>Pip will know ' + esc(r.name) + ' next time.</p><button class="primary" id="gQ20">Play again</button>');
+  };
+}
+
+// ---------- One-word story ----------
+const SW = { article: ['a','the','one','every','some'], adj: ['fluffy','sneaky','giant','tiny','sparkly','grumpy','soggy','glowing','mysterious','wobbly','purple','brave','sleepy','noisy','ancient','cheesy'],
+  noun: ['cloud','pizza','dragon','toaster','wizard','penguin','sandwich','robot','banana','castle','moose','rainbow','teacup','hamster','spaceship','pickle','lighthouse','raccoon'],
+  verb: ['danced','sneezed','exploded','whispered','tripped','sang','wobbled','floated','borrowed','juggled','ate','chased','discovered','hugged','stole','painted'],
+  prep: ['over','under','into','behind','beside','with','through','around','onto'], conj: ['and','but','then','because','so'],
+  adverb: ['suddenly','quietly','happily','accidentally','bravely','loudly'], pronoun: ['they','it','everyone','nobody','somebody'] };
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+function wordKind(word) {
+  const w = word.replace(/[^A-Za-z]/g, '').toLowerCase();
+  for (const k in SW) if (SW[k].includes(w)) return k;
+  if (['is','was','were','went','had','did','saw','made','got','said','ran','flew','fell','took','found'].includes(w)) return 'verb';
+  if (['he','she','we','i','you'].includes(w)) return 'pronoun';
+  if (['an','this','that','my','his','her','their','our','your'].includes(w)) return 'article';
+  if (['in','on','at','to','from','of','for','by','near'].includes(w)) return 'prep';
+  if (/ly$/.test(w)) return 'adverb'; if (/ed$/.test(w)) return 'verb'; if (/(y|ful|ous|ish|ive)$/.test(w)) return 'adj';
+  return 'noun';
+}
+function pipWord(words) {
+  const open = ['Once', 'upon', 'a', 'time,'], n = words.length;
+  if (n < 4 && words.join(' ') === open.slice(0, n).join(' ')) return open[n];
+  const last = n ? words[n - 1] : '.';
+  let len = 0; for (let i = n - 1; i >= 0 && !/[.!?]$/.test(words[i]); i--) len++;
+  const kind = (!n || /[.!?]$/.test(last)) ? 'start' : /,$/.test(last) ? 'clause' : wordKind(last), r = Math.random() * 100;
+  const next = { start: r < 60 ? 'article' : 'pronoun', clause: r < 75 ? 'article' : 'pronoun', article: r < 50 ? 'adj' : 'noun', adj: r < 75 ? 'noun' : 'adj',
+    noun: r < 65 ? 'verb' : r < 85 ? 'conj' : 'prep', pronoun: r < 80 ? 'verb' : 'adverb', verb: r < 35 ? 'prep' : r < 70 ? 'article' : 'adverb', prep: 'article', conj: r < 50 ? 'pronoun' : 'article', adverb: 'verb' }[kind] || 'verb';
+  let w = rnd(SW[next]); if (kind === 'start') w = w[0].toUpperCase() + w.slice(1);
+  if (len >= 7 && (next === 'noun' || next === 'adverb')) w += rnd(['.', '.', '!']);
+  return w;
+}
+function storyText(words) { let cap = true; return words.map(w => { if (cap && w) w = w[0].toUpperCase() + w.slice(1); cap = /[.!?]$/.test(w); return w; }).join(' '); }
+let st = null;
+function storySetup() {
+  setPanel('<h2>One-word story</h2><p class="muted">Players, separated by commas (up to 6):</p><input type="text" id="sPlayers" value="Me, Friend">' +
+    '<label class="row" style="justify-content:flex-start"><input type="checkbox" id="sPip" checked style="flex:0"> Pip plays too (the story gets saved on your PC)</label>' +
+    '<div class="err" id="sErr"></div><button class="primary" id="sGo">Start the story</button>');
+  $('sGo').onclick = () => {
+    const players = $('sPlayers').value.split(',').map(s => s.trim()).filter(Boolean).slice(0, 6);
+    if (!players.length) { $('sErr').textContent = 'Add at least one player.'; return; }
+    const pip = $('sPip').checked; if (pip) players.push('Pip');
+    st = { players, pip, turn: 0, words: [], turns: [] }; storyTurn();
+  };
+}
+function storyTurn() {
+  const who = st.players[st.turn];
+  setPanel('<h2>' + esc(who) + '\'s turn</h2><div class="story">' + esc(storyText(st.words)) + '</div>' +
+    (who === 'Pip' && st.pip ? '<p class="muted">Pip is thinking...</p>' : '<div class="row"><input type="text" id="sWord" maxlength="25" placeholder="one word"><button class="primary" id="sAdd">Add</button></div><div class="err" id="sErr"></div>') +
+    '<div class="row"><button id="sEnd">The end</button></div>');
+  $('sEnd').onclick = endStory;
+  if (who === 'Pip' && st.pip) { localMood = 'curious'; setTimeout(() => { const w = pipWord(st.words); say('My word: ' + w, 4); addWord('Pip', w); }, 1400); return; }
+  const inp = $('sWord'); inp.focus();
+  const go = () => {
+    const w = inp.value.trim();
+    if (!w) return $('sErr').textContent = 'Type a word first.';
+    if (/\s/.test(w)) return $('sErr').textContent = 'Just one word, please!';
+    if (!/^[\p{L}\p{N}'\-]+[.,!?]?$/u.test(w)) return $('sErr').textContent = 'Letters only (you can end with . , ! or ?)';
+    addWord(who, w);
+  };
+  $('sAdd').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+function addWord(who, w) { st.words.push(w); st.turns.push({ who, word: w }); st.turn = (st.turn + 1) % st.players.length; localMood = null; storyTurn(); }
+async function endStory() {
+  let text = storyText(st.words); if (text && !/[.!?]$/.test(text)) text += '.';
+  if (st.pip && st.words.length) await api('/api/story', { players: st.players, turns: st.turns, story: text });
+  localMood = 'big'; say(st.words.length ? 'What a story! Bravo!' : 'No words yet!', 5); setTimeout(() => localMood = null, 3000);
+  setPanel('<h2>The end!</h2><div class="story">' + esc(text || 'No story this time.') + '</div>' + (st.pip && st.words.length ? '<p class="muted">Saved in Pip\'s stories folder on your PC.</p>' : '') + '<button class="primary" id="gStory">New story</button>');
+}
+
+// ---------- Pip on his own (Android app): everything lives on the phone ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('pip.' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { localStorage.setItem('pip.' + k, JSON.stringify(v)); }
+};
+const IDLE = [['idle', 'hi! just floating'], ['curious', 'what are we making?'], ['wink', '*wink*'], ['drift', 'drifting by'], ['blink', '*blink*']];
+function easter(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  return new Date(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
+}
+function festiveToday(now) {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()), hits = [];
+  for (const ev of PIP_LOCAL.festive.events) {
+    const w = ev.when, days = Math.max(1, w.days || 1), starts = [];
+    for (const y of [today.getFullYear() - 1, today.getFullYear()]) {
+      if (w.every) { const [mm, dd] = w.every.split('-').map(Number); starts.push(new Date(y, mm - 1, dd)); }
+      if (w.easter !== undefined) { const e = easter(y); e.setDate(e.getDate() + w.easter); starts.push(e); }
+    }
+    (w.dates || []).forEach(s => { const [y, mm, dd] = s.split('-').map(Number); starts.push(new Date(y, mm - 1, dd)); });
+    if (starts.some(s => { const end = new Date(s); end.setDate(end.getDate() + days); return today >= s && today < end; })) hits.push(ev);
+  }
+  return hits;
+}
+function brain() {
+  const kb = store.get('q20', null) || JSON.parse(JSON.stringify(PIP_LOCAL.q20));
+  kb.items.forEach(it => { it.a = it.a.replace(/\|/g, '').padEnd(kb.questions.length, '?'); });
+  return kb;
+}
+function gasKey(p) { return p.name + '@' + p.lat.toFixed(4) + ',' + p.lon.toFixed(4); }
+function priceText(e) {
+  const days = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(e.time).setHours(0, 0, 0, 0)) / 86400000);
+  return e.price.toFixed(1) + '¢/L (' + (days <= 0 ? 'today' : days === 1 ? 'yesterday' : days + ' days ago') + (days > 7 ? ', old' : '') + ')';
+}
+function km(aLat, aLon, bLat, bLon) {
+  const r = Math.PI / 180, dLat = (bLat - aLat) * r, dLon = (bLon - aLon) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(aLat * r) * Math.cos(bLat * r) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+async function fetchJson(url, opts, ms) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+  try { const r = await fetch(url, Object.assign({ signal: ctl.signal }, opts || {})); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(t); }
+}
+async function localPlaces(kind) {
+  if (!navigator.geolocation) return { error: 'nolocation' };
+  const pos = await new Promise(ok => navigator.geolocation.getCurrentPosition(ok, () => ok(null), { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 }));
+  if (!pos) return { error: 'nolocation' };
+  const lat = pos.coords.latitude, lon = pos.coords.longitude;
+  const filter = kind === 'gas' ? '["amenity"="fuel"]' : '["amenity"~"^(restaurant|fast_food|cafe)$"]';
+  const q = '[out:json][timeout:20];(node' + filter + '(around:5000,' + lat + ',' + lon + ');way' + filter + '(around:5000,' + lat + ',' + lon + '););out center 80;';
+  let list = null;
+  for (const s of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter']) {
+    try {
+      const r = await fetchJson(s, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q) }, 10000);
+      list = r.elements.map(el => {
+        const plat = el.lat ?? el.center.lat, plon = el.lon ?? el.center.lon, t = el.tags || {};
+        const name = t.name || t.brand; if (!name) return null;
+        const extra = kind === 'gas' ? (t.brand || '') : (t.cuisine ? t.cuisine.split(';')[0].replace(/_/g, ' ') : (t.amenity || '').replace(/_/g, ' '));
+        return { name, km: km(lat, lon, plat, plon), lat: plat, lon: plon, extra };
+      }).filter(Boolean);
+      break;
+    } catch (e) {}
+  }
+  if (!list) {   // backup: Photon (another OpenStreetMap search)
+    const words = kind === 'gas' ? ['gas', 'fuel', 'Esso', 'Shell', 'Petro-Canada', 'Pioneer', 'Ultramar', 'Circle K', 'Husky', 'Co-op', 'Costco', 'Canadian Tire', 'Chevron', 'Mobil'].map(w => [w, 'amenity:fuel'])
+      : [['restaurant', 'amenity:restaurant'], ['food', 'amenity:fast_food'], ['cafe', 'amenity:cafe'], ['pizza', 'amenity:restaurant']];
+    const seen = {};
+    const res = await Promise.all(words.map(([w, tag]) => fetchJson('https://photon.komoot.io/api/?q=' + encodeURIComponent(w) + '&lat=' + lat + '&lon=' + lon + '&limit=25&osm_tag=' + tag, null, 12000).catch(() => null)));
+    list = [];
+    res.forEach((pr, i) => (pr ? pr.features : []).forEach(f => {
+      const [plon, plat] = f.geometry.coordinates, d = km(lat, lon, plat, plon); if (d > 10) return;
+      const k = plat.toFixed(4) + ',' + plon.toFixed(4); if (seen[k]) return; seen[k] = 1;
+      let name = f.properties.name; if (!name || name === 'Fuel' || name === 'Gas') name = f.properties.street ? 'Gas bar on ' + f.properties.street : 'Gas bar';
+      list.push({ name, km: d, lat: plat, lon: plon, extra: kind === 'gas' ? '' : words[i][1].split(':')[1].replace(/_/g, ' ') });
+    }));
+    if (!res.some(Boolean)) return { error: 'network' };
+  }
+  list.sort((a, b) => a.km - b.km); list = list.slice(0, 8);
+  if (kind === 'gas') { const prices = store.get('prices', {}); list.forEach(p => { p.key = gasKey(p); const e = prices[p.key]; p.price = e ? priceText(e) : ''; }); }
+  return { places: list, source: 'where you are' };
+}
+// live weather from the phone's GPS (Open-Meteo), checked every 20 minutes
+let weatherBusy = false;
+function weatherScene(code, isDay) {
+  if ([95, 96, 99].includes(code)) return ['storm', 'stormy'];
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return ['snow', 'snowy'];
+  if ([51, 53, 55, 56, 57].includes(code)) return ['rain', 'drizzly'];
+  if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return ['rain', 'rainy'];
+  if ([45, 48].includes(code)) return ['fog', 'foggy'];
+  if ([2, 3].includes(code)) return [isDay ? 'cloudy' : 'night', 'cloudy'];
+  return [isDay ? 'sunny' : 'night', isDay ? 'sunny' : 'clear'];
+}
+async function refreshLiveWeather(force) {
+  const last = store.get('weatherTime', 0);
+  if (weatherBusy || (!force && Date.now() - last < 20 * 60000)) return;
+  weatherBusy = true;
+  try {
+    const pos = await new Promise(ok => navigator.geolocation ? navigator.geolocation.getCurrentPosition(ok, () => ok(null), { enableHighAccuracy: false, timeout: 20000, maximumAge: 600000 }) : ok(null));
+    if (!pos) { say('I need your location to check the weather.', 5); return; }
+    const r = await fetchJson('https://api.open-meteo.com/v1/forecast?latitude=' + pos.coords.latitude + '&longitude=' + pos.coords.longitude + '&current=temperature_2m,weather_code,is_day&timezone=auto', null, 15000);
+    const [scene, word] = weatherScene(r.current.weather_code, r.current.is_day);
+    store.set('liveScene', scene); store.set('weatherTime', Date.now());
+    if (store.get('background', 'auto') === 'live') say('It\'s ' + Math.round(r.current.temperature_2m) + '°C and ' + word + ' here.', 6);
+  } catch (e) { store.set('weatherTime', Date.now() - 15 * 60000); }   // try again in about 5 minutes
+  finally { weatherBusy = false; }
+}
+async function localApi(path, body) {
+  const now = new Date();
+  if (path === '/api/state') {
+    const hits = festiveToday(now), outfit = store.get('outfit', ''), background = store.get('background', 'auto');
+    let fest = hits.length ? hits[now.getMinutes() % hits.length] : null, worn = false;
+    if (!fest && outfit) { fest = PIP_LOCAL.festive.events.find(e => e.id === outfit) || null; worn = !!fest; }
+    let look = now.getHours() < 6 ? ['sleepy', 'drifting off...'] : IDLE[Math.floor(now.getTime() / 4000) % IDLE.length];
+    if (background === 'live') refreshLiveWeather(false);
+    const bg = background === 'auto' ? null : background === 'live' ? store.get('liveScene', null) : background;
+    const alarm = guardAlarm();
+    if (alarm.length) look = ['guard', 'Grrr! ' + alarm[0].say + (alarm.length > 1 ? ' (+' + (alarm.length - 1) + ' more, tap Guard)' : ' (tap Guard)')];
+    return { mood: look[0], say: fest && !worn && !alarm.length ? fest.say : look[1], festive: fest ? { id: fest.id, sky: fest.sky, worn } : null, outfit, bg, background, skin: store.get('skin', '') };
+  }
+  if (path === '/api/skin') {
+    if (body.id && !skinList().some(k => k.id === body.id)) throw new Error('unknown colour');
+    store.set('skin', body.id || ''); deskSet({ skin: body.id || '' }); return { ok: true };
+  }
+  if (path === '/api/guard') {
+    if (DESK) return fetchJson('/desk/guard', null, 10000);   // desktop Pip (Mac, Linux): the computer's own guard
+    if (!GN) return { where: 'phone', on: false, missing: true };
+    if (guardIsOn() && (!guardRes || Date.now() - (guardRes.at || 0) > 2 * 60000)) runGuard();
+    return { where: 'phone', on: guardIsOn(), mute: store.get('guardMute', false), guard: guardRes };
+  }
+  if (path === '/api/background') {
+    if (!BACKGROUNDS.some(([id]) => id === body.id)) throw new Error('unknown background');
+    store.set('background', body.id); if (body.id === 'live') refreshLiveWeather(true); deskSet({ background: body.id }); return { ok: true };
+  }
+  if (path === '/api/joke') {
+    const told = store.get('told', []);
+    let widgetTold = []; try { if (WN) widgetTold = JSON.parse(WN.told()); } catch (e) {}   // jokes the home-screen widget told
+    const fresh = PIP_LOCAL.jokes.split(/\r?\n/).filter(l => l.includes('|') && !/^\s*#/.test(l) && !told.includes(l.trim()) && !widgetTold.includes(l.trim()));
+    if (!fresh.length) return { setup: 'I\'m out of new jokes!', punch: 'Ask Claude to teach me more.' };
+    const pick = fresh[Math.floor(Math.random() * fresh.length)].trim(); told.push(pick); store.set('told', told);
+    try { if (WN) WN.markTold(pick); } catch (e) {}
+    const [setup, punch] = pick.split('|').map(s => s.trim()); return { setup, punch };
+  }
+  if (path === '/api/wave') return { ok: true };
+  if (path === '/api/festive') return PIP_LOCAL.festive;
+  if (path === '/api/hangman') return PIP_LOCAL.hangman;
+  if (path === '/api/q20') return brain();
+  if (path === '/api/q20/learn') {
+    const kb = brain(), plain = s => s.replace(/^(a|an|the)\s+/i, '').trim().toLowerCase();
+    let item = kb.items.find(it => plain(it.name) === plain(body.name));
+    if (!item) {
+      let n = body.name.trim(); if (!/^(a|an|the)\s/i.test(n) && !/\s/.test(n) && !/^[A-Z]/.test(n)) n = (/^[aeiou]/i.test(n) ? 'an ' : 'a ') + n;
+      item = { name: n, a: '?'.repeat(kb.questions.length) }; kb.items.push(item);
+    }
+    const chars = item.a.split(''); (body.asked || []).forEach(x => { if (x.ans !== '?' && chars[x.qi] === '?') chars[x.qi] = x.ans; }); item.a = chars.join('');
+    let text = (body.question || '').trim();
+    if (text && body.lastGuess && body.lastGuess !== item.name) {
+      if (!/\?$/.test(text)) text += '?';
+      kb.questions.push({ id: 'q' + kb.questions.length, text });
+      kb.items.forEach(it => { it.a += it.name === item.name ? 'y' : it.name === body.lastGuess ? 'n' : '?'; });
+    }
+    store.set('q20', kb); return { name: item.name };
+  }
+  if (path.startsWith('/api/places')) return localPlaces(path.includes('gas') ? 'gas' : 'food');
+  if (path === '/api/outfit') { store.set('outfit', body.id || ''); deskSet({ outfit: body.id || '' }); return { ok: true }; }
+  if (path === '/api/poem') { const all = store.get('poems', []); all.unshift(Object.assign({ when: now.toISOString() }, body)); store.set('poems', all.slice(0, 50)); return { ok: true }; }
+  if (path === '/api/story') { const all = store.get('stories', []); all.unshift({ when: now.toISOString(), players: body.players, story: body.story, turns: body.turns }); store.set('stories', all.slice(0, 50)); return { ok: true }; }
+  throw new Error('unknown ' + path);
+}
+// in the app: tap a gas bar's price button to save what you saw on the sign
+panel.addEventListener('click', e => {
+  const b = e.target.closest('button[data-price]'); if (!b) return;
+  const typed = prompt('What price did you see? (cents per litre, like 154.9)');
+  if (!typed) return;
+  let n = parseFloat(typed.replace(',', '.').replace(/[^0-9.]/g, '')); if (n > 0 && n < 20) n *= 100;
+  if (!(n >= 30 && n <= 500)) { alert('Try something like 154.9'); return; }
+  const prices = store.get('prices', {}); prices[b.dataset.price] = { price: Math.round(n * 10) / 10, time: new Date().toISOString() }; store.set('prices', prices);
+  say('Got it, ' + n.toFixed(1) + '¢!', 3); showPlaces('gas');
+});
+
+// ---------- Pip-Guard ----------
+// In the Android app Pip checks this phone (screen lock, updates, USB debugging, root, apps that can control the
+// screen or read notifications, new apps, open or fake Wi-Fi, new Bluetooth devices). He only looks, never changes.
+// Opened from the PC, the Guard panel shows the PC's Pip-Guard results instead.
+const GN = window.PipGuardNative || null;
+let guardRes = LOCAL ? store.get('guardRes', null) : null;
+const guardIsOn = () => store.get('guardOn', true);
+const guardAlarm = () => guardIsOn() && guardRes && guardRes.issues ? guardRes.issues.filter(i => i.level !== 'info') : [];
+function runGuard(accept) {
+  if (!GN) return null;
+  try {
+    const r = JSON.parse(accept ? GN.accept() : GN.check());
+    if (r.error) throw new Error(r.error);
+    r.at = Date.now(); guardRes = r; store.set('guardRes', r);
+    const sig = guardAlarm().map(i => i.say).sort().join('|');
+    if (sig && sig !== store.get('guardSig', '')) growl();   // growl once for each new problem
+    store.set('guardSig', sig);
+  } catch (e) { guardRes = { at: Date.now(), error: String(e.message || e), issues: [], ok: [] }; }
+  return guardRes;
+}
+function growl(force) {
+  if (!force && store.get('guardMute', false)) return;
+  try { if (navigator.vibrate) navigator.vibrate([140, 70, 260]); } catch (e) {}
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)(), t = ac.currentTime + 0.02, len = 1.2;
+    const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(105, t); o.frequency.linearRampToValueAtTime(72, t + len);
+    const nb = ac.createBuffer(1, Math.floor(ac.sampleRate * len), ac.sampleRate), nd = nb.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const n = ac.createBufferSource(); n.buffer = nb; const ng = ac.createGain(); ng.gain.value = 0.35;
+    const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 520; f.Q.value = 4;
+    const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.55, t + 0.1); g.gain.setValueAtTime(0.55, t + len - 0.3); g.gain.linearRampToValueAtTime(0, t + len);
+    const rr = ac.createOscillator(); rr.frequency.value = 22; const rg = ac.createGain(); rg.gain.value = 0.25; rr.connect(rg); rg.connect(g.gain);   // the rrrr rattle
+    o.connect(f); n.connect(ng); ng.connect(f); f.connect(g); g.connect(ac.destination);
+    [o, n, rr].forEach(x => { x.start(t); x.stop(t + len); });
+    setTimeout(() => ac.close(), (len + 0.5) * 1000);
+  } catch (e) {}
+}
+window.pipGuardPerms = () => { runGuard(); if ($('gPanel')) showGuard(); };
+async function showGuard() {
+  let r;
+  try { r = await api('/api/guard'); } catch (e) { setPanel('<h2>Guard</h2><p>Couldn\'t ask Pip-Guard right now.</p>'); return; }
+  const when = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }); };
+  const g = r.guard;
+  let h = '<div id="gPanel"><h2>Pip-Guard ' + (r.where === 'pc' ? '(your PC)' : '(this phone)') + '</h2>';
+  if (r.missing) {
+    h += window.PIP_IOS ? '<p>iPhones don\'t let apps look at other apps or system settings, so Pip-Guard can\'t check this phone. Keep iOS up to date, use a passcode, and only install apps from the App Store.</p></div>'
+      : '<p>Pip can only check a phone from inside the Pip app for Android (Pip.apk).</p></div>';
+    setPanel(h); return;
+  }
+  if (r.where === 'phone') {
+    h += '<div class="row"><span>Guard is <b>' + (r.on ? 'on' : 'off') + '</b></span><button id="gOn">' + (r.on ? 'Turn off' : 'Turn on') + '</button></div>';
+  } else h += '<p class="muted">On your PC, Guard is <b>' + (r.on ? 'on' : 'off') + '</b>. Change it, or mark changes as safe, from Pip\'s Guard menu on the PC.</p>';
+  if (!r.on) { setPanel(h + '<p class="muted">Pip isn\'t checking anything while Guard is off.</p></div>'); bindGuard(); return; }
+  if (!g) h += '<p class="muted">Pip hasn\'t checked yet.</p>';
+  else if (g.error) h += '<p class="err">Pip tripped while checking: ' + esc(g.error) + '</p>';
+  else {
+    const list = g.issues || [], loud = list.filter(i => i.level !== 'info');
+    h += '<p>' + (loud.length ? '<b>Grrr! ' + loud.length + ' thing' + (loud.length > 1 ? 's' : '') + ' to look at.</b>' : '<b>All clear!</b> Pip didn\'t sniff out anything wrong.') +
+      ' <span class="muted">Checked ' + esc(when(g.checked)) + '</span></p>';
+    list.forEach(i => {
+      h += '<div class="gi ' + esc(i.level) + '"><b>' + esc(i.say) + '</b><p>' + esc(i.detail) + '</p>' +
+        (r.where === 'phone' && i.fix ? '<button data-fix="' + esc(i.fix) + '">' + (i.fix.startsWith('app:') ? 'Open app info' : 'Open settings') + '</button>' : '') + '</div>';
+    });
+    if (g.ok && g.ok.length) h += '<ul class="oklist">' + g.ok.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+  }
+  if (r.where === 'phone') {
+    if (g && g.perms && !(g.perms.wifi && g.perms.bt)) h += '<p class="muted">To check Wi-Fi names and Bluetooth devices Pip needs permission.</p><button id="gPerm" style="width:100%">Let Pip check Wi-Fi &amp; Bluetooth</button>';
+    h += '<div class="grid"><button id="gNow" class="primary">Check now</button><button id="gSafe">Mark changes as safe</button><button id="gMute">' + (r.mute ? 'Unmute growl' : 'Mute growl') + '</button></div>' +
+      '<p class="muted">Pip checks when you open the app and every 2 minutes while it\'s open. He can\'t scan for viruses on Android, so keep Google Play Protect on (Play Store &gt; your picture &gt; Play Protect).</p>';
+  } else h += '<div class="grid"><button id="gNow" class="primary" style="grid-column: span 3">Refresh</button></div>';
+  setPanel(h + '</div>'); bindGuard();
+}
+function bindGuard() {
+  const on = (id, fn) => { const b = $(id); if (b) b.onclick = fn; };
+  on('gOn', () => { store.set('guardOn', !guardIsOn()); if (guardIsOn()) runGuard(); say(guardIsOn() ? 'On guard! Grr.' : 'Okay, I\'ll stop sniffing around.', 4); poll(); showGuard(); });
+  on('gNow', () => { if (LOCAL) runGuard(); say('Sniff sniff...', 2); showGuard(); });
+  on('gSafe', () => { if (confirm('Pip will treat everything on this phone right now as normal (apps, Bluetooth devices, screen-control and notification access). Only do this if you recognise them all. OK?')) { runGuard(true); say('Got it, all of that is friendly.', 4); poll(); showGuard(); } });
+  on('gMute', () => { store.set('guardMute', !store.get('guardMute', false)); showGuard(); });
+  on('gPerm', () => GN && GN.askPerms());
+  panel.querySelectorAll('button[data-fix]').forEach(b => b.onclick = () => GN && GN.openSettings(b.dataset.fix));
+}
+$('bGuard').onclick = showGuard;
+if (LOCAL && GN) setInterval(() => { if (guardIsOn()) { runGuard(); if ($('gPanel')) showGuard(); } }, 2 * 60000);
+
+// ---------- home-screen widget (Android app) ----------
+// The app draws Pip's widget frames with the same pixel art, so the widget wears the same outfit and background.
+const WN = window.PipWidgetNative || null;
+let widgetKey = '', widgetAt = 0;
+function widgetFrames(mood, frames) {
+  const big = document.createElement('canvas'); big.width = GW * P; big.height = GH * P;
+  const small = document.createElement('canvas'); small.width = GW * 5; small.height = GH * 5;
+  const sc = small.getContext('2d'); sc.imageSmoothingEnabled = false;
+  return frames.map(f => { draw(big.getContext('2d'), mood, f); sc.clearRect(0, 0, small.width, small.height); sc.drawImage(big, 0, 0, small.width, small.height); return small.toDataURL('image/png'); });
+}
+function pushWidget() {
+  if (!WN) return;
+  const alarm = guardAlarm(), fest = mirror.festive;
+  const key = JSON.stringify([fest, mirror.bg, mirror.skin, !!festiveData, guardIsOn(), alarm.map(i => i.say)]);
+  if (key === widgetKey && Date.now() - widgetAt < 15 * 60000) return;
+  widgetKey = key; widgetAt = Date.now();
+  const ev = fest && !fest.worn && festiveData ? festiveData.events.find(e => e.id === fest.id) : null;
+  try {
+    WN.push(JSON.stringify({
+      frames: { day: widgetFrames('idle', [1, 2, 3, 4]), night: widgetFrames('sleepy', [1, 2, 3, 4]), guard: widgetFrames('guard', [0, 1, 2, 3]), big: widgetFrames('big', [0, 1, 2, 3]) },
+      sayDay: ev ? ev.say : 'hi! just floating', guardOn: guardIsOn(), guardSay: alarm.length ? alarm[0].say + (alarm.length > 1 ? ' (+' + (alarm.length - 1) + ' more)' : '') : '' }));
+  } catch (e) {}
+}
+window.pipOpen = k => { const g = { dice: diceRoller, magic: magicBall, letters: letterDice, yacht: yachtSetup, '10000': tenSetup }[k]; if (g) return g(); const id ={ joke: 'bJoke', food: 'bFood', gas: 'bGas', guard: 'bGuard', games: 'bGames' }[k]; if (id) $(id).click(); };
+
+// ---------- start ----------
+async function start() {
+  $('pair').classList.add('hidden'); $('app').classList.remove('hidden');
+  if (LOCAL) document.querySelector('main > #app > p.muted').textContent = DESK ? 'Pip\'s full page, from desktop Pip on this computer. Your games, prices and stories stay in this browser.' : 'Pip lives on this phone. Your games, prices and stories stay here.';
+  if (DESK) { store.set('outfit', DESK.outfit || ''); store.set('background', DESK.background || 'auto'); store.set('skin', DESK.skin || ''); }
+  if (location.hash.length > 1) setTimeout(() => window.pipOpen(location.hash.slice(1)), 700);   // desktop Pip's menu opened a panel
+  try { festiveData = await api('/api/festive'); } catch (e) {}
+  if (LOCAL && GN && guardIsOn()) setTimeout(() => runGuard(), 1500);   // first sniff right after opening
+  poll(); setInterval(poll, 3000);
+}
+function startDiceOnly() {   // opened from the Windows widget as a file: no PC link needed, just the dice games
+  $('pair').classList.add('hidden'); $('app').classList.remove('hidden');
+  document.querySelectorAll('#app > .grid button').forEach(b => { if (b.id !== 'bGames') b.classList.add('hidden'); });
+  $('bGames').style.gridColumn = 'span 3'; $('bGames').textContent = 'Dice games';
+  document.querySelector('main > #app > p.muted').textContent = 'Pip\'s dice games, opened from desktop Pip. Nothing leaves this computer.';
+  say('Let\'s roll some dice!', 4);
+  window.pipOpen(location.hash.slice(1) || 'dice');
+}
+if (FILE) startDiceOnly(); else if (LOCAL || KEY) start(); else showPair();
+</script>
+</body>
+</html>

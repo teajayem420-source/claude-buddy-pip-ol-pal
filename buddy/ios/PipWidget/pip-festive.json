@@ -1,0 +1,139 @@
+{
+  "about": [
+    "Pip's festive outfits. The desktop widget and status line read this file; run make-watch-festive.ps1 to copy it into the watch firmware.",
+    "when: every = same day each year (MM-DD); dates = list of first days (YYYY-MM-DD); easter = days after Easter Sunday. days = how many days in a row.",
+    "Moon-based dates (Eid, Diwali, Holi, Vesak, Gurpurab...) can differ by a day between communities: fix any date here.",
+    "art: rows of pixels. at 'pip' = drawn on Pip (x 0-21, y 0-15 is his body; negative y is above his head); at 'scene' = fixed in the sky. '.' = empty, other letters use colors.",
+    "effect: fall (things drifting down), twinkle (sparkles) or aura (power-up glow). sky: day, sunny or night."
+  ],
+  "skins_about": "Pip's buddies in other colours (Outfits > Colours). name and say = what he's called and his hello. body = fill, edge, highlight; stripes = rainbow rows top to bottom. under = soft shadow on his belly. face = eyes, mouth and feet. No id = his natural mint green.",
+  "skins": [
+    { "id": "marshmallow", "name": "Sumo", "say": "I'm Sumo! Big, white and extra fluffy.", "body": ["f3f7fb", "c6d2dd", "ffffff"], "under": "e1e8ef", "face": "3d4a5c" },
+    { "id": "cherry", "name": "Rick", "say": "Rick here. Cool, calm and cherry red.", "body": ["ef7a73", "c9524d", "f8aaa4"], "face": "6e1e22" },
+    { "id": "tangerine", "name": "Hip", "say": "Hip, hip, hooray! It's Hip!", "body": ["f6a35a", "d4803a", "fbc994"], "face": "6b3612" },
+    { "id": "lemon", "name": "Zip", "say": "Zip! Zippy and zesty!", "body": ["f4d65c", "cfb23c", "faea9c"], "face": "6a5414" },
+    { "id": "blueberry", "name": "Sip", "say": "Sip here. Fancy a drizzle?", "body": ["62aaea", "4387c6", "98caf5"], "face": "1b3b66" },
+    { "id": "indigo", "name": "Kip", "say": "Kip here... *yawn* nap time?", "body": ["7474dc", "5454b2", "a0a0ee"], "face": "1e1e58" },
+    { "id": "lavender", "name": "Steve", "say": "Hey. I'm Steve.", "body": ["bb8de2", "9868c2", "d8b9f2"], "face": "4a2468" },
+    { "id": "prism", "name": "Dave", "say": "Dave! Every colour at once!", "stripes": ["e8605a", "f2a541", "f5d547", "66bb6a", "4fa3e0", "8f6bd6"], "face": "33334a" }
+  ],
+  "events": [
+    { "id": "newyear", "name": "New Year", "say": "Happy New Year!", "sky": "night",
+      "when": { "every": "12-31", "days": 2 },
+      "art": [ { "at": "pip", "x": 12, "y": -3, "rows": ["..y..", "..p..", ".pbp.", ".ppp.", "pbpbp"], "colors": { "y": "f5c842", "p": "e8605a", "b": "4fa3e0" } } ],
+      "effect": { "type": "fall", "colors": ["e8605a", "f5c842", "4fa3e0", "66bb6a", "b38ce8"] } },
+
+    { "id": "lunarnewyear", "name": "Lunar New Year", "say": "Happy Lunar New Year!", "sky": "night",
+      "when": { "dates": ["2026-02-17", "2027-02-06", "2028-01-26", "2029-02-13", "2030-02-03"], "days": 3 },
+      "art": [ { "at": "pip", "x": 22, "y": 7, "rows": ["..k..", ".rrr.", "rrrrr", "rkrkr", "rrrrr", ".rrr.", "..y.."], "colors": { "k": "c8a03a", "r": "d63a3a", "y": "f5c842" } },
+               { "at": "pip", "x": -5, "y": 8, "rows": ["..k..", ".rrr.", "rrrrr", "rkrkr", "rrrrr", ".rrr.", "..y.."], "colors": { "k": "c8a03a", "r": "d63a3a", "y": "f5c842" } } ],
+      "effect": { "type": "fall", "colors": ["d63a3a", "f5c842"] } },
+
+    { "id": "valentines", "name": "Valentine's Day", "say": "Happy Valentine's Day!", "sky": "sunny",
+      "when": { "every": "02-14", "days": 1 },
+      "art": [ { "at": "pip", "x": 22, "y": 9, "rows": [".r.r.", "rrrrr", "rrrrr", ".rrr.", "..r.."], "colors": { "r": "e8507a" } } ],
+      "effect": { "type": "fall", "colors": ["f4a6c0", "e8507a"] } },
+
+    { "id": "eidfitr", "name": "Eid al-Fitr", "say": "Eid Mubarak!", "sky": "night",
+      "when": { "dates": ["2026-03-20", "2027-03-10", "2028-02-27", "2029-02-15", "2030-02-05"], "days": 2 },
+      "art": [ { "at": "pip", "x": 22, "y": 8, "rows": ["..k..", ".kkk.", "kyyyk", "kyyyk", "kkkkk", "..k.."], "colors": { "k": "c8a03a", "y": "fff2a8" } },
+               { "at": "scene", "x": 2, "y": 1, "rows": [".yy...", "y....y", "y.....", ".yy..."], "colors": { "y": "f3efd0" } } ],
+      "effect": { "type": "twinkle", "colors": ["fff6c8", "f5c842"] } },
+
+    { "id": "eidadha", "name": "Eid al-Adha", "say": "Eid Mubarak!", "sky": "night",
+      "when": { "dates": ["2026-05-27", "2027-05-16", "2028-05-05", "2029-04-24", "2030-04-13"], "days": 2 },
+      "art": [ { "at": "pip", "x": 22, "y": 8, "rows": ["..k..", ".kkk.", "kyyyk", "kyyyk", "kkkkk", "..k.."], "colors": { "k": "c8a03a", "y": "fff2a8" } },
+               { "at": "scene", "x": 2, "y": 1, "rows": [".yy...", "y....y", "y.....", ".yy..."], "colors": { "y": "f3efd0" } } ],
+      "effect": { "type": "twinkle", "colors": ["fff6c8", "f5c842"] } },
+
+    { "id": "mar10", "name": "MAR10 Day", "say": "Happy MAR10 Day! Game on!", "sky": "day",
+      "when": { "every": "03-10", "days": 1 },
+      "art": [ { "at": "pip", "x": -1, "y": 8, "rows": [".b.....................b.", "b.......................b", ".bbb.......hbh.......bbb.", "...bbbbhbbbbbbbbbhbbbb...", ".....bbbbbbb.bbbbbbb.....", "........bbbb.bbbb........"], "colors": { "b": "5a3a22", "h": "8a5a3a" } },
+               { "at": "pip", "x": 22, "y": 10, "rows": [".kkk.", "kdkak", "dddkk", "kdkbk", "kk.kk"], "colors": { "k": "444a55", "d": "c8d0d8", "a": "e8605a", "b": "4fa3e0" } } ],
+      "effect": { "type": "twinkle", "colors": ["f5c842", "ffe27a"] } },
+
+    { "id": "holi", "name": "Holi", "say": "Happy Holi!", "sky": "sunny",
+      "when": { "dates": ["2026-03-04", "2027-03-22", "2028-03-11", "2029-03-01", "2030-03-20"], "days": 1 },
+      "art": [ { "at": "pip", "x": 3, "y": 4, "rows": ["pp.......yy.....", "p..........y....", "................", "..........bb....", "g.........b.....", "gg............pp"], "colors": { "p": "e8509a", "y": "f5c842", "b": "4fa3e0", "g": "5cc85c" } } ],
+      "effect": { "type": "fall", "colors": ["e8509a", "f5c842", "4fa3e0", "5cc85c", "b38ce8"] } },
+
+    { "id": "piday", "name": "Pi Day", "say": "Happy Pi Day! 3.14159...", "sky": "day",
+      "when": { "every": "03-14", "days": 1 },
+      "art": [ { "at": "pip", "x": 22, "y": 9, "rows": ["ppppp", ".p.p.", ".p.p.", ".p..p"], "colors": { "p": "4fa3e0" } } ] },
+
+    { "id": "stpatricks", "name": "St. Patrick's Day", "say": "Happy St. Patrick's Day!", "sky": "sunny",
+      "when": { "every": "03-17", "days": 1 },
+      "art": [ { "at": "pip", "x": 22, "y": 9, "rows": [".g.g.", "ggggg", ".ggg.", "..g..", "..g.."], "colors": { "g": "3fae4f" } } ] },
+
+    { "id": "nowruz", "name": "Nowruz", "say": "Happy Nowruz!", "sky": "sunny",
+      "when": { "every": "03-20", "days": 1 },
+      "art": [ { "at": "pip", "x": 22, "y": 10, "rows": ["g.g.g", "ggggg", "ggggg", "kkkkk", ".kkk."], "colors": { "g": "5cc85c", "k": "c8a03a" } } ] },
+
+    { "id": "passover", "name": "Passover", "say": "Happy Passover!", "sky": "day",
+      "when": { "dates": ["2026-04-02", "2027-04-22", "2028-04-11", "2029-03-31", "2030-04-18"], "days": 2 },
+      "art": [ { "at": "pip", "x": 22, "y": 10, "rows": ["ttttt", "tdtdt", "ttttt", "tdtdt", "ttttt"], "colors": { "t": "e8cf9a", "d": "b08a4a" } } ] },
+
+    { "id": "easter", "name": "Easter", "say": "Happy Easter!", "sky": "sunny",
+      "when": { "easter": 0, "days": 1 },
+      "art": [ { "at": "pip", "x": 8, "y": -4, "rows": ["ww....ww", "wp....pw", "wp....pw", "wp....pw", "ww....ww", "ww....ww", "ww....ww"], "colors": { "w": "f4f4f4", "p": "f4a6c0" } },
+               { "at": "pip", "x": 22, "y": 11, "rows": [".pp.", "pyyp", "pppp", ".pp."], "colors": { "p": "b38ce8", "y": "f5c842" } } ] },
+
+    { "id": "vaisakhi", "name": "Vaisakhi", "say": "Happy Vaisakhi!", "sky": "sunny",
+      "when": { "every": "04-14", "days": 1 },
+      "art": [ { "at": "pip", "x": 22, "y": 9, "rows": ["y.y.y", "y.y.y", ".yyy.", "..b..", ".y.y.", "y...y"], "colors": { "y": "e8b84a", "b": "8a5a2a" } } ] },
+
+    { "id": "starwars", "name": "Star Wars Day", "say": "Happy Star Wars Day!", "sky": "night",
+      "when": { "every": "05-04", "days": 1 },
+      "art": [ { "at": "pip", "x": 0, "y": 0, "rows": ["......................", "......................", "............gggg......", "......ggggggssssg.....", ".....gwwsssgsssssg....", ".....gwssssgsssssg....", "....gslssssgsssssg....", "...gsvvvvvvvvvvvvsg...", "..gsv............vsg..", ".gssv............vssg.", ".gssv............vssg.", ".gssv............vssg.", ".gsssvvvvvvvvvvvvsssg.", "..gssssssgsgsgsssssg..", "...gggggggggggggggg..."], "colors": { "g": "7a8390", "s": "c8d0d8", "w": "f4f8fb", "v": "2a3240", "l": "e8605a" } },
+               { "at": "pip", "x": 23, "y": 1, "rows": ["c", "c", "c", "c", "c", "c", "c", "c", "c", "h", "h"], "colors": { "c": "7ff0ff", "h": "9aa0a8" } } ],
+      "effect": { "type": "twinkle", "colors": ["fff6c8", "c8e8ff"] } },
+
+    { "id": "gokuday", "name": "Goku Day", "say": "Happy Goku Day! Power up!", "sky": "sunny",
+      "when": { "every": "05-09", "days": 1 },
+      "art": [ { "at": "pip", "x": 3, "y": 6, "rows": ["rrrrrrrrrrrrrrrr....", "................rr..", "..................rr"], "colors": { "r": "d63a3a" } } ],
+      "effect": { "type": "aura", "colors": ["f5c842", "fff2a8"] } },
+
+    { "id": "vesak", "name": "Vesak", "say": "Happy Vesak!", "sky": "night",
+      "when": { "dates": ["2027-05-20", "2028-05-08", "2029-05-27", "2030-05-17"], "days": 1 },
+      "art": [ { "at": "pip", "x": 22, "y": 11, "rows": ["..p..", "p.p.p", "ppppp", ".ggg."], "colors": { "p": "f4a6c0", "g": "4a8f42" } } ],
+      "effect": { "type": "twinkle", "colors": ["fff6c8", "f5c842"] } },
+
+    { "id": "canadaday", "name": "Canada Day", "say": "Happy Canada Day!", "sky": "sunny",
+      "when": { "every": "07-01", "days": 1 },
+      "art": [ { "at": "pip", "x": 22, "y": 9, "rows": ["..r..", "r.r.r", "rrrrr", ".rrr.", "..r.."], "colors": { "r": "d63a3a" } } ],
+      "effect": { "type": "fall", "colors": ["d63a3a", "f4f4f4"] } },
+
+    { "id": "roshhashanah", "name": "Rosh Hashanah", "say": "Shana Tova!", "sky": "day",
+      "when": { "dates": ["2026-09-12", "2027-10-02", "2028-09-21", "2029-09-10", "2030-09-28"], "days": 2 },
+      "art": [ { "at": "pip", "x": 22, "y": 10, "rows": ["..g..", ".rrr.", "rrrrr", "rrrrr", ".r.r."], "colors": { "g": "4a8f42", "r": "d63a3a" } },
+               { "at": "pip", "x": -5, "y": 11, "rows": [".kkk.", "yyyyy", "yyyyy", ".yyy."], "colors": { "k": "c8a03a", "y": "f5b830" } } ] },
+
+    { "id": "diwali", "name": "Diwali", "say": "Happy Diwali!", "sky": "night",
+      "when": { "dates": ["2026-11-08", "2027-10-29", "2028-10-17", "2029-11-05", "2030-10-26"], "days": 1 },
+      "art": [ { "at": "pip", "x": 22, "y": 10, "rows": ["..y..", ".yoy.", "..y..", "bbbbb", ".bbb."], "colors": { "y": "f5c842", "o": "e8892c", "b": "c8742c" } },
+               { "at": "pip", "x": -5, "y": 11, "rows": ["..y..", ".yoy.", "..y..", "bbbbb", ".bbb."], "colors": { "y": "f5c842", "o": "e8892c", "b": "c8742c" } } ],
+      "effect": { "type": "twinkle", "colors": ["f5c842", "ffe27a", "e8892c"] } },
+
+    { "id": "halloween", "name": "Halloween", "say": "Happy Halloween!", "sky": "night",
+      "when": { "every": "10-31", "days": 1 },
+      "art": [ { "at": "pip", "x": 8, "y": -4, "rows": ["......kk....", ".....kkk....", "....kkkk....", "...kkkkkk...", "...oooooo...", "dddddddddddd"], "colors": { "k": "8a5ab8", "o": "e8892c", "d": "6a3a98" } },
+               { "at": "pip", "x": 22, "y": 10, "rows": ["..g..", ".ooo.", "oyoyo", "ooooo", ".ooo."], "colors": { "g": "4a8f42", "o": "e8892c", "y": "f5c842" } } ],
+      "effect": { "type": "twinkle", "colors": ["e8892c", "b38ce8"] } },
+
+    { "id": "gurpurab", "name": "Guru Nanak Gurpurab", "say": "Happy Gurpurab!", "sky": "night",
+      "when": { "dates": ["2026-11-24", "2027-11-14", "2028-11-02", "2029-11-21", "2030-11-10"], "days": 1 },
+      "art": [ { "at": "pip", "x": 22, "y": 10, "rows": ["..y..", ".yoy.", "..y..", "bbbbb", ".bbb."], "colors": { "y": "f5c842", "o": "e8892c", "b": "c8742c" } },
+               { "at": "pip", "x": -5, "y": 11, "rows": ["..y..", ".yoy.", "..y..", "bbbbb", ".bbb."], "colors": { "y": "f5c842", "o": "e8892c", "b": "c8742c" } } ],
+      "effect": { "type": "twinkle", "colors": ["f5c842", "ffe27a"] } },
+
+    { "id": "hanukkah", "name": "Hanukkah", "say": "Happy Hanukkah!", "sky": "night",
+      "when": { "dates": ["2026-12-05", "2027-12-25", "2028-12-13", "2029-12-02", "2030-12-21"], "days": 8 },
+      "art": [ { "at": "pip", "x": 22, "y": 9, "rows": ["..s..", ".bbb.", "bbwbb", "bbbbb", ".bbb.", "..b.."], "colors": { "s": "9aa0a8", "b": "3a6fd6", "w": "f4f4f4" } } ],
+      "effect": { "type": "twinkle", "colors": ["f4f4f4", "8fc1ff", "f5c842"] } },
+
+    { "id": "christmas", "name": "Christmas", "say": "Merry Christmas!", "sky": "night",
+      "when": { "every": "12-24", "days": 3 },
+      "art": [ { "at": "pip", "x": 9, "y": -3, "rows": [".......ww.", "......rww.", "....rrrr..", "...rrrrr..", "..rrrrrrr.", ".wwwwwwwww"], "colors": { "r": "d63a3a", "w": "f4f4f4" } } ],
+      "effect": { "type": "fall", "colors": ["f4f4f4", "e8f2ff"] } }
+  ]
+}

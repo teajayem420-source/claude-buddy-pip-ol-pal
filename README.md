@@ -1,3 +1,9 @@
+# Pip, the little cloud buddy
+
+A pixel-art cloud for your desktop, the Claude Code status line, Android, iPhone and an ESP32 watch.
+By teajayem420-source and Claude, with gadget signatures from [SquachWatch-CYD](https://github.com/skizzophrenic/SquachWatch-CYD) by skizzophrenic. See **Credits and licence** at the end.
+
+```text
 PIP - the little cloud buddy
 ============================
 
@@ -19,6 +25,9 @@ WHAT'S IN HERE
   buddy\pip-festive.json      Holiday outfits and dates   (+ pip-festive.ps1, pip_festive.py, make-watch-festive.ps1)
   buddy\pip-friends.ps1       Reads news from other widgets you allow (how it works: PIP-LINK.md)
   buddy\pip-music.ps1         Notices Spotify playing, so Pip can dance (Windows)
+  buddy\pip-gadgets.json      What cameras, trackers, skimmers and hacker gadgets look like over the air
+                              (from SquachWatch-CYD; rebuild with make-guard-gadgets.ps1)
+  buddy\pip-ble.cs            Pip-Guard's Bluetooth listener (Windows compiles it by itself)
   buddy\pip-jokes.txt         Pip's jokes - add your own lines
   buddy\pip-q20.json          Pip's Q20 brain - he adds to it when you stump him
   buddy\pip-hangman.txt       Hangman words - add your own lines
@@ -100,6 +109,7 @@ Copy it to your phone, open it, and allow installing from that source when Andro
 His Guard button checks the phone itself: screen lock, security updates, USB debugging, root, apps that
 can control the screen or read notifications, new apps (louder if not from an app store), open or fake Wi-Fi
 and new Bluetooth devices. He only looks; he never changes anything.
+He also listens for gadgets nearby (see GADGETS NEARBY below). Allow "Nearby devices" when he asks.
 
 HOME-SCREEN WIDGET: long-press your home screen > Widgets > Pip, and drag him out. Open the Pip app
 once so he can move in. The widget bobs and blinks, wears the outfit and background you picked in the
@@ -159,9 +169,17 @@ WATCH (optional)
 1. Install the Arduino IDE, the "esp32" boards package (Espressif) and the
    "GFX Library for Arduino" library.
 2. Open buddy\watch\PipWatch\config.h and fill in your Wi-Fi name, password and time zone.
-3. Open PipWatch.ino, pick the board "ESP32S3 Dev Module" and upload.
+3. Open PipWatch.ino, pick the board "ESP32S3 Dev Module" with Flash Size 16MB,
+   Partition Scheme "16M Flash (3MB APP/9.9MB FATFS)" and PSRAM "QSPI PSRAM", and upload.
    After editing pip-festive.json, run make-watch-festive.ps1 and upload again.
    The watch listens for Pip's mood from the Claude Code status line on Windows, Mac and Linux.
+4. Gadget detector: the watch listens to Wi-Fi and Bluetooth for the gadgets in GADGETS NEARBY.
+   When he finds one, Pip jumps up with a "!" and says what it is.
+     Press BOOT (or tap the screen)   Pip <-> his log of everything heard (swipe to scroll)
+     Hold BOOT for a second           SCAN <-> HOME
+   HOME (the start): stays on your Wi-Fi, so Pip's moods from the PC still arrive; hears Bluetooth
+   and your Wi-Fi's channel. SCAN: hops every Wi-Fi channel and hears much more, but leaves your Wi-Fi
+   (so no PC moods). The watch remembers your choice. Trackers and doorbells are logged quietly.
 
 
 USING PIP
@@ -177,7 +195,9 @@ Colours. iPhone widget: Edit Widget -> Colour. Names and hellos live in pip-fest
 
 FRIENDS (other widgets, like the watering timer; Windows, Mac and Linux)
 Both sides must allow it: turn on sharing in the other widget and copy its Pip key, then Pip -> Friends ->
-Add a friend. Pip reads its news once a minute and can't control it. Untick Allowed to stop.
+Add a friend. Pip reads its news (every 20 seconds on Windows, once a minute on Mac and Linux) and can't
+control it. Windows Pip says news as soon as it changes and keeps cycling through his friends' latest news
+when he isn't busy. Untick Allowed to stop.
 A widget needs to support Pip link first: see PIP-LINK.md. Keys stay in pip-friends.json on this computer.
 
 HOME HUB (optional, a separate project that isn't in this zip)
@@ -197,6 +217,18 @@ GUARD ON WINDOWS: Pip -> Guard -> Mark changes as safe tells Pip you recognise t
 clears threats Defender has already caught, so look at Windows Security > Protection history first. New
 threats still show, and so does Defender or the firewall being off.
 
+GADGETS NEARBY (Pip-Guard on Windows and Android, and the watch)
+Pip listens to Wi-Fi and Bluetooth for: Flock plate cameras and other plate readers, police body cameras,
+camera glasses (Ray-Ban Meta, Snap), card skimmers, gunshot microphones, drones (Remote ID), hidden and
+doorbell cameras, AirTags and other tracker tags, hacker gadgets (Flipper Zero, Pwnagotchi, WiFi Pineapple)
+and, on the watch, fake Wi-Fi and floods that knock devices off Wi-Fi. He only listens: nothing is sent to them.
+Whatever is around the first time counts as known (your own doorbell, speakers and boards), and Mark changes
+as safe adds anything new you recognise. Trackers are listed but never raised, because their addresses change
+every few minutes; matches that only name a chip maker (like the ESP32 in your own gadgets) are listed too.
+What each gadget looks like over the air comes from SquachWatch-CYD (see CREDITS).
+Mac and Linux: pip_guard.py does the same. Linux uses nmcli and bluetoothctl. A Mac only shows Wi-Fi names to
+scripts (no maker addresses), and its Bluetooth check needs:  pip3 install pyobjc-framework-CoreBluetooth
+
 DICE GAMES (in Games; on Windows: Games -> Dice, Letters, Magic, Yacht & 10,000..., which opens in your browser)
   Dice      Tap d4, d6, d8, d10, d12, d20 or d100 to fill the tray (up to 6, any mix), add or take away a
             number, and roll. Pip cheers a natural 20.
@@ -205,3 +237,21 @@ DICE GAMES (in Games; on Windows: Games -> Dice, Letters, Magic, Yacht & 10,000.
   Yacht     Five dice, three rolls a turn, 13 boxes to fill. Up to 6 players; Pip can take a seat.
   10,000    Six dice: keep scoring dice, roll the rest, bank before you bust. 500 to get on the board.
             Up to 6 players; Pip can take a seat. Rules are under "How to score" in each game.
+
+CREDITS AND LICENCE
+-------------------
+Pip was dreamed up by teajayem420-source (github.com/teajayem420-source) and built with Claude, Anthropic's
+AI, which also gave him his name.
+
+The gadget detector uses the signature tables of SquachWatch-CYD by skizzophrenic
+(https://github.com/skizzophrenic/SquachWatch-CYD), licensed GPL-3.0, and the research it credits: Flock
+Safety work by @NitekryDPaul, DeFlockJoplin and colonelpanichacks (flock-you, OUI-SPY), camera and glasses
+makers from MaxIntel Scout by Ned Walsch, AirTag patterns from nyanBOX by jbohack, and the open detectors
+listed in its docs/DETECTIONS.md. The copied files are buddy\watch\PipWatch\signatures.cpp, signatures.h and
+state.h (and pip-gadgets.json, made from them). Pip's own drawings, words and scanning code are his own:
+Squachy and SquachWatch's art aren't used.
+
+Because Pip includes GPL-3.0 code, Pip as a whole is shared under the GNU General Public License v3.0
+(buddy\watch\PipWatch\LICENSE-GPL-3.0.txt). You may use, change and share him, as long as you share your
+changes under the same licence and keep these credits.
+```

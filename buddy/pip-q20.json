@@ -1,0 +1,751 @@
+﻿{
+    "about":  "Pip\u0027s 20 Questions brain. Each thing has one letter per question, in order: y = yes, n = no, ? = depends or don\u0027t know. Pip adds things and questions here when you teach him.",
+    "questions":  [
+                      {
+                          "id":  "animal",
+                          "text":  "Is it an animal?"
+                      },
+                      {
+                          "id":  "mammal",
+                          "text":  "Is it a mammal?"
+                      },
+                      {
+                          "id":  "pet",
+                          "text":  "Do people keep it as a pet?"
+                      },
+                      {
+                          "id":  "water",
+                          "text":  "Does it live in or near water?"
+                      },
+                      {
+                          "id":  "fly",
+                          "text":  "Can it fly?"
+                      },
+                      {
+                          "id":  "big",
+                          "text":  "Is it bigger than a person?"
+                      },
+                      {
+                          "id":  "eat",
+                          "text":  "Can you eat it?"
+                      },
+                      {
+                          "id":  "sweet",
+                          "text":  "Is it sweet?"
+                      },
+                      {
+                          "id":  "fruitveg",
+                          "text":  "Is it a fruit or a vegetable?"
+                      },
+                      {
+                          "id":  "electric",
+                          "text":  "Does it use electricity or batteries?"
+                      },
+                      {
+                          "id":  "ride",
+                          "text":  "Can you ride in it or on it?"
+                      },
+                      {
+                          "id":  "home",
+                          "text":  "Would you usually find it inside a home?"
+                      },
+                      {
+                          "id":  "kitchen",
+                          "text":  "Would you find it in a kitchen?"
+                      },
+                      {
+                          "id":  "handheld",
+                          "text":  "Can you hold it in one hand?"
+                      },
+                      {
+                          "id":  "wild",
+                          "text":  "Does it live or grow in the wild?"
+                      },
+                      {
+                          "id":  "legs4",
+                          "text":  "Does it have four legs?"
+                      },
+                      {
+                          "id":  "plant",
+                          "text":  "Is it a plant, or does it grow on one?"
+                      },
+                      {
+                          "id":  "outdoors",
+                          "text":  "Is it usually outdoors?"
+                      },
+                      {
+                          "id":  "metal",
+                          "text":  "Is it mostly made of metal?"
+                      },
+                      {
+                          "id":  "screen",
+                          "text":  "Does it have a screen?"
+                      },
+                      {
+                          "id":  "farm",
+                          "text":  "Would you find it on a farm?"
+                      },
+                      {
+                          "id":  "dangerous",
+                          "text":  "Can it be dangerous?"
+                      },
+                      {
+                          "id":  "noise",
+                          "text":  "Does it make noise?"
+                      },
+                      {
+                          "id":  "wheels",
+                          "text":  "Does it have wheels?"
+                      },
+                      {
+                          "id":  "cold",
+                          "text":  "Is it cold, or found in cold places?"
+                      },
+                      {
+                          "id":  "toy",
+                          "text":  "Is it something people play with?"
+                      },
+                      {
+                          "id":  "wear",
+                          "text":  "Do people wear it?"
+                      },
+                      {
+                          "id":  "green",
+                          "text":  "Is it usually green?"
+                      },
+                      {
+                          "id":  "round",
+                          "text":  "Is it round?"
+                      },
+                      {
+                          "id":  "imaginary",
+                          "text":  "Is it imaginary, or from myths and legends?"
+                      },
+                      {
+                          "id":  "character",
+                          "text":  "Is it a character from a story, show or movie?"
+                      },
+                      {
+                          "id":  "starwars",
+                          "text":  "Is it from Star Wars?"
+                      },
+                      {
+                          "id":  "startrek",
+                          "text":  "Is it from Star Trek?"
+                      },
+                      {
+                          "id":  "superhero",
+                          "text":  "Is it a superhero or comic book character?"
+                      },
+                      {
+                          "id":  "villain",
+                          "text":  "Is it a villain (one of the bad guys)?"
+                      },
+                      {
+                          "id":  "powers",
+                          "text":  "Does it have special powers, or use the Force?"
+                      },
+                      {
+                          "id":  "robot",
+                          "text":  "Is it a robot, droid or android?"
+                      },
+                      {
+                          "id":  "ship",
+                          "text":  "Is it a spaceship or space station?"
+                      },
+                      {
+                          "id":  "saber",
+                          "text":  "Does it use a lightsaber?"
+                      },
+                      {
+                          "id":  "cape",
+                          "text":  "Does it wear a cape?"
+                      },
+                      {
+                          "id":  "marvel",
+                          "text":  "Is it from Marvel?"
+                      },
+                      {
+                          "id":  "dc",
+                          "text":  "Is it from DC Comics?"
+                      },
+                      {
+                          "id":  "mask",
+                          "text":  "Does it wear a mask or helmet?"
+                      },
+                      {
+                          "id":  "alien",
+                          "text":  "Is it an alien (not from Earth)?"
+                      },
+                      {
+                          "id":  "paranormal",
+                          "text":  "Is it paranormal, a cryptid or a spooky creature (like ghosts or Bigfoot)?"
+                      }
+                  ],
+    "items":  [
+                  {
+                      "name":  "a dog",
+                      "a":  "yyynnnnnnnnynnnynnnnynynnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a cat",
+                      "a":  "yyynnnnnnnnynnnynnnnnnynnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a horse",
+                      "a":  "yynnnynnnnynnnnynynnynynnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a cow",
+                      "a":  "yynnnyynnnnnnnnynynnynynnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a chicken",
+                      "a":  "ynnnnnynnnnnnnnnnynnynynnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a goldfish",
+                      "a":  "ynyynnnnnnnynynnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a shark",
+                      "a":  "ynnynynnnnnnnnynnynnnynnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a whale",
+                      "a":  "yynynynnnnnnnnynnynnnnynnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "an eagle",
+                      "a":  "ynnnynnnnnnnnnynnynnnyynnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a parrot",
+                      "a":  "ynynynnnnnnynynnnnnnnnynnnnynnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a lion",
+                      "a":  "yynnnynnnnnnnnyynynnnyynnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "an elephant",
+                      "a":  "yynnnynnnn?nnnyynynnnnynnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a penguin",
+                      "a":  "ynnynnnnnnnnnnynnynnnnynynnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a frog",
+                      "a":  "ynnynnnnnnnnnyynnynnnnynnnnynnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a snake",
+                      "a":  "ynnnnnnnnnnnnnynnynnnyynnnn?nnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a bee",
+                      "a":  "ynnnynnnnnnnnyynnynn?yynnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a butterfly",
+                      "a":  "ynnnynnnnnnnnyynnynnnnnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a rabbit",
+                      "a":  "yyynnnnnnnnynynyn?nnynnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a mouse",
+                      "a":  "yynnnnnnnnny?yyynnnnynynnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a polar bear",
+                      "a":  "yynynynnnnnnnnyynynnnyynynnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a dragon",
+                      "a":  "y?nnyynnnnnnnnyynynnnyynnnnynynnnnnnnnnnnnnn?"
+                  },
+                  {
+                      "name":  "an apple",
+                      "a":  "nnnnnnyyynnyyynnynnnynnnnnn?ynnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a banana",
+                      "a":  "nnnnnnyyynnyyynnynnnynnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a carrot",
+                      "a":  "nnnnnnynynnyyynnynnnynnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a watermelon",
+                      "a":  "nnnnnnyyynnyynnnynnnynnnnnnyynnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "pizza",
+                      "a":  "nnnnnnynnnnyyynnnnnnnnnnnnnnynnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "ice cream",
+                      "a":  "nnnnnnyynnnyyynnnnnnnnnnynnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a cookie",
+                      "a":  "nnnnnnyynnnyyynnnnnnnnnnnnnnynnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "bread",
+                      "a":  "nnnnnnynnnnyyynnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "cheese",
+                      "a":  "nnnnnnynnnnyyynnnnnn?nnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "an egg",
+                      "a":  "nnnnnnynnnnyyynnnnnnynnnnnnn?nnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a car",
+                      "a":  "nnnnnynnnyynnnnnnyy?nyyynnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a bicycle",
+                      "a":  "nnnnnnnnnnynnnnnnyynnnnyn?nnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "an airplane",
+                      "a":  "nnnnyynnnyynnnnnnyynnyyynnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a boat",
+                      "a":  "nnnynynnnnynnnnnnyynn?nnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a phone",
+                      "a":  "nnnnnnnnnynynynnnn?ynnynnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a TV",
+                      "a":  "nnnnnnnnnynynnnnnn?ynnynnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a laptop",
+                      "a":  "nnnnnnnnnynynnnnnn?ynnnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a fridge",
+                      "a":  "nnnnn?nnnynyynnnnnynnn?nynnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a toaster",
+                      "a":  "nnnnnnnnnynyynnnnnynnnnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a spoon",
+                      "a":  "nnnnnnnnnnnyyynnnnynnnnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a chair",
+                      "a":  "nnnnnnnnnnnynnnynnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a table",
+                      "a":  "nnnnnnnnnnny?nnynnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a bed",
+                      "a":  "nnnnn?nnnnnynnn?nnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a ball",
+                      "a":  "nnnnnnnnnnn?nynnnnnnnnnnnynnynnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a teddy bear",
+                      "a":  "nnnnnnnnnnnynynnnnnnnnnnnynnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a hat",
+                      "a":  "nnnnnnnnnnnynynnnnnnnnnnnnynnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a shoe",
+                      "a":  "nnnnnnnnnnnynynnnnnnnnnnnnynnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a guitar",
+                      "a":  "nnnnnnnnn?nynnnnnnnnnnynn?nnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a tree",
+                      "a":  "nnnnnynnnnnnnnynyynnnnnnnnnynnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a flower",
+                      "a":  "nnnnnnnnnnn?nyynyynnnnnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a cactus",
+                      "a":  "nnnnnnnnnnn?nyynyynnnynnnnnynnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "the sun",
+                      "a":  "nnnnnynnnnnnnnnnnynnnynnnnnnynnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a snowman",
+                      "a":  "nnnnnnnnnnnnnnnnnynnnnnnyynnynnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a rock",
+                      "a":  "nnnnnnnnnnnnnyynnynnnnnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a pencil",
+                      "a":  "nnnnnnnnnnnynynnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a book",
+                      "a":  "nnnnnnnnnnnynynnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a robot",
+                      "a":  "nnnnnnnnnynynnnnnny?nnynn?nnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a cloud",
+                      "a":  "nnnnyynnnnnnnnnnnynnnnnn?nnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a yeti",
+                      "a":  "y?nnnynnnnnnnnynnynnnyynynnnnynnnnnnnnnnnnnny"
+                  },
+                  {
+                      "name":  "a unicorn",
+                      "a":  "yynnnynnnn?nnnyynynnnnnnnnnnnynnnnnnnnnnnnnn?"
+                  },
+                  {
+                      "name":  "a teacup",
+                      "a":  "nnnnnnnnnnnyyynnnnnnnnnnnnnn?nnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a kettle",
+                      "a":  "nnnnnnnnnynyyynnnn?nnnynnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "an umbrella",
+                      "a":  "nnnnnnnnnnnynynnn?nnnnnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a clock",
+                      "a":  "nnnnnnnnn?nynnnnnnnnnnynnnnnynnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a lamp",
+                      "a":  "nnnnnnnnnynynnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a toothbrush",
+                      "a":  "nnnnnnnnn?nynynnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a pillow",
+                      "a":  "nnnnnnnnnnnynynnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a train",
+                      "a":  "nnnnnynnnyynnnnnnyynnyyynnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a bus",
+                      "a":  "nnnnnynnnyynnnnnnyynnyyynnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a rocket",
+                      "a":  "nnnnyynnnyynnnnnnyynnyyynnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a ghost",
+                      "a":  "nnnnynnnnnnynnnnnnnnn?ynnnnnnynnnnnnnnnnnnnny"
+                  },
+                  {
+                      "name":  "a mermaid",
+                      "a":  "y?nynnnnnnnnnnynnynnnnnnnnnnnynnnnnnnnnnnnnn?"
+                  },
+                  {
+                      "name":  "a monkey",
+                      "a":  "yynnnnnnnnnnnnynnynnnnynnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a spider",
+                      "a":  "ynnnnnnnnnnynyynnnnnn?nnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "an owl",
+                      "a":  "ynnnynnnnnnnnnynnynnnnynnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a pumpkin",
+                      "a":  "nnnnnnyyynn??nnnyynnynnnnnnnynnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a strawberry",
+                      "a":  "nnnnnnyyynnyyynny?nnynnnnnnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a hamburger",
+                      "a":  "nnnnnnynnnnyyynnnnnnnnnnnnnnynnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a snowflake",
+                      "a":  "nnnnnnnnnnnnnyynnynnnnnnynnnnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "the moon",
+                      "a":  "nnnnnynnnnnnnnnnnynnnnnn?nnnynnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a sock",
+                      "a":  "nnnnnnnnnnnynynnnnnnnnnnnnynnnnnnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "Darth Vader",
+                      "a":  "??nnnnnnnnnnnnnnn??nnyynn?nnn?yynnyynnyynnynn"
+                  },
+                  {
+                      "name":  "Luke Skywalker",
+                      "a":  "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?yynnnynnynnnnnn"
+                  },
+                  {
+                      "name":  "Yoda",
+                      "a":  "??nnnnnnnnnnn?nnn?nnn?ynn?nyn?yynnnynnynnnnyn"
+                  },
+                  {
+                      "name":  "Princess Leia",
+                      "a":  "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?yynnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "Han Solo",
+                      "a":  "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?yynnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "Chewbacca",
+                      "a":  "??nnnynnnnnnnnnnn?nnn?ynn?nnn?yynnnnnnnnnnnyn"
+                  },
+                  {
+                      "name":  "R2-D2",
+                      "a":  "nnnnnnnnnynnnnnnnnynnny?n?nn?nyynnnnynnnnnnnn"
+                  },
+                  {
+                      "name":  "C-3PO",
+                      "a":  "nnnnnnnnnynnnnnnnnynnnynn?nnnnyynnnnynnnnnnnn"
+                  },
+                  {
+                      "name":  "Obi-Wan Kenobi",
+                      "a":  "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?yynnnynnynnnnnn"
+                  },
+                  {
+                      "name":  "Boba Fett",
+                      "a":  "??nnnnnnnnnnnnnnn??nnyynn?nnn?yynn?nnnnnnnynn"
+                  },
+                  {
+                      "name":  "a stormtrooper",
+                      "a":  "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?yynnynnnnnnnynn"
+                  },
+                  {
+                      "name":  "Grogu (Baby Yoda)",
+                      "a":  "??nnnnnnnnnnn?nnn?nnn??nn?nyn?yynnnynnnnnnnyn"
+                  },
+                  {
+                      "name":  "Kylo Ren",
+                      "a":  "??nnnnnnnnnnnnnnn?nnnyynn?nnn?yynnyynnynnnynn"
+                  },
+                  {
+                      "name":  "Rey",
+                      "a":  "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?yynnnynnynnnnnn"
+                  },
+                  {
+                      "name":  "Jabba the Hutt",
+                      "a":  "??nnnynnnnnnnnnnn?nnn?ynn?n?n?yynnynnnnnnnnyn"
+                  },
+                  {
+                      "name":  "a lightsaber",
+                      "a":  "nnnnnnnnnynnnynnnn?nnyynn?nnnnnynnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "the Millennium Falcon",
+                      "a":  "nnnnyynnnyynnnnnn?ynnnynnnnnnnnynnnnnynnnnnnn"
+                  },
+                  {
+                      "name":  "the Death Star",
+                      "a":  "nnnnnynnnynnnnnnnnynnynnnnnnynnynn?nnynnnnnnn"
+                  },
+                  {
+                      "name":  "Spock",
+                      "a":  "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?ynynn?nnnnnnnyn"
+                  },
+                  {
+                      "name":  "Captain Kirk",
+                      "a":  "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?ynynnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "Captain Picard",
+                      "a":  "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?ynynnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "Data",
+                      "a":  "??nnnnnnnynnnnnnn??nn?ynn?nnn?ynynnnynnnnnnnn"
+                  },
+                  {
+                      "name":  "Worf",
+                      "a":  "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?ynynnnnnnnnnnyn"
+                  },
+                  {
+                      "name":  "Uhura",
+                      "a":  "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?ynynnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "a Borg",
+                      "a":  "??nnnnnnnnnnnnnnn??nnyynn?nnn?ynynyn?nnnnnnyn"
+                  },
+                  {
+                      "name":  "the USS Enterprise",
+                      "a":  "nnnnyynnnyynnnnnnnynnn?nnnnnnnnnynnnnynnnnnnn"
+                  },
+                  {
+                      "name":  "Spider-Man",
+                      "a":  "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?ynnynynnnnynynn"
+                  },
+                  {
+                      "name":  "Batman",
+                      "a":  "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?ynnynnnnnynyynn"
+                  },
+                  {
+                      "name":  "Superman",
+                      "a":  "??nnynnnnnnnnnnnn?nnn?ynn?nnn?ynnynynnnynynyn"
+                  },
+                  {
+                      "name":  "Wonder Woman",
+                      "a":  "??nn?nnnnnnnnnnnn?nnn?ynn?nnn?ynnynynnnnnynnn"
+                  },
+                  {
+                      "name":  "Iron Man",
+                      "a":  "??nnynnnnynnnnnnn?ynn?ynn?nnn?ynnynnnnnnynynn"
+                  },
+                  {
+                      "name":  "the Hulk",
+                      "a":  "??nnnynnnnnnnnnnn?nnnyynn?nyn?ynnynynnnnynnnn"
+                  },
+                  {
+                      "name":  "Captain America",
+                      "a":  "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?ynnynnnnnnyn?nn"
+                  },
+                  {
+                      "name":  "Thor",
+                      "a":  "??nnynnnnnnnnnnnn?nnn?ynn?nnn?ynnynynnnyynn?n"
+                  },
+                  {
+                      "name":  "Black Panther",
+                      "a":  "??nnnnnnnnnnnnnnn?nnn?ynn?nnn?ynnyn?nnnnynynn"
+                  },
+                  {
+                      "name":  "the Joker",
+                      "a":  "??nnnnnnnnnnnnnnn?nnnyynn?n?n?ynnyynnnnnnynnn"
+                  },
+                  {
+                      "name":  "Wolverine",
+                      "a":  "??nnnnnnnnnnnnnnn?nnnyynn?nnn?ynnynynnnnynnnn"
+                  },
+                  {
+                      "name":  "Thanos",
+                      "a":  "??nnnynnnnnnnnnnn?nnnyynn?nnn?ynnyyynnnnynnyn"
+                  },
+                  {
+                      "name":  "Groot",
+                      "a":  "??nnnynnnnnnnnnny?nnn?ynn?n?n?ynnynnnnnnynnyn"
+                  },
+                  {
+                      "name":  "a Dalek",
+                      "a":  "nnnnnnnnnnnnnnnnnnynnyynn?nnn?ynnnyn?nnnnnnyn"
+                  },
+                  {
+                      "name":  "the TARDIS",
+                      "a":  "nnnn??nnn?ynnnnnnnnnnn?nnnnnn?nnnnnnnynnnnnnn"
+                  },
+                  {
+                      "name":  "E.T.",
+                      "a":  "??nnnnnnnnnnn?nnn?nnn?ynn?nnn?ynnnnnnnnnnnnyn"
+                  },
+                  {
+                      "name":  "Optimus Prime",
+                      "a":  "??nnnynnny?nnnnnn?ynn?yyn?nnn?ynnnnnynnnnnnnn"
+                  },
+                  {
+                      "name":  "Godzilla",
+                      "a":  "??nynynnnnnnnnnnn?nnnyynn?nnn?ynnnnnnnnnnnnnn"
+                  },
+                  {
+                      "name":  "Sasquatch (Bigfoot)",
+                      "a":  "??nnnynnnnnnnnynnynnn?yn?nnnn?nnnnnnnnnnnnnny"
+                  },
+                  {
+                      "name":  "the Loch Ness Monster",
+                      "a":  "?nnynynnnnnnnnynnnnnnnnn?nnnn?nnnnnnnnnnnnnny"
+                  },
+                  {
+                      "name":  "Ogopogo",
+                      "a":  "?nnynynnnnnnnnynnnnnnnnn?nnnn?nnnnnnnnnnnnnny"
+                  },
+                  {
+                      "name":  "Mothman",
+                      "a":  "nnnnynnnnnnnnnynnynnn??nnnnnn?nnnnnnnnnnnnnny"
+                  },
+                  {
+                      "name":  "a chupacabra",
+                      "a":  "??nnnnnnnnnnnnynnynn?y?nnnnnn?nnnnnnnnnnnnnny"
+                  },
+                  {
+                      "name":  "a vampire",
+                      "a":  "nnnn?nnnnnnnnnnnnnnnny?nnnnnn??nnn?ynnnynnnny"
+                  },
+                  {
+                      "name":  "a werewolf",
+                      "a":  "??nnnnnnnnnnnnynn?nnnyynnnnnn??nnnnynnnnnnnny"
+                  },
+                  {
+                      "name":  "a zombie",
+                      "a":  "nnnnnnnnnnnnnnnnnnnnnyynnnnnn??nnn?nnnnnnnnny"
+                  },
+                  {
+                      "name":  "a UFO",
+                      "a":  "nnnnynnnn?nnnnnnnn?nnnnnnnnn??nnnnnnnynnnnnyy"
+                  },
+                  {
+                      "name":  "a grey alien",
+                      "a":  "nnnnnnnnnnnnnnnnnnnnnnnnnnnnn??nnnn?nnnnnnnyy"
+                  },
+                  {
+                      "name":  "a poltergeist",
+                      "a":  "nnnnnnnnnnnynnnnnnnnn?ynnnnnn?nnnnnnnnnnnnnny"
+                  },
+                  {
+                      "name":  "a banshee",
+                      "a":  "nnnn?nnnnnnnnnnnnnnnn?ynnnnnn?nnnnnnnnnnnnnny"
+                  },
+                  {
+                      "name":  "a mummy",
+                      "a":  "nnnnnnnnnnnnnnnnnnnnnynnnnnnn??nnn?nnnnnnnnny"
+                  },
+                  {
+                      "name":  "the Kraken",
+                      "a":  "?nnynynnnnnnnnnnnnnnnynnnnnnn?nnnnnnnnnnnnnny"
+                  },
+                  {
+                      "name":  "the Jersey Devil",
+                      "a":  "?nnnynnnnnnnnnynnnnnnyynnnnnn?nnnnnnnnnnnnnny"
+                  }
+              ]
+}

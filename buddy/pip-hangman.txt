@@ -1,0 +1,116 @@
+# Words Pip picks for Hangman: "Category: word". Add your own lines any time.
+Animal: penguin
+Animal: giraffe
+Animal: kangaroo
+Animal: octopus
+Animal: hedgehog
+Animal: raccoon
+Animal: flamingo
+Animal: squirrel
+Animal: dolphin
+Animal: armadillo
+Animal: walrus
+Animal: chameleon
+Animal: hamster
+Animal: moose
+Animal: beaver
+Food: spaghetti
+Food: pancake
+Food: avocado
+Food: pretzel
+Food: blueberry
+Food: popcorn
+Food: burrito
+Food: cupcake
+Food: pineapple
+Food: lasagna
+Food: marshmallow
+Food: poutine
+Food: waffle
+Food: mango
+Weather: thunderstorm
+Weather: rainbow
+Weather: blizzard
+Weather: drizzle
+Weather: hurricane
+Weather: snowflake
+Weather: sunshine
+Weather: fog
+Thing: umbrella
+Thing: telescope
+Thing: backpack
+Thing: lighthouse
+Thing: skateboard
+Thing: toothbrush
+Thing: lantern
+Thing: keyboard
+Thing: trampoline
+Thing: kite
+Thing: compass
+Thing: hammock
+Thing: teacup
+Thing: blanket
+Place: volcano
+Place: library
+Place: jungle
+Place: island
+Place: castle
+Place: desert
+Place: aquarium
+Place: playground
+Place: waterfall
+Place: canyon
+Make-believe: dragon
+Make-believe: unicorn
+Make-believe: wizard
+Make-believe: mermaid
+Make-believe: yeti
+Make-believe: goblin
+Make-believe: spaceship
+Make-believe: treasure
+Star Wars: lightsaber
+Star Wars: wookiee
+Star Wars: tatooine
+Star Wars: yoda
+Star Wars: chewbacca
+Star Wars: stormtrooper
+Star Wars: jedi
+Star Wars: skywalker
+Star Wars: millennium falcon
+Star Wars: death star
+Star Wars: darth vader
+Star Wars: obi-wan kenobi
+Star Wars: ewok
+Star Wars: endor
+Star Wars: hyperspace
+Star Wars: mandalorian
+Star Trek: enterprise
+Star Trek: vulcan
+Star Trek: klingon
+Star Trek: starfleet
+Star Trek: tricorder
+Star Trek: phaser
+Star Trek: tribble
+Star Trek: transporter
+Star Trek: spock
+Star Trek: warp drive
+Superhero: spider-man
+Superhero: batman
+Superhero: superman
+Superhero: wonder woman
+Superhero: wolverine
+Superhero: avengers
+Superhero: kryptonite
+Superhero: gotham city
+Superhero: vibranium
+Superhero: iron man
+Superhero: black panther
+Superhero: aquaman
+Sci-fi: tardis
+Sci-fi: dalek
+Sci-fi: teleporter
+Sci-fi: asteroid
+Sci-fi: time machine
+Sci-fi: robot
+Sci-fi: galaxy
+Sci-fi: flying saucer
