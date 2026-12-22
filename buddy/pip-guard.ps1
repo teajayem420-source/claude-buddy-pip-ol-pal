@@ -1,4 +1,4 @@
-# Pip's security checks. Read-only: this only looks, it never changes or removes anything.
+﻿# Pip's security checks. Read-only: this only looks, it never changes or removes anything.
 #   powershell -ExecutionPolicy Bypass -File pip-guard.ps1           check now and print a report
 #   powershell -ExecutionPolicy Bypass -File pip-guard.ps1 -Accept   mark today's startup programs and Claude settings as known-good
 # The desktop widget runs this every minute and Pip raises his shield when something needs a look.
@@ -98,9 +98,10 @@ function Get-WifiState {
         }
         $cur = $null
         foreach ($line in (netsh wlan show networks mode=bssid)) {
-            if ($line -match '^SSID \d+\s*:\s*(.*)$') { $cur = @{ ssid = $Matches[1].Trim(); auth = $null; bssids = @() }; $state.nearby += $cur }
+            if ($line -match '^SSID \d+\s*:\s*(.*)$') { $cur = @{ ssid = $Matches[1].Trim(); auth = $null; bssids = @() }; $curB = $null; $state.nearby += $cur }
             elseif ($cur -and $line -match '^\s*Authentication\s*:\s*(.+)$') { $cur.auth = $Matches[1].Trim() }
-            elseif ($cur -and $line -match '^\s*BSSID \d+\s*:\s*([0-9a-fA-F:]{17})') { $cur.bssids += $Matches[1].ToUpper() }
+            elseif ($cur -and $line -match '^\s*BSSID \d+\s*:\s*([0-9a-fA-F:]{17})') { $curB = @{ mac = $Matches[1].ToUpper(); rssi = $null }; $cur.bssids += $curB }
+            elseif ($cur -and $curB -and $line -match '^\s*Signal\s*:\s*(\d+)%') { $curB.rssi = [int]$Matches[1] / 2 - 100 }   # Windows gives a percentage; this is its usual dBm
         }
         $state.profiles = @(netsh wlan show profiles | ForEach-Object { if ($_ -match 'All User Profile\s*:\s*(.+)$') { $Matches[1].Trim() } } | Sort-Object -Unique)
     } catch {}
@@ -136,7 +137,7 @@ $QUIET = @('IBEACON', 'LISTENER', 'LORAWAN', 'MINE')
 
 function Get-BleAdverts {
     try {
-        $src = Join-Path $PSScriptRoot 'pip-ble.cs'
+        $src = Join-Path $dir 'pip-ble.cs'
         if (-not (Test-Path -LiteralPath $src)) { return @() }
         $hash = (Get-Sha ([IO.File]::ReadAllText($src))).Substring(0, 12)
         $dir = Join-Path $env:LOCALAPPDATA 'PipGuard'; $dll = Join-Path $dir "pip-ble-$hash.dll"
@@ -191,7 +192,7 @@ function Test-BleGadget($adv, $sig) {
 }
 
 function Get-Gadgets($wifiState) {
-    $sigFile = Join-Path $PSScriptRoot 'pip-gadgets.json'
+    $sigFile = Join-Path $dir 'pip-gadgets.json'
     if (-not (Test-Path -LiteralPath $sigFile)) { return @() }
     $sig = Get-Content -LiteralPath $sigFile -Raw | ConvertFrom-Json
     $found = @{}
@@ -199,29 +200,48 @@ function Get-Gadgets($wifiState) {
         $t = $null; $what = $net.ssid; $conf = 'HIGH'
         if ($net.ssid -eq 'Flock') { $t = 'FLOCK' }
         else { $m = $sig.ssid | Where-Object { $net.ssid -and $net.ssid.StartsWith($_.prefix, 'OrdinalIgnoreCase') } | Select-Object -First 1; if ($m) { $t = $m.type; $what = "$($m.name) ($($net.ssid))" } }
-        foreach ($b in $net.bssids) {
-            $tt = $t; $ww = $what; $cc = $conf
+        foreach ($bb in $net.bssids) {
+            $b = $bb.mac; $tt = $t; $ww = $what; $cc = $conf
             if (-not $tt) { $m = $sig.oui | Where-Object { $_.p -eq $b.Substring(0, 8) } | Select-Object -First 1; if ($m) { $tt = $m.type; $ww = "$($m.name) Wi-Fi '$($net.ssid)'"; $cc = $m.conf } }
-            if ($tt -and $tt -notin $QUIET) { $found["$tt | wifi $b"] = [ordered]@{ type = $tt; what = $ww; conf = $cc; via = 'Wi-Fi'; key = "$tt | wifi $b" } }
+            if ($tt) { $found["wifi $b $tt"] = [ordered]@{ type = $tt; what = $ww; conf = $cc; via = 'Wi-Fi'; key = "$tt | wifi $b"; rssi = $bb.rssi; last = [DateTime]::UtcNow; id = "wifi $b" } }
         }
     }
     foreach ($a in (Get-BleAdverts)) {
         $g = Test-BleGadget $a $sig
-        if (-not $g -or $g.type -in $QUIET) { continue }
+        if (-not $g) { continue }
         $conf = if ($g.conf) { $g.conf } else { 'HIGH' }
         # Bluetooth addresses change, so a gadget is known by its kind and name; trackers by kind only
         $key = if ($g.type -in $TRACKERS) { "$($g.type) | ble" } else { "$($g.type) | ble $($g.what)" }
-        $found[$key] = [ordered]@{ type = $g.type; what = $g.what; conf = $conf; via = 'Bluetooth'; key = $key; rssi = $a.Rssi }
+        $found["ble $($a.Addr)"] = [ordered]@{ type = $g.type; what = $g.what; conf = $conf; via = 'Bluetooth'; key = $key; rssi = [int]$a.Rssi; last = $(if ($a.Last.Year -gt 2000) { $a.Last } else { [DateTime]::UtcNow }); id = "ble $($a.Addr)" }
     }
-    @($found.Values)
+    # one row per device heard (the Gadgets tab lists them all), with why Pip keeps quiet about some
+    foreach ($g in $found.Values) {
+        $g.quiet = if ($g.type -in $QUIET) { 'not a worry' } elseif ($g.type -in $TRACKERS) { 'tracker' } elseif ($g.conf -eq 'LOW') { 'chip maker only' } else { '' }
+    }
+    @($found.Values | Sort-Object { if ($null -eq $_.rssi) { -999 } else { -$_.rssi } })
 }
 $gadgets = Get-Gadgets $wifi
+
+# Pip's short memory of gadgets (last hour), so the Gadgets tab can say when each one last broadcast.
+# Kept on this computer only (pip-gadgets-seen.json), never shared or packed.
+$seenFile = Join-Path $dir 'pip-gadgets-seen.json'
+$seen = @{}
+try { (Get-Content -LiteralPath $seenFile -Raw -ErrorAction Stop | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $seen[$_.Name] = $_.Value } } catch {}
+$nowUtc = [DateTime]::UtcNow
+foreach ($g in $gadgets) {
+    $old = $seen[$g.id]
+    $first = if ($old -and $old.first) { $old.first } else { $g.last.ToString('o') }
+    $seen[$g.id] = [ordered]@{ type = $g.type; what = $g.what; via = $g.via; conf = $g.conf; key = $g.key; quiet = $g.quiet; rssi = $g.rssi; last = $g.last.ToString('o'); first = $first }
+}
+foreach ($k in @($seen.Keys)) { try { if (($nowUtc - [DateTime]::Parse($seen[$k].last).ToUniversalTime()).TotalMinutes -gt 60) { $seen.Remove($k) } } catch { $seen.Remove($k) } }
+try { [IO.File]::WriteAllText($seenFile, ($seen | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding $false)) } catch {}
+$heardNow = @{}; foreach ($g in $gadgets) { $heardNow[$g.id] = $true }
 
 $startup = Get-StartupItems
 $fingerprints = Get-ClaudeFingerprints
 
 if ($Accept -or -not (Test-Path -LiteralPath $baseFile)) {
-    [ordered]@{ saved = (Get-Date).ToString('s'); threatsSeen = $threatsSeen.ToString('s'); startup = $startup; claude = $fingerprints; wifiProfiles = $wifi.profiles; bluetooth = $bluetooth; gadgets = @($gadgets | ForEach-Object { $_.key }) } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $baseFile -Encoding UTF8
+    [ordered]@{ saved = (Get-Date).ToString('s'); threatsSeen = $threatsSeen.ToString('s'); startup = $startup; claude = $fingerprints; wifiProfiles = $wifi.profiles; bluetooth = $bluetooth; gadgets = @($gadgets | ForEach-Object { $_.key } | Sort-Object -Unique) } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $baseFile -Encoding UTF8
 }
 $base = Get-Content -LiteralPath $baseFile -Raw | ConvertFrom-Json
 if ($null -eq $base.wifiProfiles -or $null -eq $base.bluetooth) {
@@ -232,12 +252,14 @@ if ($null -eq $base.wifiProfiles -or $null -eq $base.bluetooth) {
 }
 if ($null -eq $base.gadgets) {
     # first run with the gadget check: what's around today counts as known (your own cameras, speakers, boards)
-    $base | Add-Member -NotePropertyName gadgets -NotePropertyValue @($gadgets | ForEach-Object { $_.key }) -Force
+    $base | Add-Member -NotePropertyName gadgets -NotePropertyValue @($gadgets | ForEach-Object { $_.key } | Sort-Object -Unique) -Force
     $base | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $baseFile -Encoding UTF8
 }
+$raised = @{}
 foreach ($g in $gadgets) {
     # Trackers rotate their addresses and chip-maker prefixes are shared by every ESP32, so those are only listed
-    if ($g.type -in $TRACKERS -or $g.conf -eq 'LOW' -or $g.key -in @($base.gadgets)) { continue }
+    if ($g.quiet -or $g.key -in @($base.gadgets) -or $raised[$g.key]) { continue }
+    $raised[$g.key] = $true
     $word = if ($GADGET_WORDS[$g.type]) { $GADGET_WORDS[$g.type] } else { 'gadget' }
     $level = if ($g.type -in @('SKIMMER', 'HACKER')) { 'high' } else { 'warn' }
     Add-Issue $level "$word nearby" "Pip heard a $word over $($g.via): $($g.what). It's new since you last marked things safe. It may be a neighbour's or something passing by. If it's yours or expected, choose 'Mark changes as safe' in Pip's Guard menu."
@@ -272,7 +294,9 @@ foreach ($k in $fingerprints.Keys) {
 
 $sorted = @($issues | Sort-Object { if ($_.level -eq 'high') { 0 } else { 1 } })
 $result = [ordered]@{ checked = (Get-Date).ToString('s'); count = $sorted.Count; say = ''; issues = $sorted
-    nearby = @($gadgets | ForEach-Object { [ordered]@{ type = $_.type; what = $_.what; via = $_.via; conf = $_.conf } }) }
+    nearby = @($seen.GetEnumerator() | ForEach-Object { $v = $_.Value; [ordered]@{ type = $v.type; label = $(if ($GADGET_WORDS[$v.type]) { $GADGET_WORDS[$v.type] } else { 'gadget' })
+        what = $v.what; via = $v.via; conf = $v.conf; rssi = $v.rssi; quiet = $v.quiet; known = [bool]($v.key -in @($base.gadgets)); now = [bool]$heardNow[$_.Key]; last = $v.last; first = $v.first } } |
+        Sort-Object @{ Expression = { $_.now }; Descending = $true }, @{ Expression = { if ($null -eq $_.rssi) { -999 } else { $_.rssi } }; Descending = $true }) }
 if ($sorted.Count) {
     $result.say = $sorted[0].say
     if ($sorted.Count -gt 1) { $result.say += " (+$($sorted.Count - 1) more)" }

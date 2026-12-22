@@ -223,6 +223,16 @@ What each gadget looks like over the air comes from SquachWatch-CYD (see CREDITS
 Mac and Linux: pip_guard.py does the same. Linux uses nmcli and bluetoothctl. A Mac only shows Wi-Fi names to
 scripts (no maker addresses), and its Bluetooth check needs:  pip3 install pyobjc-framework-CoreBluetooth
 
+GADGETS TAB: lists every gadget Pip heard in the last hour, strongest signal first, with its signal (bars and
+dBm: closer to 0 means closer) and when it last broadcast. Faded rows weren't heard in the latest listen.
+Refresh makes Pip listen again now (about 5 seconds on a phone, 10-20 on a computer); otherwise he listens
+every 2 minutes while Guard is on. Where to find it:
+  Windows       Pip menu > Guard > Gadgets nearby...   (and the Gadgets button on the phone link page)
+  Mac, Linux    Pip menu > Guard > Gadgets nearby...   (opens Pip's page in your browser)
+  Android       the Gadgets button in the Pip app
+  Watch         press BOOT for its log
+Pip keeps this hour-long list only on that device (pip-gadgets-seen.json on a computer).
+
 DICE GAMES (in Games; on Windows: Games -> Dice, Letters, Magic, Yacht & 10,000..., which opens in your browser)
   Dice      Tap d4, d6, d8, d10, d12, d20 or d100 to fill the tray (up to 6, any mix), add or take away a
             number, and roll. Pip cheers a natural 20.

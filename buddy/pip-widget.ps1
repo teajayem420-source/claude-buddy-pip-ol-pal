@@ -562,6 +562,66 @@ function Poll-Guard {
     }
     if ($script:guardOn -and [DateTime]::Now -ge $script:nextGuard) { $script:nextGuard = [DateTime]::Now.AddMinutes(2); Start-GuardCheck }
 }
+function Request-GadgetScan {   # Refresh in the Gadgets tab or window: run Pip-Guard's check now (it listens for 5 s)
+    if (-not $script:guardJob) { $script:nextGuard = [DateTime]::Now; Poll-Guard }
+}
+# ---- Gadgets window (Guard > Gadgets nearby): every gadget heard in the last hour, its signal and when it last broadcast ----
+function Format-Ago($iso) {
+    try { $d = [DateTime]::Parse($iso); if ($d.Kind -eq 'Utc') { $d = $d.ToLocalTime() } } catch { return '' }   # times with a zone come back as local already
+    $s = [int][Math]::Max(0, ([DateTime]::Now - $d).TotalSeconds)
+    $a = if ($s -lt 60) { "${s}s" } elseif ($s -lt 3600) { "$([int][Math]::Floor($s / 60)) min" } else { "$([int][Math]::Floor($s / 3600)) h" }
+    "$($d.ToString('h:mm:ss tt')) ($a ago)"
+}
+function Get-SignalBars($rssi) {
+    if ($null -eq $rssi) { return '?' }
+    $n = if ($rssi -gt -55) { 4 } elseif ($rssi -gt -67) { 3 } elseif ($rssi -gt -78) { 2 } else { 1 }
+    ([string][char]0x2588 * $n) + ([string][char]0x2591 * (4 - $n)) + "  $rssi dBm"
+}
+function Update-GadgetWindow {
+    $f = $script:gadgetForm; if (-not $f -or $f.IsDisposed) { return }
+    Read-Guard
+    $g = $script:guard; $list = if ($g -and $g.nearby) { @($g.nearby) } else { @() }
+    $lv = $f.Tag.list; $lv.BeginUpdate(); $lv.Items.Clear()
+    foreach ($x in $list) {
+        $label = if ($x.label) { [string]$x.label } else { [string]$x.type }
+        $note = @(); if ($x.quiet) { $note += $x.quiet } elseif ($x.known) { $note += 'known' } else { $note += 'new' }
+        $it = New-Object System.Windows.Forms.ListViewItem $label
+        [void]$it.SubItems.Add((Get-SignalBars $x.rssi))
+        [void]$it.SubItems.Add($(if ($x.now) { 'Last broadcast ' } else { 'Not heard since ' }) + (Format-Ago $x.last))
+        [void]$it.SubItems.Add([string]$x.via)
+        [void]$it.SubItems.Add([string]$x.what)
+        [void]$it.SubItems.Add(($note -join ', '))
+        if (-not $x.now) { $it.ForeColor = [System.Drawing.Color]::Gray }
+        elseif (-not $x.quiet -and -not $x.known) { $it.ForeColor = [System.Drawing.Color]::FromArgb(176, 64, 40) }
+        [void]$lv.Items.Add($it)
+    }
+    $lv.EndUpdate()
+    $here = @($list | Where-Object { $_.now }).Count
+    $f.Tag.info.Text = if ($script:guardJob) { 'Listening... (about 10-20 seconds)' }
+        elseif (-not $g) { "Pip hasn't listened yet. Press Refresh." }
+        elseif (-not $list.Count) { "No gadgets heard in the last hour.   Last listened $(Format-Ago $g.checked)" }
+        else { "$here heard just now$(if ($list.Count -gt $here) { ", $($list.Count - $here) earlier in the last hour" }).   Last listened $(Format-Ago $g.checked)" }
+    $f.Tag.refresh.Enabled = -not $script:guardJob
+    if (-not $script:guardOn) { $f.Tag.info.Text = "Guard is off, so Pip isn't listening. Turn it on in Pip's Guard menu." }
+}
+function Show-GadgetWindow {
+    if ($script:gadgetForm -and -not $script:gadgetForm.IsDisposed) { $script:gadgetForm.Activate(); return }
+    $f = New-Object System.Windows.Forms.Form
+    $f.Text = 'Pip - gadgets nearby'; $f.Size = New-Object System.Drawing.Size(860, 420); $f.StartPosition = 'CenterScreen'; $f.Font = New-Object System.Drawing.Font('Segoe UI', 9.5)
+    $info = New-Object System.Windows.Forms.Label; $info.Dock = 'Top'; $info.Height = 30; $info.Padding = New-Object System.Windows.Forms.Padding(8, 8, 8, 0)
+    $lv = New-Object System.Windows.Forms.ListView; $lv.View = 'Details'; $lv.FullRowSelect = $true; $lv.Dock = 'Fill'; $lv.HeaderStyle = 'Nonclickable'
+    foreach ($c in @(@('Gadget', 140), @('Signal', 120), @('When', 250), @('Heard by', 80), @('What', 200), @('', 90))) { [void]$lv.Columns.Add($c[0], $c[1]) }
+    $bottom = New-Object System.Windows.Forms.Panel; $bottom.Dock = 'Bottom'; $bottom.Height = 44
+    $btn = New-Object System.Windows.Forms.Button; $btn.Text = 'Refresh'; $btn.Size = New-Object System.Drawing.Size(110, 30); $btn.Location = New-Object System.Drawing.Point(8, 7)
+    $btn.Add_Click({ if (-not $script:guardOn) { return }; Request-GadgetScan; Pip-Say 'Ears up! Listening...' 3; Update-GadgetWindow })
+    $tip = New-Object System.Windows.Forms.Label; $tip.AutoSize = $false; $tip.Location = New-Object System.Drawing.Point(128, 6); $tip.Size = New-Object System.Drawing.Size(700, 34); $tip.ForeColor = [System.Drawing.Color]::DimGray
+    $tip.Text = "More bars (closer to 0 dBm) means closer. Grey rows weren't heard in the latest listen. Pip only listens; he never contacts these gadgets.`nPip listens every 2 minutes while Guard is on; Refresh listens now."
+    $bottom.Controls.AddRange(@($btn, $tip))
+    $f.Controls.Add($lv); $f.Controls.Add($info); $f.Controls.Add($bottom)
+    $f.Tag = @{ list = $lv; info = $info; refresh = $btn }
+    $t = New-Object System.Windows.Forms.Timer; $t.Interval = 1500; $t.Add_Tick({ Update-GadgetWindow }); $f.Add_FormClosed({ $t.Stop(); $t.Dispose() }.GetNewClosure())
+    $script:gadgetForm = $f; Update-GadgetWindow; $t.Start(); $f.Show()
+}
 function Send-ToWatch($text) {   # same Wi-Fi broadcast the status line uses
     try {
         $msg = [Text.Encoding]::UTF8.GetBytes($text)
@@ -1613,6 +1673,8 @@ function Invoke-PhoneRequest($client) {
             Set-Background $id; @{ ok = $true }
         }
         'GET /api/guard' { Read-Guard; @{ where = 'pc'; on = [bool]$script:guardOn; guard = $script:guard } }   # read-only: changes stay on the PC
+        'GET /api/gadgets' { Read-Guard; @{ where = 'pc'; checked = $(if ($script:guard) { $script:guard.checked } else { $null }); nearby = @($(if ($script:guard) { $script:guard.nearby } else { @() })) } }
+        'POST /api/gadgets/scan' { Request-GadgetScan; @{ ok = $true } }   # only listens again; changes nothing
         'POST /api/joke' { Tell-Joke; @{ setup = $script:joke.setup; punch = $script:joke.punch } }
         'POST /api/wave' { $script:winkUntil = [DateTime]::Now.AddSeconds(3); Pip-Say 'Hi! Someone is waving from their phone!' 4; @{ ok = $true } }
         'GET /api/festive' { Send-PhoneResponse $ns 200 $json ([IO.File]::ReadAllBytes((Join-Path $PSScriptRoot 'pip-festive.json'))); return }
@@ -2163,6 +2225,7 @@ $guardToggle.Add_Click({
     }
 })
 [void]$secItem.DropDownItems.Add('Check now', $null, { if (-not $script:guardJob) { $script:nextGuard = [DateTime]::Now } })
+[void]$secItem.DropDownItems.Add('Gadgets nearby...', $null, { Show-GadgetWindow })
 [void]$secItem.DropDownItems.Add('-')
 $muteItem = New-Object System.Windows.Forms.ToolStripMenuItem 'Mute growl'
 $muteItem.CheckOnClick = $true

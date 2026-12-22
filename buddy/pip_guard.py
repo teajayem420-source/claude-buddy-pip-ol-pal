@@ -241,7 +241,7 @@ def uuid16(s):
 
 def parse_bluetoothctl_info(text):
     """Linux: the parts of `bluetoothctl info` the gadget check needs."""
-    name, public, uuids, svc, mfg = "", False, [], {}, {}
+    name, public, uuids, svc, mfg, rssi = "", False, [], {}, {}, None
     key, kind, buf = None, None, b""
     def flush():
         if kind == "mfg" and key is not None:
@@ -255,6 +255,9 @@ def parse_bluetoothctl_info(text):
             public = m.group(1).lower() == "public"
         if s.startswith("Name:"):
             name = s[5:].strip()
+        m = re.match(r"RSSI:.*?(-\d+)", s)
+        if m:
+            rssi = int(m.group(1))
         m = re.match(r"UUID:.*\(([0-9a-fA-F-]{36})\)", s)
         if m and uuid16(m.group(1)) is not None:
             uuids.append(uuid16(m.group(1)))
@@ -275,7 +278,7 @@ def parse_bluetoothctl_info(text):
             flush()
             kind = None
     flush()
-    return name, public, uuids, svc, mfg
+    return name, public, uuids, svc, mfg, rssi
 
 
 def ble_nearby_linux(seconds=6):
@@ -287,7 +290,7 @@ def ble_nearby_linux(seconds=6):
         info = run(["bluetoothctl", "info", mac], timeout=5) or ""
         if "RSSI" not in info:   # not heard in this scan (only remembered)
             continue
-        out.append((mac,) + parse_bluetoothctl_info(info))
+        out.append((mac,) + parse_bluetoothctl_info(info))   # mac, name, public, uuids, svc, mfg, rssi
     return out
 
 
@@ -319,7 +322,7 @@ def ble_nearby_mac(seconds=6):
             if raw is not None and len(raw) >= 2:
                 b = bytes(raw)
                 mfg[b[0] | (b[1] << 8)] = b[2:]
-            found[str(p.identifier().UUIDString())] = (None, name, False, uuids, svc, mfg)   # macOS hides real addresses
+            found[str(p.identifier().UUIDString())] = (None, name, False, uuids, svc, mfg, int(rssi))   # macOS hides real addresses
 
     d = Delegate.alloc().init()
     mgr = CB.CBCentralManager.alloc().initWithDelegate_queue_(d, None)
@@ -332,42 +335,53 @@ def ble_nearby_mac(seconds=6):
 
 
 def gadgets():
-    """returns {key: {type, what, conf, via}}"""
+    """one row per device heard: {key: {type, label, what, conf, via, rssi, quiet, base}}; 'base' is the key Mark-as-safe remembers"""
     sig = load_sig()
     found = {}
     if not sig:
         return found
+
+    def keep(row_id, g, via, rssi, base_key):
+        found[row_id] = {"type": g[0], "label": GADGET_WORDS.get(g[0], {"IBEACON": "shop beacon", "LISTENER": "smart speaker"}.get(g[0], "gadget")),
+                         "what": g[1], "conf": g[2], "via": via, "rssi": rssi, "base": base_key,
+                         "quiet": "not a worry" if g[0] in QUIET else "tracker" if g[0] in TRACKERS else "chip maker only" if g[2] == "LOW" else ""}
+
     if SYSTEM == "Linux":
-        out = run(["nmcli", "-t", "-f", "SSID,BSSID", "dev", "wifi", "list"]) or ""
+        out = run(["nmcli", "-t", "-f", "SSID,BSSID,SIGNAL", "dev", "wifi", "list"]) or ""
         for line in out.splitlines():
             parts = re.split(r"(?<!\\):", line)
-            if len(parts) < 2:
+            if len(parts) < 3:
                 continue
             ssid = parts[0].replace("\\:", ":")
-            bssid = ":".join(parts[1:]).replace("\\:", ":").upper()
+            bssid = parts[1].replace("\\:", ":").upper()
+            try:
+                rssi = int(parts[-1]) // 2 - 100   # nmcli gives a percentage; this is its usual dBm
+            except ValueError:
+                rssi = None
             g = ssid_gadget(sig, ssid) or oui_gadget(sig, bssid)
-            if g and g[0] not in QUIET:
+            if g:
                 what = g[1] if g[1].endswith(")") else "%s Wi-Fi '%s'" % (g[1], ssid)
-                found["%s | wifi %s" % (g[0], bssid)] = {"type": g[0], "what": what, "conf": g[2], "via": "Wi-Fi"}
+                keep("wifi " + bssid, (g[0], what, g[2]), "Wi-Fi", rssi, "%s | wifi %s" % (g[0], bssid))
         bles = ble_nearby_linux()
     elif SYSTEM == "Darwin":
         out = run(["system_profiler", "SPAirPortDataType"], timeout=40) or ""
         other = out.split("Other Local Wi-Fi Networks:", 1)
         if len(other) > 1:
-            for name in re.findall(r"^\s{10,14}(\S.*?):\s*$", other[1], re.M):   # macOS shows names only, no maker addresses
+            for name, body in re.findall(r"^\s{10,14}(\S.*?):\s*\n((?:\s{14,}.*\n)*)", other[1], re.M):   # macOS shows names only, no maker addresses
                 g = ssid_gadget(sig, name.strip())
-                if g and g[0] not in QUIET:
-                    found["%s | wifi %s" % (g[0], name.strip())] = {"type": g[0], "what": g[1], "conf": g[2], "via": "Wi-Fi"}
+                if g:
+                    m = re.search(r"Signal / Noise:\s*(-\d+)", body)
+                    keep("wifi " + name.strip(), g, "Wi-Fi", int(m.group(1)) if m else None, "%s | wifi %s" % (g[0], name.strip()))
         bles = ble_nearby_mac()
     else:
         bles = []
     for b in bles or []:
-        mac, name, public, uuids, svc, mfg = b
+        mac, name, public, uuids, svc, mfg, rssi = b
         g = ble_gadget(sig, name, mac, public, uuids, svc, mfg)
-        if not g or g[0] in QUIET:
+        if not g:
             continue
-        key = g[0] + " | ble" if g[0] in TRACKERS else "%s | ble %s" % (g[0], g[1])
-        found[key] = {"type": g[0], "what": g[1], "conf": g[2], "via": "Bluetooth"}
+        base_key = g[0] + " | ble" if g[0] in TRACKERS else "%s | ble %s" % (g[0], g[1])   # Bluetooth addresses change
+        keep("ble " + (mac or "%s %s" % (g[0], g[1])), g, "Bluetooth", rssi, base_key)   # macOS hides addresses: kind and name instead
     if SYSTEM == "Darwin" and bles is None:
         found["_note"] = None
     return found
@@ -398,17 +412,41 @@ def main():
     near = gadgets()
     mac_no_ble = "_note" in near
     near.pop("_note", None)
-    now = {"startup": startup_items(), "files": watched_files(), "bluetooth": bluetooth(), "gadgets": sorted(near)}
+    # Pip's short memory of gadgets (last hour), so the Gadgets tab can say when each one last broadcast.
+    # Kept on this computer only (pip-gadgets-seen.json), never shared or packed.
+    seen_file = os.path.join(HERE, "pip-gadgets-seen.json")
+    try:
+        seen = json.load(open(seen_file))
+    except Exception:
+        seen = {}
+    stamp = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    for rid, g in near.items():
+        first = (seen.get(rid) or {}).get("first") or stamp
+        seen[rid] = dict(g, last=stamp, first=first)
+    cutoff = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=1)
+    for rid in list(seen):
+        try:
+            if datetime.datetime.fromisoformat(seen[rid]["last"]) < cutoff:
+                del seen[rid]
+        except Exception:
+            del seen[rid]
+    try:
+        json.dump(seen, open(seen_file, "w"), indent=1)
+    except Exception:
+        pass
+    now = {"startup": startup_items(), "files": watched_files(), "bluetooth": bluetooth(), "gadgets": sorted({g["base"] for g in near.values()})}
     if ACCEPT or not base:
         json.dump(now, open(base_file, "w"), indent=1)
         base = now
     if "gadgets" not in base:   # first run with the gadget check: what's around today counts as known
         base["gadgets"] = now["gadgets"]
         json.dump(base, open(base_file, "w"), indent=1)
-    for key, g in near.items():
+    raised = set()
+    for g in near.values():
         # trackers rotate their addresses, and chip-maker prefixes are in every smart plug: listed, not raised
-        if g["type"] in TRACKERS or g["conf"] == "LOW" or key in base.get("gadgets", []):
+        if g["quiet"] or g["base"] in base.get("gadgets", []) or g["base"] in raised:
             continue
+        raised.add(g["base"])
         word = GADGET_WORDS.get(g["type"], "gadget")
         add("high" if g["type"] in ("SKIMMER", "HACKER") else "warn", word + " nearby",
             "Pip heard a %s over %s: %s. It's new since you last marked things safe. It may be a neighbour's or something passing by. If it's yours or expected, choose 'Mark changes as safe'." % (word, g["via"], g["what"]))
@@ -429,7 +467,10 @@ def main():
     if order:
         say = order[0]["say"] + (" (+%d more)" % (len(order) - 1) if len(order) > 1 else "")
     result = {"checked": datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%S"), "count": len(order), "say": say, "issues": order,
-              "nearby": [{"type": g["type"], "what": g["what"], "via": g["via"], "conf": g["conf"]} for g in near.values()]}
+              "nearby": sorted([{"type": g["type"], "label": g["label"], "what": g["what"], "via": g["via"], "conf": g["conf"], "rssi": g["rssi"],
+                                 "quiet": g["quiet"], "known": g["base"] in base.get("gadgets", []), "now": rid in near,
+                                 "last": g["last"], "first": g["first"]} for rid, g in seen.items()],
+                                key=lambda g: (not g["now"], -(g["rssi"] if g["rssi"] is not None else -999)))}
     if mac_no_ble:
         result["note"] = "Bluetooth gadget check needs PyObjC: pip3 install pyobjc-framework-CoreBluetooth"
     json.dump(result, open(os.path.join(HERE, "guard.json"), "w"), indent=1)

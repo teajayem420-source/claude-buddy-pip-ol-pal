@@ -393,8 +393,11 @@ class PageHandler(http.server.BaseHTTPRequestHandler):
 
     def do_POST(self):
         p = urllib.parse.urlparse(self.path).path
-        if p != "/desk/set" or self.headers.get("Content-Type", "").split(";")[0] != "application/json":
+        if p not in ("/desk/set", "/desk/gadgets-scan") or self.headers.get("Content-Type", "").split(";")[0] != "application/json":
             return self.send(404, "text/plain", b"Not found")
+        if p == "/desk/gadgets-scan":   # Refresh in the Gadgets tab: listen again now (only listens, changes nothing)
+            self.pip.scan_now()
+            return self.send(200, "application/json", b'{"ok": true}')
         try:
             body = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 10000)).decode())
         except Exception:
@@ -657,7 +660,8 @@ class Pip:
         mute = tk.BooleanVar(value=self.mute)
         guard.add_checkbutton(label="Guard on", variable=on, command=self.toggle_guard)
         guard.add_command(label="Show report", command=self.guard_report)
-        guard.add_command(label="Check now", command=lambda: threading.Thread(target=self.run_guard, daemon=True).start())
+        guard.add_command(label="Check now", command=self.scan_now)
+        guard.add_command(label="Gadgets nearby...", command=lambda: self.open_page("gadgets"))
         guard.add_command(label="Mark changes as safe", command=self.guard_accept)
         guard.add_checkbutton(label="Mute growl", variable=mute, command=self.toggle_mute)
         guard.add_command(label="Hear growl", command=play_growl)
@@ -865,15 +869,22 @@ class Pip:
         except Exception:
             self.weather_next = time.time() + 5 * 60   # try again soon
 
+    def scan_now(self):
+        if self.settings.get("guard", True) and not getattr(self, "guard_busy", False):
+            threading.Thread(target=self.run_guard, daemon=True).start()
+
     def run_guard(self, accept=False):
         if SYSTEM == "Windows":
             cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path("pip-guard.ps1")] + (["-Accept"] if accept else [])
         else:
             cmd = [sys.executable, path("pip_guard.py")] + (["--accept"] if accept else [])
+        self.guard_busy = True
         try:
             subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
         except Exception:
             pass
+        finally:
+            self.guard_busy = False
         self.guard = read_json("guard.json", None)
         g = self.guard or {}
         sig = "|".join(sorted(i.get("say", "") for i in g.get("issues", [])))

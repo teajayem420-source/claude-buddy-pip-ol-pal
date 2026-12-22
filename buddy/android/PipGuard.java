@@ -343,7 +343,10 @@ public class PipGuard {
                     String addr = r.getDevice().getAddress();
                     boolean pub = false;   // Android only says whether an address is fixed from API 35, so the maker-prefix match is skipped here
                     String[] g = bleGadget(rec.getBytes(), rec.getDeviceName(), addr, pub);
-                    if (g != null) synchronized (found) { found.put(addr, g); }
+                    if (g != null) {
+                        long at = System.currentTimeMillis() - (android.os.SystemClock.elapsedRealtimeNanos() - r.getTimestampNanos()) / 1000000L;
+                        synchronized (found) { found.put(addr, new String[] { g[0], g[1], g[2], String.valueOf(r.getRssi()), String.valueOf(at) }); }
+                    }
                 }
             };
             sc.startScan(null, new android.bluetooth.le.ScanSettings.Builder().setScanMode(android.bluetooth.le.ScanSettings.SCAN_MODE_LOW_LATENCY).build(), cb);
@@ -355,7 +358,8 @@ public class PipGuard {
 
     private void gadgets(boolean acceptAll) throws JSONException {
         nearby = new JSONArray();
-        java.util.Map<String, String[]> found = new java.util.LinkedHashMap<String, String[]>();   // key -> {type, what, conf, via}
+        java.util.Map<String, String[]> found = new java.util.LinkedHashMap<String, String[]>();   // row id -> {type, what, conf, via, baseline key, rssi, time}
+        long nowMs = System.currentTimeMillis();
         JSONObject s = sig();
         WifiManager wm = (WifiManager) ctx.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         List<ScanResult> scan = null;
@@ -367,21 +371,54 @@ public class PipGuard {
             JSONArray pre = s.optJSONArray("ssid");
             if (m == null && pre != null) for (int i = 0; i < pre.length(); i++) { JSONObject o = pre.optJSONObject(i); if (o != null && ssid.toUpperCase(Locale.US).startsWith(o.optString("prefix").toUpperCase(Locale.US))) { m = new String[] { o.optString("type"), o.optString("name") + " (" + ssid + ")", "HIGH" }; break; } }
             if (m == null && b.length() >= 8) { String[] o = findBy(s.optJSONArray("oui"), "p", b.substring(0, 8)); if (o != null) m = new String[] { o[0], o[1] + " Wi-Fi '" + ssid + "'", o[2] }; }
-            if (m != null && !QUIET.contains(m[0])) found.put(m[0] + " | wifi " + b, new String[] { m[0], m[1], m[2], "Wi-Fi" });
+            long at = nowMs - (android.os.SystemClock.elapsedRealtime() - r.timestamp / 1000L);   // when this network last broadcast
+            if (m != null) found.put("wifi " + b, new String[] { m[0], m[1], m[2], "Wi-Fi", m[0] + " | wifi " + b, String.valueOf(r.level), String.valueOf(at) });
         }
-        for (String[] g : bleListen(5000).values()) {
-            if (QUIET.contains(g[0])) continue;
-            String key = TRACKERS.contains(g[0]) ? g[0] + " | ble" : g[0] + " | ble " + g[1];
-            found.put(key, new String[] { g[0], g[1], g[2], "Bluetooth" });
+        for (java.util.Map.Entry<String, String[]> e : bleListen(5000).entrySet()) {
+            String[] g = e.getValue();
+            String key = TRACKERS.contains(g[0]) ? g[0] + " | ble" : g[0] + " | ble " + g[1];   // Bluetooth addresses change
+            found.put("ble " + e.getKey(), new String[] { g[0], g[1], g[2], "Bluetooth", key, g[3], g[4] });
         }
+        Set<String> keys = new HashSet<String>();
+        for (String[] g : found.values()) keys.add(g[4]);
         Set<String> known;
         if (act == null && prefs.contains("gadgets")) known = new HashSet<String>(prefs.getStringSet("gadgets", new HashSet<String>()));   // widget: no listen, don't overwrite
-        else known = baseline("gadgets", found.keySet(), acceptAll);
+        else known = baseline("gadgets", keys, acceptAll);
+
+        // Pip's short memory (last hour) so the Gadgets tab can say when each one last broadcast; kept on this phone only
+        JSONObject seen; try { seen = new JSONObject(prefs.getString("gadgetSeen", "{}")); } catch (JSONException x) { seen = new JSONObject(); }
+        SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US);
+        for (java.util.Map.Entry<String, String[]> e : found.entrySet()) {
+            String[] g = e.getValue(); JSONObject old = seen.optJSONObject(e.getKey());
+            JSONObject o = new JSONObject();
+            o.put("type", g[0]); o.put("label", QUIET.contains(g[0]) ? (g[0].equals("IBEACON") ? "shop beacon" : "smart speaker") : word(g[0])); o.put("what", g[1]); o.put("via", g[3]); o.put("conf", g[2]);
+            o.put("key", g[4]); o.put("rssi", Integer.parseInt(g[5])); o.put("lastMs", Long.parseLong(g[6])); o.put("firstMs", old == null ? Long.parseLong(g[6]) : old.optLong("firstMs", Long.parseLong(g[6])));
+            seen.put(e.getKey(), o);
+        }
+        JSONArray here = new JSONArray(), earlier = new JSONArray();
+        for (java.util.Iterator<String> it = seen.keys(); it.hasNext();) {
+            String id = it.next(); JSONObject o = seen.optJSONObject(id);
+            if (o == null || nowMs - o.optLong("lastMs") > 3600000L) { it.remove(); continue; }
+            String t = o.optString("type");
+            JSONObject row = new JSONObject(o.toString());
+            row.put("quiet", QUIET.contains(t) ? "not a worry" : TRACKERS.contains(t) ? "tracker" : "LOW".equals(o.optString("conf")) ? "chip maker only" : "");
+            row.put("known", known.contains(o.optString("key"))); row.put("now", found.containsKey(id));
+            row.put("last", iso.format(new Date(o.optLong("lastMs")))); row.put("first", iso.format(new Date(o.optLong("firstMs"))));
+            (found.containsKey(id) ? here : earlier).put(row);
+        }
+        prefs.edit().putString("gadgetSeen", seen.toString()).apply();
+        for (JSONArray a : new JSONArray[] { here, earlier }) {   // heard now first, strongest first
+            java.util.List<JSONObject> l = new java.util.ArrayList<JSONObject>(); for (int i = 0; i < a.length(); i++) l.add(a.optJSONObject(i));
+            java.util.Collections.sort(l, new java.util.Comparator<JSONObject>() { public int compare(JSONObject x, JSONObject y) { return y.optInt("rssi", -999) - x.optInt("rssi", -999); } });
+            for (JSONObject o : l) nearby.put(o);
+        }
+
         int quiet = 0;
+        Set<String> raised = new HashSet<String>();
         for (java.util.Map.Entry<String, String[]> e : found.entrySet()) {
             String[] g = e.getValue();
-            JSONObject o = new JSONObject(); o.put("type", g[0]); o.put("what", g[1]); o.put("via", g[3]); o.put("conf", g[2]); nearby.put(o);
-            if (TRACKERS.contains(g[0]) || "LOW".equals(g[2]) || known.contains(e.getKey())) { quiet++; continue; }
+            if (QUIET.contains(g[0])) continue;
+            if (TRACKERS.contains(g[0]) || "LOW".equals(g[2]) || known.contains(g[4]) || !raised.add(g[4])) { quiet++; continue; }
             String w = word(g[0]);
             issue(g[0].equals("SKIMMER") || g[0].equals("HACKER") ? "high" : "warn", w + " nearby",
                 "Pip heard a " + w + " over " + g[3] + ": " + g[1] + ". It's new since you last marked things safe. It may be a neighbour's or something passing by. If it's yours or expected, choose 'Mark changes as safe'.", "security");

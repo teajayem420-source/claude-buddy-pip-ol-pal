@@ -40,6 +40,11 @@
   .gi { border-left: 4px solid var(--line); padding: 8px 10px; margin: 8px 0; background: #f7faf8; border-radius: 0 10px 10px 0; }
   .gi.high { border-color: var(--warn); background: #fbf0f0; } .gi.warn { border-color: #d9a23a; background: #fcf6ea; }
   .gi p { margin: 4px 0 6px; font-size: 14px; } .gi button { min-height: 36px; padding: 6px 10px; }
+  .gd { display: flex; gap: 10px; align-items: center; padding: 8px 10px; margin: 6px 0; border-radius: 10px; background: #f7faf8; border-left: 5px solid var(--c, #9aa); }
+  .gd.gone { opacity: .55; } .gd .gm { flex: 1; min-width: 0; } .gd .gm b { display: block; } .gd .gm span { font-size: 13px; color: var(--soft); overflow-wrap: anywhere; }
+  .gd .gs { text-align: right; font-size: 13px; white-space: nowrap; } .bars { display: inline-flex; gap: 2px; align-items: flex-end; height: 16px; margin-bottom: 2px; }
+  .bars i { width: 4px; background: #cfd8d3; border-radius: 1px; } .bars i.on { background: var(--c, var(--mint-d)); }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 8px; background: #e8eeea; color: var(--soft); margin-left: 4px; } .tag.new { background: #fbe3c6; color: #8a5300; }
   .oklist { margin: 6px 0 0; padding-left: 0; list-style: none; font-size: 14px; color: var(--soft); } .oklist li::before { content: '\2713  '; color: var(--mint-d); }
   a { color: var(--mint-d); }
   .dice, .tray { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0; min-height: 40px; align-items: center; }
@@ -78,8 +83,9 @@
       <button id="bGames">Games</button>
       <button id="bOutfit">Outfits</button>
       <button id="bWave">Wave at Pip</button>
-      <button id="bBg" style="grid-column: span 2">Backgrounds</button>
+      <button id="bBg">Backgrounds</button>
       <button id="bGuard">Guard</button>
+      <button id="bGadgets">Gadgets</button>
     </div>
     <div id="panel"></div>
     <p class="muted" style="text-align:center;margin-top:18px">Tip: add this page to your home screen to use Pip like an app.</p>
@@ -1030,6 +1036,11 @@ async function localApi(path, body) {
     if (body.id && !skinList().some(k => k.id === body.id)) throw new Error('unknown colour');
     store.set('skin', body.id || ''); deskSet({ skin: body.id || '' }); return { ok: true };
   }
+  if (path === '/api/gadgets') {
+    if (DESK) { const g = await fetchJson('/desk/guard', null, 10000); return { where: 'pc', checked: g && g.guard && g.guard.checked, nearby: (g && g.guard && g.guard.nearby) || [] }; }
+    return { where: 'phone', nearby: [] };
+  }
+  if (path === '/api/gadgets/scan') { if (DESK) return fetchJson('/desk/gadgets-scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }, 10000); return { ok: true }; }
   if (path === '/api/guard') {
     if (DESK) return fetchJson('/desk/guard', null, 10000);   // desktop Pip (Mac, Linux): the computer's own guard
     if (!GN) return { where: 'phone', on: false, missing: true };
@@ -1123,7 +1134,7 @@ function growl(force) {
     setTimeout(() => ac.close(), (len + 0.5) * 1000);
   } catch (e) {}
 }
-window.pipGuardPerms = () => { runGuard(); if ($('gPanel')) showGuard(); };
+window.pipGuardPerms = () => { runGuard(); if ($('gPanel')) showGuard(); if ($('gdPanel')) showGadgets(); };
 async function showGuard() {
   let r;
   try { r = await api('/api/guard'); } catch (e) { setPanel('<h2>Guard</h2><p>Couldn\'t ask Pip-Guard right now.</p>'); return; }
@@ -1170,6 +1181,66 @@ function bindGuard() {
 $('bGuard').onclick = showGuard;
 if (LOCAL && GN) setInterval(() => { if (guardIsOn()) { runGuard(); if ($('gPanel')) showGuard(); } }, 2 * 60000);
 
+// ---------- gadgets nearby ----------
+// Every camera, tracker, skimmer and hacker gadget Pip has heard in the last hour, with its signal strength and when
+// it last broadcast. The Android app listens itself; elsewhere this shows what the computer's Pip-Guard heard.
+const GADGET_COLOR = { FLOCK: '#e8605a', ALPR: '#e8605a', RAVEN: '#e8605a', AXON: '#4fa3e0', META: '#f2a541', CAMERA: '#f2a541', RING: '#f2a541',
+  SKIMMER: '#c44fc4', DEAUTH: '#c44fc4', EVILTWIN: '#c44fc4', HACKER: '#c44fc4', DRONE: '#3bb8d8', AIRTAG: '#d9b40f', SAMSUNG_TAG: '#d9b40f', GOOGLE_TAG: '#d9b40f', TILE: '#d9b40f' };
+let gadgetTimer = null;
+async function gadgetData(scan) {
+  if (LOCAL && GN) { if (scan) runGuard(); return { where: 'phone', checked: guardRes && guardRes.checked, nearby: (guardRes && guardRes.nearby) || [], perm: !guardRes || !guardRes.perms || guardRes.perms.bt }; }
+  return api(scan ? '/api/gadgets/scan' : '/api/gadgets', scan ? {} : undefined);
+}
+function signalBars(rssi) {
+  const n = rssi == null ? 0 : rssi > -55 ? 4 : rssi > -67 ? 3 : rssi > -78 ? 2 : 1;
+  return '<span class="bars">' + [6, 9, 12, 16].map((h, i) => '<i style="height:' + h + 'px" class="' + (i < n ? 'on' : '') + '"></i>').join('') + '</span>';
+}
+function ago(iso) {
+  const d = new Date(iso); if (isNaN(d)) return '';
+  const s = Math.max(0, Math.round((Date.now() - d) / 1000));
+  const t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+  return t + ' (' + (s < 60 ? s + 's' : s < 3600 ? Math.floor(s / 60) + ' min' : Math.floor(s / 3600) + ' h') + ' ago)';
+}
+async function showGadgets(scanning) {
+  clearInterval(gadgetTimer); gadgetTimer = null;
+  let h = '<div id="gdPanel"><h2>Gadgets nearby</h2>';
+  if (window.PIP_IOS) { setPanel(h + '<p>iPhones don\'t let apps listen for other gadgets\' radios in the background, so Pip can\'t list them here. Pip on your PC, Mac, Android phone or watch can.</p></div>'); return; }
+  if (LOCAL && !GN && !DESK) { setPanel(h + '<p>Pip can only listen for gadgets from inside the Pip app for Android, or on a computer running Pip.</p></div>'); return; }
+  let r;
+  try { r = await gadgetData(false); } catch (e) { setPanel(h + '<p>Couldn\'t ask Pip about gadgets right now.</p></div>'); return; }
+  const list = (r && r.nearby) || [], here = list.filter(g => g.now);
+  const where = r.where === 'phone' ? 'this phone' : 'your computer';
+  h += '<p>' + (scanning ? '<b>Listening...</b> ' : '') + (list.length ? '<b>' + here.length + '</b> heard just now' + (list.length > here.length ? ', ' + (list.length - here.length) + ' earlier in the last hour' : '') : 'No gadgets heard in the last hour.') +
+    '<br><span class="muted">Heard by ' + where + (r.checked ? ', last listened ' + esc(ago(r.checked)) : '') + '</span></p>';
+  list.forEach(g => {
+    const tags = (g.quiet ? '<span class="tag">' + esc(g.quiet) + '</span>' : '') + (!g.quiet && !g.known ? '<span class="tag new">new</span>' : '') + (g.known ? '<span class="tag">known</span>' : '');
+    h += '<div class="gd' + (g.now ? '' : ' gone') + '" style="--c:' + (GADGET_COLOR[g.type] || '#8fb3a4') + '"><div class="gm"><b>' + esc(g.label || g.type) + tags + '</b><span>' + esc(g.what || '') + ' &middot; ' + esc(g.via || '') + '</span><br>' +
+      '<span>' + (g.now ? 'Last broadcast ' : 'Not heard since ') + esc(ago(g.last)) + '</span></div><div class="gs">' + signalBars(g.rssi) + '<br>' + (g.rssi == null ? '?' : g.rssi + ' dBm') + '</div></div>';
+  });
+  if (r.where === 'phone' && r.perm === false) h += '<p class="muted">To hear Bluetooth gadgets Pip needs the Nearby devices permission.</p><button id="gdPerm" style="width:100%">Let Pip listen for gadgets</button>';
+  h += '<div class="grid"><button id="gdNow" class="primary" style="grid-column: span 3"' + (scanning ? ' disabled' : '') + '>' + (scanning ? 'Listening...' : 'Refresh') + '</button></div>' +
+    '<p class="muted">Stronger signal (closer to 0 dBm, more bars) means closer. Pip only listens; nothing is sent to these gadgets. Faded rows weren\'t heard in the last check.</p></div>';
+  setPanel(h);
+  const b = $('gdNow'); if (b) b.onclick = refreshGadgets;
+  const pb = $('gdPerm'); if (pb) pb.onclick = () => GN && GN.askPerms();
+  gadgetTimer = setInterval(() => { if ($('gdPanel')) { if (!$('gdNow') || !$('gdNow').disabled) showGadgets(); } else { clearInterval(gadgetTimer); gadgetTimer = null; } }, 30000);
+}
+async function refreshGadgets() {
+  say('Ears up! Listening...', 3);
+  let before = null; try { before = (await gadgetData(false)).checked; } catch (e) {}
+  await showGadgets(true);
+  if (LOCAL && GN) { setTimeout(async () => { try { await gadgetData(true); } catch (e) {} showGadgets(); }, 80); return; }   // the phone listens for 5 s
+  try { await gadgetData(true); } catch (e) {}
+  for (let i = 0; i < 25; i++) {   // the computer's check takes 10-20 seconds
+    await new Promise(ok => setTimeout(ok, 2000));
+    if (!$('gdPanel')) return;
+    let r = null; try { r = await gadgetData(false); } catch (e) {}
+    if (r && r.checked && r.checked !== before) break;
+  }
+  if ($('gdPanel')) showGadgets();
+}
+$('bGadgets').onclick = () => showGadgets();
+
 // ---------- home-screen widget (Android app) ----------
 // The app draws Pip's widget frames with the same pixel art, so the widget wears the same outfit and background.
 const WN = window.PipWidgetNative || null;
@@ -1193,7 +1264,7 @@ function pushWidget() {
       sayDay: ev ? ev.say : 'hi! just floating', guardOn: guardIsOn(), guardSay: alarm.length ? alarm[0].say + (alarm.length > 1 ? ' (+' + (alarm.length - 1) + ' more)' : '') : '' }));
   } catch (e) {}
 }
-window.pipOpen = k => { const g = { dice: diceRoller, magic: magicBall, letters: letterDice, yacht: yachtSetup, '10000': tenSetup }[k]; if (g) return g(); const id ={ joke: 'bJoke', food: 'bFood', gas: 'bGas', guard: 'bGuard', games: 'bGames' }[k]; if (id) $(id).click(); };
+window.pipOpen = k => { const g = { dice: diceRoller, magic: magicBall, letters: letterDice, yacht: yachtSetup, '10000': tenSetup }[k]; if (g) return g(); const id ={ joke: 'bJoke', food: 'bFood', gas: 'bGas', guard: 'bGuard', games: 'bGames', gadgets: 'bGadgets' }[k]; if (id) $(id).click(); };
 
 // ---------- start ----------
 async function start() {
