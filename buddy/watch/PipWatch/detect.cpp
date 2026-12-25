@@ -41,12 +41,14 @@ void copyLabel(char *dst, size_t n, const char *a, const char *b = nullptr) {
 
 // Callbacks run in the Wi-Fi and Bluetooth tasks: they only queue hits, and skip repeats
 // of the same device seen in the last two seconds so a chatty camera can't fill the queue.
+volatile uint32_t repeatMs = 2000;               // the radar wants to hear repeats much sooner
+void (*hitHook)(const uint8_t *, DetectionType, int8_t) = nullptr;
 struct Recent { uint8_t mac[6]; uint8_t type; uint32_t t; };
 Recent recentW[12], recentB[12];
 bool seenRecently(Recent *r, const uint8_t *mac, DetectionType t) {
   uint32_t now = millis(); int old = 0;
   for (int i = 0; i < 12; i++) {
-    if (r[i].type == (uint8_t)t && !memcmp(r[i].mac, mac, 6) && now - r[i].t < 2000) return true;
+    if (r[i].type == (uint8_t)t && !memcmp(r[i].mac, mac, 6) && now - r[i].t < repeatMs) return true;
     if (r[i].t < r[old].t) old = i;
   }
   memcpy(r[old].mac, mac, 6); r[old].type = (uint8_t)t; r[old].t = now;
@@ -207,6 +209,7 @@ void startPromisc() {
 }
 
 void addToLog(const Hit &h) {
+  if (hitHook) hitHook(h.mac, h.type, h.rssi);
   uint32_t now = millis();
   for (int i = 0; i < logN; i++) {
     Catch &c = logBuf[i];
@@ -273,6 +276,7 @@ void loop() {
   while (hitQ && xQueueReceive(hitQ, &h, 0) == pdTRUE) addToLog(h);
 }
 
+void radar(void (*hook)(const uint8_t *, DetectionType, int8_t)) { hitHook = hook; repeatMs = hook ? 150 : 2000; }
 int count() { return logN; }
 const Catch &at(int i) { return logBuf[i]; }
 uint32_t total() { return totalCatches; }

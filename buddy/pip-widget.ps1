@@ -1675,6 +1675,25 @@ function Invoke-PhoneRequest($client) {
         'GET /api/guard' { Read-Guard; @{ where = 'pc'; on = [bool]$script:guardOn; guard = $script:guard } }   # read-only: changes stay on the PC
         'GET /api/gadgets' { Read-Guard; @{ where = 'pc'; checked = $(if ($script:guard) { $script:guard.checked } else { $null }); nearby = @($(if ($script:guard) { $script:guard.nearby } else { @() })) } }
         'POST /api/gadgets/scan' { Request-GadgetScan; @{ ok = $true } }   # only listens again; changes nothing
+        'GET /api/friends' {   # for the watch: names and news only. Their keys and addresses never leave this PC, and nothing can be changed from here
+            @{ friends = @(foreach ($fr in $script:friends) {
+                $n = $script:friendNews[$fr.id]
+                @{ name = [string]$fr.name; enabled = ($fr.enabled -eq $true); share = ($fr.share -eq $true); status = $(if ($n) { [string]$n.status } else { '' }); said = $(if ($n) { [string]$n.said } else { '' }) }
+            }) }
+        }
+        'POST /api/gasprice' {   # a price you saw, typed on the watch
+            $n = 0.0; $la = 0.0; $lo = 0.0
+            try { $n = [double]$in.price; $la = [double]$in.lat; $lo = [double]$in.lon } catch {}
+            $name = ([string]$in.name).Trim()
+            if (-not $name -or $name.Length -gt 100 -or $n -lt 30 -or $n -gt 500) { Send-PhoneResponse $ns 400 $json '{"error":"bad price"}'; return }
+            # use the gas bar's exact name from the last search (the watch only shows plain letters)
+            $spot = @($script:places['gas'].result.places | Where-Object { $_ -and [Math]::Abs($_.lat - $la) -lt 0.00005 -and [Math]::Abs($_.lon - $lo) -lt 0.00005 })[0]
+            if (-not $spot) { Send-PhoneResponse $ns 400 $json '{"error":"unknown place"}'; return }
+            $prices = Get-GasPrices
+            $prices[(Get-GasKey $spot)] = [ordered]@{ price = [Math]::Round($n, 1); time = [DateTime]::Now.ToString('s') }
+            $prices | ConvertTo-Json | Set-Content -LiteralPath $GasPricesFile -Encoding UTF8
+            @{ ok = $true }
+        }
         'POST /api/joke' { Tell-Joke; @{ setup = $script:joke.setup; punch = $script:joke.punch } }
         'POST /api/wave' { $script:winkUntil = [DateTime]::Now.AddSeconds(3); Pip-Say 'Hi! Someone is waving from their phone!' 4; @{ ok = $true } }
         'GET /api/festive' { Send-PhoneResponse $ns 200 $json ([IO.File]::ReadAllBytes((Join-Path $PSScriptRoot 'pip-festive.json'))); return }

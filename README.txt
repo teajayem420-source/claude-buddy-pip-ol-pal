@@ -3,7 +3,7 @@
 
 Pip is a pixel-art cloud who lives on your desktop (Windows, Mac or Linux), in the Claude Code status
 line, on your phone (Android app with a home-screen widget, or iPhone app with a widget), and optionally
-on a Waveshare ESP32-S3 round watch.
+on a Waveshare ESP32-S3 watch.
 
 
 WHAT'S IN HERE
@@ -16,7 +16,8 @@ WHAT'S IN HERE
   buddy\pip-blocker.ps1 / pip_blocker.py   Stops Claude running "download and run" commands
   buddy\install-mac-linux.sh  One-step install for Mac and Linux
   buddy\pip-phone.html        Pip's phone page (games, food, gas, outfits...) used everywhere
-  buddy\pip-festive.json      Holiday outfits and dates   (+ pip-festive.ps1, pip_festive.py, make-watch-festive.ps1)
+  buddy\pip-festive.json      Holiday outfits and dates   (+ pip-festive.ps1, pip_festive.py, make-watch-festive.ps1,
+                              make-watch-data.py)
   buddy\pip-friends.ps1       Reads news from other widgets you allow (how it works: PIP-LINK.md)
   buddy\pip-music.ps1         Notices Spotify playing, so Pip can dance (Windows)
   buddy\pip-gadgets.json      What cameras, trackers, skimmers and hacker gadgets look like over the air
@@ -27,7 +28,7 @@ WHAT'S IN HERE
   buddy\pip-hangman.txt       Hangman words - add your own lines
   buddy\android\              Android app source (build-apk.ps1 rebuilds Pip.apk)
   buddy\ios\                  iPhone app + widget (Xcode project, see IPHONE below)
-  buddy\watch\PipWatch\       Firmware for the Waveshare ESP32-S3-Touch-LCD-1.28 watch
+  buddy\watch\PipWatch\       Firmware for the Waveshare ESP32-S3-Touch-AMOLED-2.06 and round Touch-LCD-1.28 watches
 
 Left out on purpose (Pip makes fresh ones on each computer): the home address, security
 "known good" lists, settings, friends and their keys, jokes already told, gas prices and saved stories.
@@ -162,18 +163,37 @@ WATCH (optional)
 ----------------
 1. Install the Arduino IDE, the "esp32" boards package (Espressif) and the
    "GFX Library for Arduino" library.
-2. Open buddy\watch\PipWatch\config.h and fill in your Wi-Fi name, password and time zone.
+2. Open buddy\watch\PipWatch\config.h. Set PIP_BOARD to your watch (206 = AMOLED 2.06, 128 = round 1.28)
+   and fill in your Wi-Fi name, password and time zone. (Or put those three #defines in a file called
+   wifi-private.h beside it: it wins over config.h and is left out of exports.)
 3. Open PipWatch.ino, pick the board "ESP32S3 Dev Module" with Flash Size 16MB,
-   Partition Scheme "16M Flash (3MB APP/9.9MB FATFS)" and PSRAM "QSPI PSRAM", and upload.
+   Partition Scheme "16M Flash (3MB APP/9.9MB FATFS)" and upload. PSRAM: "OPI PSRAM" for the 2.06
+   (also turn on USB CDC On Boot), "QSPI PSRAM" for the 1.28.
    After editing pip-festive.json, run make-watch-festive.ps1 and upload again.
-   The watch listens for Pip's mood from the Claude Code status line on Windows, Mac and Linux.
-4. Gadget detector: the watch listens to Wi-Fi and Bluetooth for the gadgets in GADGETS NEARBY.
-   When he finds one, Pip jumps up with a "!" and says what it is.
-     Press BOOT (or tap the screen)   Pip <-> his log of everything heard (swipe to scroll)
-     Hold BOOT for a second           SCAN <-> HOME
-   HOME (the start): stays on your Wi-Fi, so Pip's moods from the PC still arrive; hears Bluetooth
-   and your Wi-Fi's channel. SCAN: hops every Wi-Fi channel and hears much more, but leaves your Wi-Fi
-   (so no PC moods). The watch remembers your choice. Trackers and doorbells are logged quietly.
+   After editing Pip's jokes, words, Q20 or outfits, run make-watch-data.py as well.
+4. The watch listens for Pip's mood from the Claude Code status line on Windows, Mac and Linux.
+
+THE AMOLED 2.06 WATCH is the full Pip. (This version is new: please report anything odd.)
+  Tap Pip for his menu: jokes, all the games, food, gas, outfits, colours, backgrounds, friends, Guard,
+  gadgets, saved stories and settings. Drag to scroll; swipe right or tap Back to go back.
+  Wi-Fi: Settings > Wi-Fi (you can type the password on the watch, so config.h can stay as it is).
+  Link to Windows Pip: Pip menu > Phone link on the PC, then Settings > Link to my PC on the watch, and type
+  the 6-digit code. Friends' news, food, gas, live weather, the Guard report, the PC's gadget list and
+  Spotify dancing come over that link. Outfits, colours and backgrounds then change in both places.
+  Only on the PC, on purpose: Guard on/off, marking changes as safe, and adding or allowing friends.
+  Press BOOT: gadgets, or back. Hold BOOT for a second: SCAN <-> HOME.
+  Gadget radar (Gadgets > Radar): the 180 degrees ahead of you. Hold still for a second, tap Find directions,
+  turn to your left, then slowly to your right, with the watch out in front so your body blocks what's behind.
+  Distances are a rough range and directions a wide arc: walls, pockets and people all muffle the signal.
+  Tap a gadget to hunt it (warmer / colder).
+
+THE ROUND 1.28 WATCH shows Pip, his moods, the clock and the gadget log.
+  Press BOOT (or tap): Pip <-> log. Hold BOOT for a second: SCAN <-> HOME.
+
+GADGET DETECTOR (both): when the watch finds one of the GADGETS NEARBY, Pip jumps up with a "!" and says what.
+  HOME (the start) stays on your Wi-Fi and hears Bluetooth and your Wi-Fi's channel. SCAN hops every Wi-Fi
+  channel and hears much more, but leaves your Wi-Fi (so nothing from the PC). The watch remembers your
+  choice. Trackers and doorbells are logged quietly.
 
 
 USING PIP
@@ -230,7 +250,7 @@ every 2 minutes while Guard is on. Where to find it:
   Windows       Pip menu > Guard > Gadgets nearby...   (and the Gadgets button on the phone link page)
   Mac, Linux    Pip menu > Guard > Gadgets nearby...   (opens Pip's page in your browser)
   Android       the Gadgets button in the Pip app
-  Watch         press BOOT for its log
+  Watch         press BOOT for its list; the AMOLED 2.06 also has a radar
 Pip keeps this hour-long list only on that device (pip-gadgets-seen.json on a computer).
 
 DICE GAMES (in Games; on Windows: Games -> Dice, Letters, Magic, Yacht & 10,000..., which opens in your browser)

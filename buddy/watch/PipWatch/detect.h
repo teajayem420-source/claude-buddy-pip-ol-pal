@@ -21,6 +21,7 @@ namespace Detect {
   void begin(bool scanMode);
   void setScanMode(bool scanMode);   // true: hop every Wi-Fi channel (home Wi-Fi off); false: stay on home Wi-Fi
   void loop();                       // call often from loop()
+  void radar(void (*hook)(const uint8_t *mac, DetectionType t, int8_t rssi));   // hear every signal while set; nullptr to stop
   int count();                       // devices in the log
   const Catch &at(int i);            // 0 = most recently seen
   bool popAlert(Catch &out);         // a new catch Pip should shout about

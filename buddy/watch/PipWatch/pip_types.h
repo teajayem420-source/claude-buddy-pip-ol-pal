@@ -7,4 +7,4 @@ struct Pt { int8_t x, y; };
 struct Shape { const Pt *p; uint8_t n; };
 #define SHAPE(a) Shape{a, (uint8_t)(sizeof(a) / sizeof(a[0]))}
 
-enum Mood { IDLE, BLINK, WINK, CURIOUS, DRIFT, SUNNY, BIG, SLEEPY, RAIN, STORM, RAINBOW_MOOD, GUARD };
+enum Mood { IDLE, BLINK, WINK, CURIOUS, DRIFT, SUNNY, BIG, SLEEPY, RAIN, STORM, RAINBOW_MOOD, GUARD, JAM };
