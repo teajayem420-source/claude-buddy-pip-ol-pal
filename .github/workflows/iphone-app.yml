@@ -1,4 +1,4 @@
-# Checks that Pip's iPhone app builds, on GitHub's Mac. The result is unsigned, so it can't be installed as it is.
+# Builds Pip's iPhone app on GitHub's Macs. Pip.ipa is unsigned: a tool like AltServer signs it with your own Apple ID.
 name: iPhone app
 on:
   push:
@@ -8,8 +8,12 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-latest
-    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-26, macos-26-intel]   # two kinds, because one of them can have a long queue
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen
@@ -19,11 +23,12 @@ jobs:
           xcodebuild -version
           xcodegen generate
           set -o pipefail
-          xcodebuild -project Pip.xcodeproj -target Pip -configuration Release -sdk iphoneos SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build | grep -E 'error|warning: |BUILD|\.swift:' 
+          xcodebuild -project Pip.xcodeproj -target Pip -configuration Release -sdk iphoneos SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build | grep -E 'error|warning: |BUILD|\.swift:'
           ls build/Release-iphoneos/Pip.app build/Release-iphoneos/Pip.app/PlugIns
+          mkdir Payload && cp -R build/Release-iphoneos/Pip.app Payload/ && zip -qry Pip.ipa Payload
           plutil -p build/Release-iphoneos/Pip.app/Info.plist | grep -i -E 'usage|version'
       - uses: actions/upload-artifact@v4
         with:
-          name: Pip-iPhone-unsigned
-          path: buddy/ios/build/Release-iphoneos/Pip.app
+          name: Pip-iPhone-${{ matrix.mac }}
+          path: buddy/ios/Pip.ipa
           retention-days: 7
