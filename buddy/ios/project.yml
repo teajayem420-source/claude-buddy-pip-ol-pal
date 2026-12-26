@@ -24,6 +24,8 @@ targets:
       path: Pip/Info.plist
       properties:
         CFBundleDisplayName: Pip
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSLocationWhenInUseUsageDescription: "Pip uses your location to find food and gas nearby and to show live weather."
@@ -50,6 +52,8 @@ targets:
       path: PipWidget/Info.plist
       properties:
         CFBundleDisplayName: Pip
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

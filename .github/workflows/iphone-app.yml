@@ -40,3 +40,21 @@ jobs:
           name: Pip-iPhone-${{ matrix.mac }}
           path: buddy/ios/Pip.ipa
           retention-days: 7
+      - name: See that it starts, on a pretend iPhone
+        working-directory: buddy/ios
+        run: |
+          set -o pipefail
+          phone=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcodebuild -project Pip.xcodeproj -target Pip -configuration Debug -sdk iphonesimulator ONLY_ACTIVE_ARCH=YES SYMROOT="$PWD/sim" CODE_SIGNING_ALLOWED=NO build | grep -E 'error|BUILD'
+          xcrun simctl boot "$phone" && xcrun simctl bootstatus "$phone"
+          xcrun simctl install "$phone" sim/Debug-iphonesimulator/Pip.app
+          pid=$(xcrun simctl launch "$phone" com.yourname.pip | awk '{print $2}')
+          sleep 30
+          xcrun simctl io "$phone" screenshot started.png
+          kill -0 "$pid" && echo "Still running after 30 seconds"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Pip-started-${{ matrix.mac }}
+          path: buddy/ios/started.png
+          retention-days: 7
