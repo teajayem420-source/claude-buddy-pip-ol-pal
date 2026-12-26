@@ -22,6 +22,10 @@ static const int PROBE_PINS[4] = {1, 2, 4, 5};      // moisture, zone 1 to 4 (AD
 #define I2C_SCL 9
 #define RELAY_ON_LEVEL 0                  // 0 = active-low relay board, 1 = active-high
 
+// Only for Pip-Landmark soil probes: 16 or more random letters and numbers, the same on every
+// Landmark. Not your page password, because it crosses your Wi-Fi unencrypted. "" = off.
+#define PROBE_KEY ""
+
 // A valve that stays open this long without a break is forced shut.
 #define MAX_OPEN_SECONDS (4 * 3600)
 
@@ -29,4 +33,6 @@ static_assert(__builtin_strcmp(PAGE_PASSWORD, "change-me") != 0,
               "Set PAGE_PASSWORD in config.h");
 static_assert(sizeof(PAGE_PASSWORD) >= 9 && sizeof(PAGE_PASSWORD) <= 64,
               "PAGE_PASSWORD must be 8 to 63 characters");
+static_assert(sizeof(PROBE_KEY) == 1 || sizeof(PROBE_KEY) >= 17, "PROBE_KEY must be 16 or more characters, or empty");
+static_assert(__builtin_strcmp(PROBE_KEY, PAGE_PASSWORD) != 0, "PROBE_KEY must differ from PAGE_PASSWORD");
 static_assert(ZONE_COUNT >= 1 && ZONE_COUNT <= 4, "ZONE_COUNT must be 1 to 4");

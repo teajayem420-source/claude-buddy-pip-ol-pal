@@ -86,6 +86,8 @@ struct Live {  // not saved
   Wait wait;
   Block block;         // why drought rules forbid watering now
   uint32_t creditMs;   // paid-for open time not yet used
+  bool awaitProbe;     // dry, but the Landmark has not reported since the last watering soaked in
+  int32_t closedAt;    // seconds since startup, -1 = not opened yet
 };
 
 // ---- Fan, heater and grow light ----
@@ -144,6 +146,27 @@ struct Air {  // BME680
   float temp, hum, press;  // C, %, hPa
   float gas;               // kOhm, higher = cleaner air, -1 = none yet
   uint32_t at;
+};
+
+// ---- Soil probes on Pip-Landmark boards ----
+
+// The key the boards send. To use them, set the same one in config.h and on every Landmark.
+#ifndef PROBE_KEY
+#define PROBE_KEY ""  // empty = off
+#endif
+#define LANDMARKS 15
+#define PROBES_VERSION 1
+
+struct Probes {  // saved by itself, like Climate
+  uint32_t version;
+  uint8_t source[4];  // per zone: 0 = wired probe, 1 to 15 = that Landmark
+};
+
+struct Landmark {  // not saved: after a restart, a zone waits for a new reading
+  int32_t at;      // seconds since startup, -1 = not heard
+  int32_t chip;
+  int16_t mv;
+  uint8_t battery;  // percent, 255 = none fitted
 };
 
 struct Sensors {

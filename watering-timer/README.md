@@ -235,6 +235,25 @@ between your dry and wet points, not true soil water content. Put the probe in t
 soil, note the reading when the plant needs water and after a good soak, and use
 those as your start and stop percentages. Soil types differ.
 
+## Landmark soil probes over Wi-Fi
+
+A zone can use the soil sensor on a [Pip-Landmark](https://github.com/teajayem420-source/pip-landmark) (ESP32-S3 Mini
+version) instead of a wired probe.
+
+1. In `config.h`, add `#define PROBE_KEY "..."` with 16 or more random letters and numbers, then upload. It is off
+   without this. Use the same key on every Landmark, and not your page password: it crosses your Wi-Fi unencrypted.
+2. In the zone's settings, choose the Landmark's number as its **Moisture probe** and save. This clears the zone's
+   calibration, because every probe needs its own.
+3. Press reset on the Landmark. For 10 minutes it reports every 5 seconds: calibrate it dry, then wet, as above.
+
+- **No reading for 50 minutes counts as no probe:** the zone does not water by moisture, and a pulse that is running stops.
+  After the timer restarts, the zone waits for a new reading.
+- After each pulse, the zone also waits for a reading taken after the "then wait" time. With a Landmark that is saving
+  its battery, that can add up to 20 minutes.
+- For the same reason, "Skip unless dry" may notice Stop % up to 20 minutes late. The set time's own length still ends it.
+- Two Landmarks with the same number: the timer keeps the first and refuses the other until the first goes quiet.
+- The page shows each Landmark's last report and battery. The daily limit, drought rules and 4-hour shutoff work as before.
+
 ## Starting settings
 
 | Setting | Default | Meaning |
@@ -396,4 +415,5 @@ In `enclosure`, as STL files and as OpenSCAD files you can change. **Measure you
     powershell -ExecutionPolicy Bypass -File tests\run-tests.ps1
     powershell -ExecutionPolicy Bypass -File tests\run-key-tests.ps1
     powershell -ExecutionPolicy Bypass -File tests\run-climate-tests.ps1
+    powershell -ExecutionPolicy Bypass -File tests\run-probe-tests.ps1
     powershell -ExecutionPolicy Bypass -File tests\run-screen-tests.ps1

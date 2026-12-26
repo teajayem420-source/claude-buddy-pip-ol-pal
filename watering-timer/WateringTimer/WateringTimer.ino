@@ -8,10 +8,12 @@
 #include <sys/time.h>
 #include <driver/gpio.h>
 #include <esp_task_wdt.h>
+#include <esp_timer.h>
 #include "config.h"
 #include "state.h"
 #include "cycle.h"
 #include "climate.h"
+#include "probes.h"
 #include "screen.h"
 #include "page.h"
 #include "icon.h"
@@ -26,6 +28,8 @@ Runs runs;
 Climate climate;
 ClimateLive climateLive;
 Air air;
+Probes probes;
+Landmark landmarks[LANDMARKS + 1];  // by number, 0 unused
 bool harshNow = true;     // light or UV too strong for overhead, or assumed so
 bool eveningNow = false;  // inside the overhead watering hours
 
@@ -41,6 +45,8 @@ void give() { xSemaphoreGive(lock_); }
 void setRelay(int i, bool open) {
   gpio_set_level((gpio_num_t)ZONE_PINS[i], open ? RELAY_ON_LEVEL : !RELAY_ON_LEVEL);
 }
+
+int32_t upSeconds() { return esp_timer_get_time() / 1000000; }  // unlike millis(), does not wrap
 
 bool clockValid() { return time(nullptr) > 1735689600; }  // after 1 Jan 2025
 
@@ -233,11 +239,22 @@ void sensorTask(void *) {
   }
 }
 
-// These two need the lock held.
+// These need the lock held.
 bool sensorsFresh() { return sensors.sampled && millis() - sensors.at < 10000; }
+int zoneMv(int i) {  // the latest reading, even an old one
+  return probes.source[i] ? landmarks[probes.source[i]].mv : (int)sensors.mv[i];
+}
+bool probeReporting(int i) {
+  return probes.source[i] ? probeFresh(upSeconds(), landmarks[probes.source[i]].at) : sensorsFresh();
+}
 int zonePercent(int i) {
-  if (!sensorsFresh()) return -1;
-  return moisturePercent((int)sensors.mv[i], settings.zone[i].dryMv, settings.zone[i].wetMv);
+  if (!probeReporting(i)) return -1;
+  return moisturePercent(zoneMv(i), settings.zone[i].dryMv, settings.zone[i].wetMv);
+}
+// Has the probe reported since the last watering soaked in? A wired probe always has.
+bool probeReady(int i) {
+  if (!probes.source[i]) return true;
+  return !live[i].open && probeSettled(landmarks[probes.source[i]].at, live[i].closedAt, settings.zone[i].offSec);
 }
 
 // Moisture mode: a pulse of water, then a soak before the probe decides again.
@@ -258,7 +275,8 @@ bool moistureWants(int i, bool allowed, bool sunOk, uint32_t ms, int day) {
     l.soakAt = ms;
   }
   if (l.soaking && ms - l.soakAt >= (uint32_t)z.offSec * 1000UL) l.soaking = false;
-  if (!l.pulse && !l.soaking && ok && !l.noBudget) {
+  l.awaitProbe = l.thirsty && !l.pulse && !probeReady(i);
+  if (!l.pulse && !l.soaking && ok && !l.noBudget && !l.awaitProbe) {
     // Charge the whole pulse before opening. If it cannot be recorded, stay shut.
     Budget next = budget;
     next.used[i] += z.onSec;
@@ -344,7 +362,7 @@ bool timesWant(int i, time_t now, const struct tm &t, int sec, uint32_t ms, uint
     int32_t date;
     if (!slotDue(i, k, now, t, sec, ago, date)) continue;
     const Slot &s = z.slot[k];
-    int check = dryCheck(s.skipUnlessDry, pct, z.startPct);
+    int check = dryCheck(s.skipUnlessDry, probeReady(i) ? pct : -1, z.startPct);
     if (check == 1) {  // moist enough: done for this time
       runs.day[i][k] = date;
       prefs.putBytes("run", &runs, sizeof runs);
@@ -435,7 +453,7 @@ void updateValves() {
       l.soaking = true;
       l.soakAt = ms;
     }
-    if (z.mode == MODE_CYCLE) l.pulse = false;
+    if (z.mode == MODE_CYCLE) l.pulse = l.awaitProbe = false;
     if (z.mode != MODE_TIMES || !z.enabled || settings.paused) {
       l.job = 0;
       l.jobOn = false;
@@ -465,6 +483,7 @@ void updateValves() {
     }
     bool open = want && !l.tripped;
     if (open && !l.open) l.openedAt = ms;
+    if (l.open && !open) l.closedAt = upSeconds();
     l.open = open;
     setRelay(i, open);
   }
@@ -545,6 +564,10 @@ void valveTask(void *) {
 
 void loadSettings() {
   prefs.begin("watering", false);
+  for (Landmark &m : landmarks) m = {-1, 0, 0, 255};
+  for (Live &l : live) l.closedAt = -1;
+  if (prefs.getBytes("prb", &probes, sizeof probes) != sizeof probes || probes.version != PROBES_VERSION)
+    probes = {PROBES_VERSION, {0, 0, 0, 0}};  // every probe wired
   if (prefs.getBytes("clm", &climate, sizeof climate) != sizeof climate || climate.version != CLIMATE_VERSION) {
     memset(&climate, 0, sizeof climate);  // everything off until set up
     climate.version = CLIMATE_VERSION;
@@ -775,6 +798,25 @@ void handlePipGadgets() {
   server.send(200, "application/json", Gadgets::json());
 }
 
+// A soil reading from a Pip-Landmark. PROBE_KEY opens this and nothing else.
+void handleProbe() {
+  if (!sameText(server.header("X-Probe-Key"), PROBE_KEY)) {
+    server.send(403, "text/plain", "Not allowed");
+    return;
+  }
+  long n, mv, battery, chip;
+  if (!argInt("n", 1, LANDMARKS, n) || !argInt("mv", 0, 3300, mv) || !argInt("batt", 0, 255, battery) ||
+      !argInt("chip", 0, 0xFFFFFF, chip) || !probeReportValid(n, mv, battery)) return fail("Bad reading");
+  take();
+  Landmark &m = landmarks[n];
+  int32_t now = upSeconds();
+  bool clash = probeClash(probeFresh(now, m.at), m.chip, chip);
+  if (!clash) m = {now, (int32_t)chip, (int16_t)mv, (uint8_t)battery};
+  give();
+  if (clash) server.send(409, "text/plain", "Another Landmark is using this number");
+  else ok();
+}
+
 void handlePipSwitch() {  // on=1 makes (or shows) the key, on=0 erases it
   if (!mayChange()) return;
   long on;
@@ -802,9 +844,13 @@ void handleState() {
   memcpy(l, live, sizeof l);
   int pct[4], mv[4];
   Meter m = meter;
+  Probes pr = probes;
+  static Landmark lm[LANDMARKS + 1];  // static: only the web task uses it
+  memcpy(lm, landmarks, sizeof lm);
+  int32_t up = upSeconds();
   for (int i = 0; i < 4; i++) {
     pct[i] = i < ZONE_COUNT ? zonePercent(i) : -1;
-    mv[i] = (int)sensors.mv[i];
+    mv[i] = zoneMv(i);
   }
   int lux = sensorsFresh() ? (int)sensors.lux : -1;
   bool harsh = harshNow, evening = eveningNow;
@@ -872,7 +918,18 @@ void handleState() {
                sl.extraWhenDry);
       j += b;
     }
-    j += "]}";
+    snprintf(b, sizeof b, "],\"probe\":%d,\"await\":%s}", pr.source[i], l[i].awaitProbe ? "true" : "false");
+    j += b;
+  }
+  j += String("],\"probeKey\":") + (sizeof(PROBE_KEY) > 1 ? "true" : "false") + ",\"landmarks\":[";
+  bool first = true;
+  for (int n = 1; n <= LANDMARKS; n++) {
+    if (lm[n].at < 0) continue;
+    char b[80];
+    snprintf(b, sizeof b, "%s{\"n\":%d,\"age\":%ld,\"batt\":%d,\"ok\":%s}", first ? "" : ",", n, (long)(up - lm[n].at),
+             lm[n].battery == 255 ? -1 : lm[n].battery, probeFresh(up, lm[n].at) ? "true" : "false");
+    j += b;
+    first = false;
   }
   j += "]}";
   server.sendHeader("Cache-Control", "no-store");
@@ -944,7 +1001,26 @@ void handleZone() {
     z.win[w].start = start;
     z.win[w].end = end;
   }
+  long source = probes.source[id];
+  if (server.hasArg("probe") && !argInt("probe", 0, LANDMARKS, source)) return fail("Bad probe");
+  bool moved = source != probes.source[id];
+  if (moved) z.dryMv = z.wetMv = 0;  // each probe needs its own calibration
   if (!saveSettings(next)) { server.send(500, "text/plain", "Could not save"); return; }
+  if (moved) {
+    Probes to = probes;
+    to.source[id] = source;
+    // The zone is uncalibrated from here on, so a failure below cannot make it water.
+    take();
+    settings = next;
+    give();
+    if (prefs.putBytes("prb", &to, sizeof to) != sizeof to) {
+      server.send(500, "text/plain", "Could not save which probe to use");
+      return;
+    }
+    take();
+    probes = to;
+    give();
+  }
   time_t now = time(nullptr);
   struct tm t;
   localtime_r(&now, &t);
@@ -966,8 +1042,12 @@ void handleCalibrate() {  // store the probe's present reading as dry or wet
   if (!argInt("id", 0, ZONE_COUNT - 1, id) || !argInt("wet", 0, 1, wet)) return fail("Bad value");
   take();
   Settings next = settings;
-  int mv = sensorsFresh() ? (int)sensors.mv[id] : 0;
+  int from = probes.source[id];
+  // A Landmark's reading must be new, or it could be from before the probe was moved.
+  bool now = from ? landmarks[from].at >= 0 && upSeconds() - landmarks[from].at <= 15 : sensorsFresh();
+  int mv = now ? zoneMv(id) : 0;
   give();
+  if (from && !now) return fail("Press reset on the Landmark first. It then reports every 5 seconds for 10 minutes.");
   if (mv < 100) return fail("No signal from that probe");
   Zone &z = next.zone[id];
   if (wet && z.dryMv == 0) return fail("Set dry first");
@@ -1142,6 +1222,7 @@ void zoneNews(char *to, size_t n, const Zone &z, const Live &l, int pct, bool pa
   else if (l.wait == WAIT_PROBE) t = "Waiting: probe";
   else if (l.thirsty && l.noBudget) t = "Dry: daily limit hit";
   else if (l.soaking) t = "Soaking in";
+  else if (l.awaitProbe) t = "Waiting: probe";
   else if (l.thirsty) t = sun ? "Dry" : "Dry, waits for dusk";
   snprintf(to, n, "%s", t);
 }
@@ -1157,7 +1238,7 @@ void drawPage() {
   memcpy(l, live, sizeof l);
   for (int i = 0; i < ZONE_COUNT; i++) {
     pct[i] = zonePercent(i);
-    mv[i] = (int)sensors.mv[i];
+    mv[i] = zoneMv(i);
   }
   Meter m = meter;
   Climate c = climate;
@@ -1377,8 +1458,8 @@ void setup() {
   xTaskCreate(valveTask, "valves", 4096, nullptr, 3, nullptr);
 
   keysLoad();
-  static const char *headers[] = {"X-Watering", "Cookie", "X-Widget-Key", "X-Pip-Key"};
-  server.collectHeaders(headers, 4);
+  static const char *headers[] = {"X-Watering", "Cookie", "X-Widget-Key", "X-Pip-Key", "X-Probe-Key"};
+  server.collectHeaders(headers, 5);
   server.on("/", HTTP_GET, []() {
     // The page itself holds no data; everything in it needs the sign-in.
     server.sendHeader("Cache-Control", "no-cache");
@@ -1390,6 +1471,7 @@ void setup() {
   server.on("/api/login", HTTP_POST, handleLogin);
   server.on("/pip-link", HTTP_GET, handlePipLink);
   server.on("/pip-gadgets", HTTP_GET, handlePipGadgets);
+  if (sizeof(PROBE_KEY) > 1) server.on("/probe", HTTP_POST, handleProbe);
   server.on("/api/pip", HTTP_POST, handlePipSwitch);
   server.on("/api/widgetkey", HTTP_POST, handleWidgetKey);
   server.on("/api/logout", HTTP_POST, handleLogout);
