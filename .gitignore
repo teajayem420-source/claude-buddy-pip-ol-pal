@@ -2,6 +2,7 @@
 **/watch/PipWatch/wifi-private.h
 esp32-thermostat-3zone/family.h
 watering-timer/WateringTimer/config.h
+pip-repeater/PipRepeater/config.h
 home-hub/data/
 
 # Pip's saved state on this computer
