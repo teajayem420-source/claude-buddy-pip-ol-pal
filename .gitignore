@@ -1,0 +1,33 @@
+# Private or per-person files: never upload these
+**/watch/PipWatch/wifi-private.h
+esp32-thermostat-3zone/family.h
+watering-timer/WateringTimer/config.h
+home-hub/data/
+
+# Pip's saved state on this computer
+buddy/guard.json
+buddy/guard-baseline.json
+buddy/net-state.txt
+buddy/pip-friends.json
+buddy/pip-gadgets-seen.json
+buddy/pip-house.json
+buddy/pip-phone-gadgets.json
+buddy/pip-jokes-told.json
+buddy/pip-memory.log
+buddy/pip-now.json
+buddy/pip-phone.json
+buddy/pip-places.json
+buddy/pip-settings.json
+buddy/stories/
+buddy/screenshots/
+buddy/watch-backup/
+watch-backup/
+
+# Built files, backups and leftovers
+*.bin
+*.elf
+*.map
+*.log
+*.new
+*.pyc
+__pycache__/

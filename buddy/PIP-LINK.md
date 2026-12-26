@@ -28,3 +28,15 @@ Anyone else on that network could see the key, so it must only ever unlock this 
 
 `say` is plain text of up to 120 characters. Pip announces it when it changes, so leave out fast-changing numbers.
 Compare keys in constant time, do not send CORS headers, and answer GET only.
+
+## Gadgets (optional)
+
+A widget with a radio can also answer `GET /pip-gadgets`, with the same key, about once a minute: what cameras,
+trackers and other gadgets it heard in the last hour. Read-only news, like the rest. `404` means it has no detector.
+
+    {"pip":1,"on":true,"crashed":false,"gadgets":[{"mac":"AA:BB:CC:DD:EE:FF","type":"AIRTAG","what":"Find My",
+      "conf":"HIGH","ble":true,"rssi":-61,"age":12,"first":900}]}
+
+At most 16384 bytes. `age` and `first` are seconds since it was last and first heard. `on` is false while it is not
+listening. Desktop Pip (Windows) joins these with what the PC hears in `pip-house.json`, without the addresses, for
+the Home hub and the watch.

@@ -180,41 +180,50 @@ void guardPage() {
   para("Turning Guard on or off, and marking changes as safe, stay on the PC on purpose.");
 }
 
-// ---------- gadgets nearby: what the watch hears, and what the PC hears ----------
-struct Heard { String label, what, via, last, quiet; int rssi; bool now, known; };
-struct { std::vector<Heard> list; String checked; bool pc = false, busy = false, loaded = false; } gg;
+// ---------- gadgets nearby: what the watch hears, and what the house hears (thermostat, watering timer and PC, joined by Pip on the PC) ----------
+struct Hears { String name; int rssi; };
+struct Heard { String label, what, via, last, quiet, by; int rssi; bool now, known; std::vector<Hears> hears; };
+struct { std::vector<Heard> list; String checked, places; bool pc = false, busy = false, loaded = false, asking = false, failed = false; uint32_t askedAt = 0, at = 0, serial = 0; } gg;   // at: when the list came
 void bars(int x, int y, int rssi, uint32_t col) { if (!visible(y, 20)) return; int n = rssi > -55 ? 4 : rssi > -67 ? 3 : rssi > -78 ? 2 : 1; for (int i = 0; i < 4; i++) gfx->fillRect(x + i * 8, y + 14 - i * 4, 6, 4 + i * 4, C(i < n ? col : 0x3a4a44)); }
 void loadGadgets(const String &before = "", int tries = 0) {
-  api("/api/gadgets", [before, tries](int code, const String &r) {
-    if (code != 200) { gg.busy = false; return; }
-    const char *j = r.c_str(); gg.checked = jstr(jget(j, "checked")); gg.loaded = true; gg.list.clear();
-    for (const char *p = jfirst(jget(j, "nearby")); p; p = jnext(p)) gg.list.push_back({plain(jstr(jget(p, "label"))), plain(jstr(jget(p, "what"))), jstr(jget(p, "via")), jstr(jget(p, "last")), plain(jstr(jget(p, "quiet"))), (int)jnum(jget(p, "rssi")), jtrue(jget(p, "now")), jtrue(jget(p, "known"))});
+  gg.asking = true; gg.askedAt = millis() | 1;
+  api("/api/house", [before, tries](int code, const String &r) {
+    gg.asking = false; gg.failed = code != 200; if (code != 200) { gg.busy = false; return; }
+    const char *j = r.c_str(); gg.checked = jstr(jget(j, "checked")); gg.loaded = true; gg.at = millis(); gg.serial++; gg.list.clear();
+    gg.places = "";
+    for (const char *p = jfirst(jget(j, "places")); p; p = jnext(p)) gg.places += (gg.places.length() ? ", " : "") + plain(jstr(jget(p, "name"))) + (jtrue(jget(p, "ok")) ? "" : " (no answer)");
+    for (const char *p = jfirst(jget(j, "nearby")); p; p = jnext(p)) {
+      std::vector<Hears> hears; String by; for (const char *q = jfirst(jget(p, "by")); q; q = jnext(q)) { hears.push_back({plain(jstr(jget(q, "name"))), (int)jnum(jget(q, "rssi"))}); by += (by.length() ? ", " : "") + plain(jstr(jget(q, "name"))) + " " + String((int)jnum(jget(q, "rssi"))); }
+      gg.list.push_back({plain(jstr(jget(p, "label"))), plain(jstr(jget(p, "what"))), jstr(jget(p, "via")), jstr(jget(p, "last")), plain(jstr(jget(p, "quiet"))), by, (int)jnum(jget(p, "rssi")), jtrue(jget(p, "now")), jtrue(jget(p, "known")), hears});
+    }
     if (gg.busy && gg.checked == before && tries < 25) later(2000, [before, tries] { loadGadgets(before, tries + 1); }); else gg.busy = false;
   });
+}
+void houseList() {
+  if (needPc("This list comes")) return;
+  if (btn(gg.busy ? "Ears up! Listening..." : "Refresh", 1, !gg.busy)) { gg.busy = true; String b = gg.checked; api("/api/gadgets/scan", nullptr, "{}"); later(2000, [b] { loadGadgets(b); }); }
+  if (gg.checked.length()) para("Listened " + agoText(gg.checked));
+  if (gg.places.length()) para("Ears: " + gg.places);
+  if (gg.loaded && gg.list.empty()) para("No gadgets in the last hour.");
+  for (auto &h : gg.list) { int y = cy; uint32_t c = h.now ? h.known ? 0x7cf0b0 : 0xf08a7a : 0x5a6a64; card(h.label + (h.known || h.quiet.length() ? "" : " (new)"), (h.what.length() ? h.what + "\n" : String("")) + h.by + " dBm\n" + agoText(h.last) + ", " + h.via + (h.quiet.length() ? ", " + h.quiet : String("")), -1, c, h.now ? INK : MUTED); bars(350, y + 10, h.rssi, c); }
 }
 void gadgetsPage() {
   heading("Gadgets nearby");
   if (btn("Radar", 1)) { openRadar(); return; }
   if (btnAt(14, cy, 187, 46, "Watch hears", gg.pc ? 0 : 2)) gg.pc = false;
-  if (btnAt(209, cy, 187, 46, "PC hears", gg.pc ? 2 : 0)) { gg.pc = true; if (linked()) loadGadgets(); }
+  if (btnAt(209, cy, 187, 46, "House hears", gg.pc ? 2 : 0)) { gg.pc = true; if (linked()) loadGadgets(); }
   cy += 56;
-  if (gg.pc) {
-    if (needPc("This list comes")) return;
-    if (btn(gg.busy ? "Ears up! Listening..." : "Refresh", 1, !gg.busy)) { gg.busy = true; String b = gg.checked; api("/api/gadgets/scan", nullptr, "{}"); later(2000, [b] { loadGadgets(b); }); }
-    if (gg.checked.length()) para("Listened " + agoText(gg.checked));
-    if (gg.loaded && gg.list.empty()) para("No gadgets in the last hour.");
-    for (auto &h : gg.list) { int y = cy; uint32_t c = h.now ? h.known ? 0x7cf0b0 : 0xf08a7a : 0x5a6a64; card(h.label + (h.known || h.quiet.length() ? "" : " (new)"), (h.what.length() ? h.what + "\n" : String("")) + String(h.rssi) + " dBm, " + agoText(h.last) + "\n" + h.via + (h.quiet.length() ? ", " + h.quiet : String("")), -1, c, h.now ? INK : MUTED); bars(350, y + 10, h.rssi, c); }
-    return;
-  }
+  if (gg.pc) { houseList(); return; }
   static bool busy = false;
   if (btn(busy ? "Ears up! Listening..." : "Refresh", 1, !busy)) { busy = true; say("Ears up! Listening...", 4); later(5000, [] { busy = false; int n = Detect::nearbyNow(10000); say(n ? "I can hear " + String(n) + " right now." : String("All quiet right now."), 4); }); }
   para(scanMode ? "Scan mode: hearing every Wi-Fi channel." : "Home mode: Bluetooth and your Wi-Fi's channel. Scan mode hears more.");
   std::vector<int> order; for (int i = 0; i < Detect::count(); i++) order.push_back(i);
   std::sort(order.begin(), order.end(), [](int a, int b) { auto &x = Detect::at(a), &y = Detect::at(b); bool nx = millis() - x.last < 60000, ny = millis() - y.last < 60000; return nx != ny ? nx : x.rssi > y.rssi; });
-  if (order.empty()) para("Nothing yet! Pip is listening...");
+  para(order.empty() ? "Nothing yet! Pip is listening..." : "Tap one to track it on the watch face.");
   for (int i : order) {
     const Catch &c = Detect::at(i); char age[8]; ageText(millis() - c.last, age, sizeof(age)); bool now = millis() - c.last < 60000; int y = cy; uint32_t col = now ? Detect::typeColor(c.type) : 0x5a6a64;
-    card(Detect::typeLabel(c.type), plain(c.what) + "\n" + c.rssi + " dBm, " + age + " ago\n" + (c.ble ? "Bluetooth" : "Wi-Fi") + (Detect::alarms(c.type) ? "" : ", not a worry"), -1, col, now ? INK : MUTED); bars(350, y + 10, c.rssi, col);
+    bool hit = card(String(Detect::typeLabel(c.type)) + (tracked(c.mac, c.type) ? " (tracked)" : ""), plain(c.what) + "\n" + c.rssi + " dBm, " + age + " ago\n" + (c.ble ? "Bluetooth" : "Wi-Fi") + (Detect::alarms(c.type) ? "" : ", not a worry"), -1, col, now ? INK : MUTED); bars(350, y + 10, c.rssi, col);
+    if (hit) { trackCatch(c); faceGo(); return; }
   }
 }
 
@@ -278,7 +287,7 @@ void settingsPage() {
   heading("Settings"); if (card("Wi-Fi", WiFi.status() == WL_CONNECTED ? plain(WiFi.SSID()) : String("Not connected"))) go(wifiPage);
   if (card("Link to my PC", linked() ? "Linked" : paired() ? "Can't reach it right now" : "Not linked")) go(linkPage);
   int b = btnRow({"Dimmer", "Light " + String((cfg.bright * 100 + 127) / 255) + "%", "Brighter"}, -1, 2); if (b == 0 || b == 2) { cfg.bright = max(30, min(255, cfg.bright + (b ? 25 : -25))); prefs.putInt("bright", cfg.bright); showBright(); }
-  if (toggle("Dim when idle", cfg.dim, "After a minute on battery")) { cfg.dim = !cfg.dim; prefs.putBool("dim", cfg.dim); }
+  if (toggle("Low power when idle", cfg.dim, "The watch face, after a minute on battery")) { cfg.dim = !cfg.dim; prefs.putBool("dim", cfg.dim); }
   if (toggle("Rock out to Spotify", cfg.dance, "When Pip dances on the PC")) { cfg.dance = !cfg.dance; prefs.putBool("dance", cfg.dance); }
   if (toggle("Gadget alerts", cfg.alerts, "Jump up when a new one is near")) { cfg.alerts = !cfg.alerts; prefs.putBool("alerts", cfg.alerts); }
   if (toggle("Growl", !cfg.mute, "Out loud, for alerts")) { cfg.mute = !cfg.mute; prefs.putBool("mute", cfg.mute); }
@@ -301,7 +310,7 @@ void menuPage() {
   r = btnRow({"Outfits", "Back-grounds"}, -1, 0, 62); if (r == 0) go(outfitsPage); if (r == 1) go(backgroundsPage);
   r = btnRow({"Friends", "Wave at Pip"}, -1, 0, 62); if (r == 0) { go(friendsPage); friendsAt = 0; if (linked()) loadFriends(); } if (r == 1) { wave(); return; }
   r = btnRow({"Guard", "Gadgets"}, -1, 0, 62); if (r == 0) { go(guardPage); if (linked()) loadGuard(); } if (r == 1) go(gadgetsPage);
-  if (btn("Settings")) go(settingsPage);
+  r = btnRow({"Settings", "Low power"}, -1, 0, 62); if (r == 0) go(settingsPage); if (r == 1) faceGo();
 }
 
 void pageScreen() {
@@ -341,7 +350,7 @@ void setup() {
 }
 void bootButton() {                              // press: gadgets, or back. hold: Scan <-> Home
   static uint32_t at = 0; static bool held = false; bool p = digitalRead(PIN_BOOT) == LOW;
-  if (p && !at) { at = millis(); held = false; lastTouch = millis(); }
+  if (p && !at) { at = millis(); held = false; lastTouch = millis(); if (saving && alertUntil < millis()) { faceLeave(); held = true; } }
   if (p && at && !held && millis() - at > 900) { held = true; setScan(!scanMode); say(scanMode ? "Scan mode: hearing everything!" : "Home mode: back on your Wi-Fi.", 4); }
   if (!p && at) { if (!held && millis() - at > 20) { if (alertUntil > millis()) alertUntil = 0; else if (pages.empty()) go(gadgetsPage); else back(); dirty = true; } at = 0; }
 }
@@ -353,29 +362,33 @@ void loop() {
   if (alertUntil < millis() && Detect::popAlert(c) && cfg.alerts) { alertNow = c; alertUntil = millis() + 8000; lastTouch = millis(); growl(); }
   if (linked() && mirror.mood == "guard") { if (mirror.say != growledFor) { growledFor = mirror.say; lastTouch = millis(); growl(); } } else if (linked()) growledFor = "";
   bool idle = cfg.dim && !plugged && millis() - lastTouch > 60000 && alertUntil < millis();   // save the battery
-  if (idle != asleep) { asleep = idle; ((Arduino_CO5300 *)panel)->setBrightness(idle ? 12 : cfg.bright); }
+  if (idle && !saving && (!radarOpen || millis() - lastTouch > 300000)) faceGo();   // the radar only dims at first, so you can keep turning
+  asleep = idle && !saving; facePower(alertUntil > millis());
   if (radarOpen && !radarShowing()) closeRadar();
+  listenSync(); if (saving) { faceStep(); if (faceEvery() < 900 && !dirty && millis() - lastFrame > faceEvery()) dirty = true; }
 #ifdef PIP_SELFTEST
   selfTest();
 #endif
   int d = dragBy.exchange(0), s = swipe.exchange(0); TapAt t;
+  if (saving) { if (s && alertUntil < millis()) faceLeave(); d = s = 0; }
   if (d && !pages.empty() && !pages.back().full) { pages.back().scroll = max(0, pages.back().scroll - d); dirty = true; }
   if (s > 0 && !pages.empty()) back();
   if (tapX < 0 && xQueueReceive(tapQ, &t, 0)) {
-    if (alertUntil > millis()) alertUntil = 0; else if (pages.empty()) go(menuPage); else { tapX = t.x; tapY = t.y; }
+    if (alertUntil > millis()) alertUntil = 0; else if (saving) faceTap(t.x, t.y); else if (pages.empty()) go(menuPage); else { tapX = t.x; tapY = t.y; }
     dirty = true;
   }
   if (radarShowing() && millis() - lastFrame > 160) dirty = true;
-  bool jamming = pages.empty() && linked() && mirror.mood == "jam" && cfg.dance;
-  if (dirty || millis() - lastFrame >= (jamming ? 160 : 320)) {
-    bool tick = millis() - lastFrame >= (jamming ? 160 : 320); if (tick) { lastFrame = millis(); frameNo++; if (linked() && mirror.mood == "jam") jamStep(frameNo); }
+  bool jamming = !saving && pages.empty() && linked() && mirror.mood == "jam" && cfg.dance;
+  uint32_t every = jamming ? 160 : saving && alertUntil < millis() ? faceEvery() : 320;
+  if (dirty || millis() - lastFrame >= every) {
+    bool tick = millis() - lastFrame >= every; if (tick) { lastFrame = millis(); frameNo++; if (linked() && mirror.mood == "jam") jamStep(frameNo); }
     dirty = false; uint32_t t0 = millis(); updateLook();
-    if (alertUntil > millis()) { P = 12; X0 = 13; Y0 = 108; mini = false; drawAlert(frameNo); } else if (pages.empty()) homeScreen(); else pageScreen();
+    if (alertUntil > millis()) { P = 12; X0 = 13; Y0 = 108; mini = false; drawAlert(frameNo); } else if (saving) faceScreen(); else if (pages.empty()) homeScreen(); else pageScreen();
     drawMs = millis() - t0;
   }
   if (millis() - beat > 10000) {
     beat = millis(); Serial.printf("Pip: up %lu s, frame %lu ms, free %u KB (lowest %u), Wi-Fi %s, PC %s, %s, %d gadgets, battery %d\n", (unsigned long)(millis() / 1000), (unsigned long)drawMs, (unsigned)(ESP.getFreeHeap() / 1024), (unsigned)(ESP.getMinFreeHeap() / 1024),
       WiFi.status() == WL_CONNECTED ? "on" : "off", linked() ? "linked" : paired() ? "away" : "not paired", scanMode ? "SCAN" : "HOME", Detect::count(), batteryPct);
   }
-  delay(5);
+  delay(saving && !motionOn ? 30 : 5);
 }

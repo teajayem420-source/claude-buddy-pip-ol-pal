@@ -101,7 +101,8 @@ try { $SKIN_LIST = @((Get-Content (Join-Path $PSScriptRoot 'pip-festive.json') -
 function Mix-Hex($a, $b, $t) {
     -join (0, 2, 4 | ForEach-Object { '{0:x2}' -f [int][Math]::Round([Convert]::ToInt32($a.Substring($_, 2), 16) * (1 - $t) + [Convert]::ToInt32($b.Substring($_, 2), 16) * $t) })
 }
-function Current-Skin { if ($script:skin) { $SKIN_LIST | Where-Object { $_.id -eq $script:skin } | Select-Object -First 1 } }
+# a plain loop on purpose: "Select-Object -First 1" here, asked for on every frame, leaked memory until Pip filled the PC
+function Current-Skin { if ($script:skin) { foreach ($k in $SKIN_LIST) { if ($k.id -eq $script:skin) { return $k } } } }
 function Skin-Cell($sk, $skinName, $shade, $y) {   # one body cell: shade 0 body, 1 edge, 2 highlight
     if ($sk.stripes) {
         $base = $sk.stripes[[Math]::Min(5, [Math]::Max(0, [Math]::Floor(($y - 1) * 6 / 14)))]
@@ -376,7 +377,7 @@ function Update-Festive {   # look up today's events once a day; overlapping one
     $script:festive = if ($script:festiveList.Count) { $script:festiveList[[DateTime]::Now.Minute % $script:festiveList.Count] } else { $null }
     $script:festiveWorn = $false
     if (-not $script:festive -and $script:outfit) {   # not a holiday: wear the outfit you picked
-        $script:festive = $script:allOutfits | Where-Object { $_.id -eq $script:outfit } | Select-Object -First 1
+        foreach ($o in $script:allOutfits) { if ($o.id -eq $script:outfit) { $script:festive = $o; break } }
         $script:festiveWorn = [bool]$script:festive
     }
 }
@@ -773,6 +774,7 @@ $script:friends = @()
 try { $script:friends = @((Get-Content -LiteralPath $FriendsFile -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json).friends | Where-Object { $_.id -and $_.name }) } catch {}
 $script:friendNews = @{}   # id -> last status and saying
 $script:friendPs = $null; $script:friendJob = $null; $script:nextFriends = [DateTime]::Now.AddSeconds(8)
+$HouseFile = Join-Path $PSScriptRoot 'pip-house.json'; $script:nextHouse = [DateTime]::Now   # gadgets heard around the house (pip-house.ps1), for the hub and the watch
 function Save-Friends {
     try { @{ friends = @($script:friends) } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $FriendsFile -Encoding UTF8 -ErrorAction Stop }
     catch { [System.Windows.Forms.MessageBox]::Show("Pip couldn't save his friends list.", 'Pip') | Out-Null }
@@ -816,6 +818,7 @@ function Poll-Friends {
     $mood = (Current-Mood)[0]; if ($mood -eq 'guard') { $mood = 'idle' }   # security news stays here
     $script:friendPs = [PowerShell]::Create()
     [void]$script:friendPs.AddScript([IO.File]::ReadAllText($FriendsScript)).AddParameter('AskJson', (ConvertTo-Json -InputObject $ask -Depth 4)).AddParameter('Mood', $mood)
+    if ([DateTime]::Now -ge $script:nextHouse) { $script:nextHouse = [DateTime]::Now.AddSeconds(55); [void]$script:friendPs.AddParameter('HouseDir', $PSScriptRoot) }   # once a minute
     $script:friendJob = $script:friendPs.BeginInvoke()
 }
 function Update-FriendsMenu($item) {
@@ -1696,7 +1699,8 @@ function Invoke-PhoneRequest($client) {
         }
         'GET /api/guard' { Read-Guard; @{ where = 'pc'; on = [bool]$script:guardOn; guard = $script:guard } }   # read-only: changes stay on the PC
         'GET /api/gadgets' { Read-Guard; @{ where = 'pc'; checked = $(if ($script:guard) { $script:guard.checked } else { $null }); nearby = @($(if ($script:guard) { $script:guard.nearby } else { @() })) } }
-        'POST /api/gadgets/scan' { Request-GadgetScan; @{ ok = $true } }   # only listens again; changes nothing
+        'GET /api/house' { if (Test-Path -LiteralPath $HouseFile) { Send-PhoneResponse $ns 200 $json ([IO.File]::ReadAllBytes($HouseFile)); return }; @{ checked = $null; places = @(); nearby = @() } }   # what the whole house heard
+        'POST /api/gadgets/scan' { Request-GadgetScan; $script:nextHouse = [DateTime]::Now; $script:nextFriends = [DateTime]::Now.AddSeconds(8); @{ ok = $true } }   # only listens again; changes nothing
         'GET /api/friends' {   # for the watch: names and news only. Their keys and addresses never leave this PC, and nothing can be changed from here
             @{ friends = @(foreach ($fr in $script:friends) {
                 $n = $script:friendNews[$fr.id]
@@ -2277,6 +2281,26 @@ $muteItem.Add_Click({ $script:muted = $muteItem.Checked })
 [void]$menu.Items.Add('Close Pip', $null, { $form.Close() })
 $form.ContextMenuStrip = $menu
 
+# A safety net: Pip notes his own memory once an hour (pip-memory.log, on this PC only), and if he ever grows past
+# 1.5 GB he starts himself afresh, unless you have one of his windows open.
+$MemoryFile = Join-Path $PSScriptRoot 'pip-memory.log'
+$script:nextMemory = [DateTime]::Now.AddMinutes(1); $script:nextMemoryNote = [DateTime]::MinValue; $script:startAgain = $false
+function Watch-Memory {
+    $now = [DateTime]::Now; if ($now -lt $script:nextMemory) { return }
+    $script:nextMemory = $now.AddMinutes(1)
+    $me = [Diagnostics.Process]::GetCurrentProcess(); $mb = [int]($me.PrivateMemorySize64 / 1MB); $me.Dispose()
+    $tooBig = $mb -gt 1500 -and [System.Windows.Forms.Application]::OpenForms.Count -le 1
+    if ($tooBig -or $now -ge $script:nextMemoryNote) {
+        $script:nextMemoryNote = $now.AddHours(1)
+        try {
+            $lines = @(if (Test-Path -LiteralPath $MemoryFile) { [IO.File]::ReadAllLines($MemoryFile) }) + "$($now.ToString('yyyy-MM-dd HH:mm'))  $mb MB$(if ($tooBig) { '  too big, starting afresh' })"
+            if ($lines.Count -gt 500) { $lines = $lines[-500..-1] }
+            [IO.File]::WriteAllLines($MemoryFile, [string[]]$lines)
+        } catch {}
+    }
+    if ($tooBig) { $script:startAgain = $true; $form.Close() }
+}
+
 $timer = New-Object System.Windows.Forms.Timer
 $timer.Interval = 320
 $timer.Add_Tick({
@@ -2309,7 +2333,9 @@ $timer.Add_Tick({
         Send-ToWatch "guard|$($script:guard.say)"
     }
     Poll-Music
-    Save-Now    $want = if (Music-Playing) { 160 } else { 320 }   # quicker frames while he dances
+    Save-Now
+    Watch-Memory
+    $want = if (Music-Playing) { 160 } else { 320 }   # quicker frames while he dances
     if ($timer.Interval -ne $want) { $timer.Interval = $want }
     $script:frame++
     $form.Invalidate()
@@ -2318,3 +2344,4 @@ if ($script:phoneOn) { [void](Start-PhoneLink) }
 $form.Add_FormClosed({ $timer.Stop(); $udp.Close(); Stop-PhoneLink; if ($script:friendPs -and $script:friendJob) { [void]$script:friendPs.BeginStop($null, $null) }; if ($script:guardRunspace) { $script:guardRunspace.Dispose() } })
 $timer.Start()
 [System.Windows.Forms.Application]::Run($form)
+if ($script:startAgain) { Start-Process powershell.exe "-NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PSCommandPath`"" -WindowStyle Hidden }

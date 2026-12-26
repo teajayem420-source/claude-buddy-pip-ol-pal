@@ -186,6 +186,10 @@ THE AMOLED 2.06 WATCH is the full Pip. (This version is new: please report anyth
   turn to your left, then slowly to your right, with the watch out in front so your body blocks what's behind.
   Distances are a rough range and directions a wide arc: walls, pockets and people all muffle the signal.
   Tap a gadget to hunt it (warmer / colder).
+  Low power (menu > Low power, or by itself after a minute on battery): a black watch face in the style of the
+    GoldenEye 64 pause screen. Red arc on the left: battery. Blue arc on the right: the tracked gadget's signal.
+    Tap a gadget in the Gadgets list to track it. Find way, then turn slowly from left to right, points an arrow at
+    it for about 2 minutes (a good guess, not exact). Wi-Fi is off meanwhile, so no news from the PC. Tap to wake Pip.
 
 THE ROUND 1.28 WATCH shows Pip, his moods, the clock and the gadget log.
   Press BOOT (or tap): Pip <-> log. Hold BOOT for a second: SCAN <-> HOME.
@@ -252,6 +256,8 @@ every 2 minutes while Guard is on. Where to find it:
   Android       the Gadgets button in the Pip app
   Watch         press BOOT for its list; the AMOLED 2.06 also has a radar
 Pip keeps this hour-long list only on that device (pip-gadgets-seen.json on a computer).
+Pip on Windows also notes his own memory use once an hour (pip-memory.log, on that PC only) and restarts himself if
+it ever gets out of hand.
 
 Phone as a house listener (Android app 1.9, Windows Pip): Gadgets > Link to my PC, then enter the address and code
 from Pip's menu > Phone link. While the app is open on that Wi-Fi, the phone sends your PC the gadgets it heard in the

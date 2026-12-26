@@ -53,7 +53,7 @@ std::atomic<float> facing{0};                    // degrees turned clockwise sin
 void motionStep() {
   static bool on = false; static uint32_t last = 0; static float bias = 0, sum = 0, lo = 0, hi = 0; static int n = 0;
   auto put = [](uint8_t r, uint8_t v) { Wire.beginTransmission(0x6B); Wire.write(r); Wire.write(v); return Wire.endTransmission() == 0; };
-  if (!motionOn) { if (on) { put(0x08, 0); on = false; } return; }
+  if (!motionOn) { if (on) { put(0x08, 0); on = false; } motionReady = false; return; }
   if (!on) {                                     // +-4 g and +-512 degrees a second, about 230 readings a second
     motionReady = false; motionOk = put(0x02, 0x40) && put(0x03, 0x15) && put(0x04, 0x55) && put(0x08, 0x03); on = true; n = -20; bias = sum = 0; last = micros(); return;
   }
@@ -74,11 +74,11 @@ struct TapAt { int16_t x, y; };
 QueueHandle_t tapQ;
 std::atomic<int> dragBy{0}, swipe{0};            // swipe: 1 = right (back), -1 = left
 std::atomic<uint32_t> lastTouch{0};
-std::atomic<bool> asleep{false};
+std::atomic<bool> asleep{false}, saving{false};   // saving: the low power face is showing
 void touchTask(void *) {
   bool down = false, drag = false, waking = false; int x0 = 0, y0 = 0, lx = 0, ly = 0; uint32_t t0 = 0;
   for (;;) {
-    vTaskDelay(pdMS_TO_TICKS(12)); motionStep();
+    vTaskDelay(pdMS_TO_TICKS(saving && !motionOn ? 40 : 12)); motionStep();
     Wire.beginTransmission(0x38); Wire.write(0x02);
     if (Wire.endTransmission(false) != 0 || Wire.requestFrom(0x38, 5) != 5) continue;
     uint8_t b[5]; for (auto &v : b) v = Wire.read();
