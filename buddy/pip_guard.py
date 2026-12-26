@@ -111,9 +111,9 @@ def watched_files():
 
 # ---------- Wi-Fi and Bluetooth
 def wifi():
-    """returns (ssid, open?, twin?) or None"""
+    """returns (ssid, open?, ids of open networks with the same name) or None"""
     if SYSTEM == "Linux":
-        out = run(["nmcli", "-t", "-f", "ACTIVE,SSID,SECURITY", "dev", "wifi"])
+        out = run(["nmcli", "-t", "-f", "ACTIVE,SSID,SECURITY,BSSID", "dev", "wifi"])
         if not out:
             return None
         rows = [re.split(r"(?<!\\):", l) for l in out.splitlines() if l]
@@ -122,7 +122,7 @@ def wifi():
             return None
         ssid, sec = cur[1], cur[2].strip()
         is_open = sec in ("", "--") or "WEP" in sec
-        twin = not is_open and any(r[1] == ssid and r[2].strip() in ("", "--") for r in rows if len(r) >= 3 and r[0] != "yes")
+        twin = [] if is_open else ["%s | %s" % (ssid, r[3] if len(r) > 3 else "") for r in rows if len(r) >= 3 and r[0] != "yes" and r[1] == ssid and r[2].strip() in ("", "--")]
         return ssid, is_open, twin
     if SYSTEM == "Darwin":
         out = run(["system_profiler", "SPAirPortDataType"], timeout=40)
@@ -134,12 +134,12 @@ def wifi():
         ssid = m.group(1).strip() if m else "this Wi-Fi"
         s = sec.group(1).strip() if sec else ""
         is_open = s.lower() in ("none", "open") or "wep" in s.lower()
-        twin = False
+        twin = []
         other = out.split("Other Local Wi-Fi Networks:", 1)
         if not is_open and len(other) > 1:
             for name, osec in re.findall(r"^\s+(.+?):\s*\n(?:\s+.+\n)*?\s+Security:\s*(.+)", other[1], re.M):
                 if name.strip() == ssid and osec.strip().lower() in ("none", "open"):
-                    twin = True
+                    twin = [ssid + " | "]   # macOS hides the maker address
         return ssid, is_open, twin
     return None
 
@@ -402,12 +402,15 @@ def main():
         linux_protection()
 
     w = wifi()
+    safe_twins = base.get("safe_twins", [])   # open copies you marked as safe, like your own guest network
     if w:
         ssid, is_open, twin = w
         if is_open:
             add("high", "open Wi-Fi: " + ssid, "You're connected to '%s', which has no password (or old WEP security), so others nearby may be able to see your traffic. Avoid signing in to anything important, or use a VPN or your phone's hotspot." % ssid)
-        if twin:
-            add("high", "possible fake copy of your Wi-Fi", "There's an open network nearby also called '%s', but yours has a password. That can be an 'evil twin' trying to trick devices into joining. Don't connect to it." % ssid)
+        if ACCEPT:
+            safe_twins = sorted(set(safe_twins) | set(twin))
+        if set(twin) - set(safe_twins):
+            add("high", "possible fake copy of your Wi-Fi", "There's an open network nearby also called '%s', but yours has a password. That can be an 'evil twin' trying to trick devices into joining. Don't connect to it. If it's your own (like a guest network), choose 'Mark changes as safe'." % ssid)
 
     near = gadgets()
     mac_no_ble = "_note" in near
@@ -434,7 +437,7 @@ def main():
         json.dump(seen, open(seen_file, "w"), indent=1)
     except Exception:
         pass
-    now = {"startup": startup_items(), "files": watched_files(), "bluetooth": bluetooth(), "gadgets": sorted({g["base"] for g in near.values()})}
+    now = {"startup": startup_items(), "files": watched_files(), "bluetooth": bluetooth(), "gadgets": sorted({g["base"] for g in near.values()}), "safe_twins": safe_twins}
     if ACCEPT or not base:
         json.dump(now, open(base_file, "w"), indent=1)
         base = now

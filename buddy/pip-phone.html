@@ -105,6 +105,7 @@ async function api(path, body) {
   if (body !== undefined) { opts.method = 'POST'; opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
   const r = await fetch(path, opts);
   if (r.status === 401) { showPair('That code didn\'t work. Check it on your PC.'); throw new Error('unpaired'); }
+  if (r.status === 429) { showPair('Too many wrong codes. Wait 15 minutes, then try again.'); throw new Error('unpaired'); }
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const t = r.headers.get('Content-Type') || '';
   return t.includes('json') ? r.json() : r.text();
@@ -1173,7 +1174,7 @@ function bindGuard() {
   const on = (id, fn) => { const b = $(id); if (b) b.onclick = fn; };
   on('gOn', () => { store.set('guardOn', !guardIsOn()); if (guardIsOn()) runGuard(); say(guardIsOn() ? 'On guard! Grr.' : 'Okay, I\'ll stop sniffing around.', 4); poll(); showGuard(); });
   on('gNow', () => { if (LOCAL) runGuard(); say('Sniff sniff...', 2); showGuard(); });
-  on('gSafe', () => { if (confirm('Pip will treat everything on this phone right now as normal (apps, Bluetooth devices, screen-control and notification access). Only do this if you recognise them all. OK?')) { runGuard(true); say('Got it, all of that is friendly.', 4); poll(); showGuard(); } });
+  on('gSafe', () => { if (confirm('Pip will treat everything on this phone right now as normal (apps, Bluetooth devices, screen-control and notification access, how old its security updates are, USB debugging and root). Only do this if you recognise them all. OK?')) { runGuard(true); say(guardAlarm().length ? 'Marked! But the rest can\'t be marked safe, only fixed.' : 'Got it, all of that is friendly.', 4); poll(); showGuard(); } });
   on('gMute', () => { store.set('guardMute', !store.get('guardMute', false)); showGuard(); });
   on('gPerm', () => GN && GN.askPerms());
   panel.querySelectorAll('button[data-fix]').forEach(b => b.onclick = () => GN && GN.openSettings(b.dataset.fix));

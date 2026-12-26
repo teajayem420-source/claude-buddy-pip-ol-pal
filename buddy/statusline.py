@@ -15,9 +15,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 STORM_MBPS = 2          # lightning above this many megabytes per second of Wi-Fi traffic
 WATCH_IP = ""           # empty: broadcast on your network; or the watch's IP, like "192.168.1.42"
 TEST_COMMAND = re.compile(r"(npm|pnpm|yarn|bun)\s+(run\s+)?test|npx\s+(jest|vitest|playwright)|\b(jest|vitest|pytest|rspec|phpunit|mocha)\b|python3?\s+-m\s+(pytest|unittest)|\b(go|cargo|dotnet|mvn|gradle|gradlew)\s+test|\bmake\s+test")
-RISKY = re.compile(r"(curl|wget|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^|\r\n]*\|\s*(sudo\s+)?(node|bash|sh|zsh|python3?|perl|ruby|iex|Invoke-Expression|powershell|pwsh)\b"
-                   r"|\biex\s*\(\s*(New-Object\s+Net\.WebClient|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)|-e(nc|ncodedcommand)?\s+[A-Za-z0-9+/=]{40,}"
-                   r"|certutil(\.exe)?\s+[^\r\n]*-urlcache|bitsadmin(\.exe)?\s+[^\r\n]*/transfer|mshta(\.exe)?\s+https?:", re.I)
+RISKY = re.compile(r"""(curl|wget|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^|\r\n]*(\|[^|\r\n]+){0,3}\|\s*(sudo\s+)?(bash|sh|zsh|dash|iex|Invoke-Expression|powershell|pwsh)\b"""
+                   r"""|(curl|wget|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^|\r\n]*(\|[^|\r\n]+){0,3}\|\s*(sudo\s+)?(node|python3?|perl|ruby)(\s+-[uBsSI]+)*\s*($|[|;&)"\'\\\r\n]|-(\s|$|["\'\\]))"""
+                   r"""|(curl|wget|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^|\r\n]*(\|[^|\r\n]+){0,3}\|\s*(sudo\s+)?(node|python3?|perl|ruby)\s[^|\r\n]*\b(exec|eval)\b"""
+                   r"""|\b(bash|sh|zsh|dash|eval|source)\s+(-\w+\s+)*[\\"\']*(\$\(|`|<\()\s*(curl|wget)\b"""
+                   r"""|(^|[\s;&"\\])\.\s+<\(\s*(curl|wget)\b"""
+                   r"""|\b(iex|Invoke-Expression)\b[^|;\r\n]*(\b(iwr|irm|curl|wget|Invoke-WebRequest|Invoke-RestMethod)\b|Net\.WebClient)"""
+                   r"""|\[scriptblock\]::Create\([^|;\r\n]*\b(iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b"""
+                   r"""|\b(powershell|pwsh)(\.exe)?\b[^|;\r\n]*\s-e[a-z]*\s+[\\"\']*[A-Za-z0-9+/=]{40,}"""
+                   r"""|certutil(\.exe)?\s+[^\r\n]*-urlcache"""
+                   r"""|bitsadmin(\.exe)?\s+[^\r\n]*/transfer"""
+                   r"""|mshta(\.exe)?\s+[\\"\']*https?:""", re.I)
 
 
 def c(code, text):
@@ -55,7 +63,7 @@ if tp and os.path.exists(tp):
                 break
         for line in reversed(tail):
             if '"tool_use"' in line:
-                risky = bool(RISKY.search(line))
+                risky = bool(re.search(r'"name"\s*:\s*"(Bash|PowerShell)"', line) and RISKY.search(line))
                 break
     except Exception:
         pass

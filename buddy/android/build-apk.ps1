@@ -46,7 +46,7 @@ $g.Dispose(); $bmp.Save("$work\res\drawable-nodpi\ic_launcher.png", [System.Draw
 # 3. compile resources, link the manifest and assets
 Run "$bt\aapt2.exe" @('compile', '--dir', "$work\res", '-o', "$work\res.zip")
 Run "$bt\aapt2.exe" @('link', '-o', "$work\base.apk", '-I', $androidJar, '--manifest', "$here\AndroidManifest.xml", '-A', "$work\assets", '--java', "$work\gen",
-    '--min-sdk-version', '24', '--target-sdk-version', '34', '--version-code', '8', '--version-name', '1.7', "$work\res.zip")
+    '--min-sdk-version', '24', '--target-sdk-version', '34', '--version-code', '9', '--version-name', '1.8', "$work\res.zip")
 
 # 4. compile the Java wrapper and convert it for Android
 Run "$env:JAVA_HOME\bin\javac.exe" (@('-nowarn', '-source', '8', '-target', '8', '-bootclasspath', $androidJar, '-d', "$work\classes") + @(Get-ChildItem $here, "$work\gen" -Filter *.java -Recurse | ForEach-Object { $_.FullName }))

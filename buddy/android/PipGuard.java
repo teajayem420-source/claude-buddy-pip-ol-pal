@@ -113,7 +113,7 @@ public class PipGuard {
 
         // screen lock
         KeyguardManager km = (KeyguardManager) ctx.getSystemService(Context.KEYGUARD_SERVICE);
-        if (km != null && !km.isDeviceSecure())
+        if (km != null && !km.isDeviceSecure())   // never "safe": anyone could open the phone
             issue("high", "no screen lock", "Anyone who picks up this phone can open it. Set a PIN, pattern or password (fingerprint or face unlock too, if you like).", "lock");
         else ok.put("Screen lock is on");
 
@@ -121,15 +121,20 @@ public class PipGuard {
         try {
             Date patch = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(Build.VERSION.SECURITY_PATCH);
             long days = (System.currentTimeMillis() - patch.getTime()) / 86400000L;
-            if (days > 365) issue("high", "security updates are " + (days / 30) + " months old",
-                "This phone's last security fix is from " + Build.VERSION.SECURITY_PATCH + ". Check for a system update. If none comes, the maker may have stopped updating this phone, so be extra careful what you install and tap.", "update");
+            // "Mark changes as safe" lasts until the date changes, or until the updates turn a year old
+            boolean fine = settled("okPatch", days > 90, Build.VERSION.SECURITY_PATCH + (days > 365 ? " old" : ""), acceptAll);
+            if (fine) ok.put("Security updates are from " + Build.VERSION.SECURITY_PATCH + " (you marked that as safe)");
+            else if (days > 365) issue("high", "security updates are " + (days / 30) + " months old",
+                "This phone's last security fix is from " + Build.VERSION.SECURITY_PATCH + ". Check for a system update. If none comes, the maker may have stopped updating this phone, so be extra careful what you install and tap. If the phone says it's up to date, choose 'Mark changes as safe' and he'll stop mentioning it.", "update");
             else if (days > 90) issue("warn", "security updates are " + (days / 30) + " months old",
-                "This phone's last security fix is from " + Build.VERSION.SECURITY_PATCH + ". Check Settings for a system update.", "update");
+                "This phone's last security fix is from " + Build.VERSION.SECURITY_PATCH + ". Check Settings for a system update. If the phone says it's up to date, choose 'Mark changes as safe' and he'll stop mentioning it.", "update");
             else ok.put("Security updates are recent (" + Build.VERSION.SECURITY_PATCH + ")");
         } catch (Exception e) { ok.put("Couldn't read the security update date"); }
 
         // USB debugging
-        if (Settings.Global.getInt(cr, Settings.Global.ADB_ENABLED, 0) == 1)
+        boolean usb = Settings.Global.getInt(cr, Settings.Global.ADB_ENABLED, 0) == 1;
+        if (settled("okUsb", usb, "on", acceptAll)) ok.put("USB debugging is on (you marked that as safe)");
+        else if (usb)
             issue("warn", "USB debugging is on", "A computer plugged into this phone can install apps and read data once you allow it. If you're not developing apps, turn off USB debugging in Developer options.", "developer");
         else ok.put("USB debugging is off");
 
@@ -137,7 +142,8 @@ public class PipGuard {
         boolean rooted = Build.TAGS != null && Build.TAGS.contains("test-keys");
         for (String p : new String[] { "/system/bin/su", "/system/xbin/su", "/sbin/su", "/su/bin/su", "/system/app/Superuser.apk", "/data/local/xbin/su", "/data/local/bin/su" })
             if (new File(p).exists()) rooted = true;
-        if (rooted) issue("warn", "this phone looks rooted", "Pip found signs of root access (a 'su' tool or a test build). Rooted phones let apps get around Android's protections. If you didn't root it yourself, that's a worry: get it checked or reset.", "security");
+        if (settled("okRoot", rooted, "rooted", acceptAll)) ok.put("This phone looks rooted (you marked that as safe)");
+        else if (rooted) issue("warn", "this phone looks rooted", "Pip found signs of root access (a 'su' tool or a test build). Rooted phones let apps get around Android's protections. If you didn't root it yourself, that's a worry: get it checked or reset.", "security");
         else ok.put("No signs of root");
 
         // apps that can control the screen, run the phone, or read your notifications
@@ -229,9 +235,13 @@ public class PipGuard {
 
         // evil twin: an open network with the same name as your locked one
         if (ssid != null && scan != null && !Boolean.TRUE.equals(open)) {
+            Set<String> safe = new HashSet<String>(prefs.getStringSet("okTwins", new HashSet<String>()));   // your own, marked as safe
             for (ScanResult s : scan) {
                 if (ssid.equals(s.SSID) && isOpen(s.capabilities) && (bssid == null || !bssid.equalsIgnoreCase(s.BSSID))) {
-                    issue("high", "possible fake copy of your Wi-Fi", "There's an open network nearby also called '" + ssid + "', but yours has a password. That can be an 'evil twin' trying to trick phones into joining. Don't connect to it.", "wifi");
+                    String id = ssid + " | " + String.valueOf(s.BSSID).toUpperCase(Locale.US);
+                    if (acceptAll && safe.add(id)) prefs.edit().putStringSet("okTwins", new HashSet<String>(safe)).apply();
+                    if (safe.contains(id)) continue;
+                    issue("high", "possible fake copy of your Wi-Fi", "There's an open network nearby also called '" + ssid + "', but yours has a password. That can be an 'evil twin' trying to trick phones into joining. Don't connect to it. If it's your own (like a guest network), choose 'Mark changes as safe'.", "wifi");
                     break;
                 }
             }
@@ -383,7 +393,10 @@ public class PipGuard {
         for (String[] g : found.values()) keys.add(g[4]);
         Set<String> known;
         if (act == null && prefs.contains("gadgets")) known = new HashSet<String>(prefs.getStringSet("gadgets", new HashSet<String>()));   // widget: no listen, don't overwrite
-        else known = baseline("gadgets", keys, acceptAll);
+        else {
+            if (acceptAll) keys.addAll(prefs.getStringSet("gadgets", new HashSet<String>()));   // keep ones you already know that are quiet right now
+            known = baseline("gadgets", keys, acceptAll);
+        }
 
         // Pip's short memory (last hour) so the Gadgets tab can say when each one last broadcast; kept on this phone only
         JSONObject seen; try { seen = new JSONObject(prefs.getString("gadgetSeen", "{}")); } catch (JSONException x) { seen = new JSONObject(); }
@@ -434,6 +447,13 @@ public class PipGuard {
     }
 
     // ---------- helpers ----------
+    // A standing condition (like an old security update) you've marked as safe. It comes back if it changes, or stops and starts again.
+    private boolean settled(String key, boolean present, String value, boolean acceptAll) {
+        if (!present) { if (prefs.contains(key)) prefs.edit().remove(key).apply(); return false; }
+        if (acceptAll) prefs.edit().putString(key, value).apply();
+        return acceptAll || value.equals(prefs.getString(key, null));
+    }
+
     private Set<String> baseline(String key, Set<String> now, boolean acceptAll) {
         if (acceptAll || !prefs.contains(key)) {   // first look, or "mark as safe": remember what's there now
             prefs.edit().putStringSet(key, new HashSet<String>(now)).apply();

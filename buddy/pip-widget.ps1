@@ -1611,6 +1611,26 @@ function Start-PhoneLink {
         $l.Start(); $script:phoneListener = $l; $true
     } catch { [System.Windows.Forms.MessageBox]::Show("Pip couldn't open the phone link (port $PhonePort is busy).", 'Pip') | Out-Null; $false }
 }
+# Wrong pairing codes: 8 different ones from a device (or 100 in all) and Pip stops listening to codes for 15 minutes.
+$script:phoneMisses = @{}   # address -> @{ count; last; since }; '*' is everyone together
+function Test-PhoneLocked([string]$who) {
+    foreach ($w in $who, '*') {
+        $m = $script:phoneMisses[$w]
+        if (-not $m) { continue }
+        if (([DateTime]::Now - $m.since).TotalMinutes -ge 15) { $script:phoneMisses.Remove($w); continue }
+        if ($m.count -ge $(if ($w -eq '*') { 100 } else { 8 })) { return $true }
+    }
+    $false
+}
+function Add-PhoneMiss([string]$who, [string]$code) {
+    if (-not $code) { return }   # no code yet: the phone just opened the page
+    $m = $script:phoneMisses[$who]
+    if ($m -and $m.last -eq $code) { return }   # the same old code again isn't guessing
+    foreach ($w in $who, '*') {
+        if (-not $script:phoneMisses[$w]) { $script:phoneMisses[$w] = @{ count = 0; last = ''; since = [DateTime]::Now } }
+        $script:phoneMisses[$w].count++; $script:phoneMisses[$w].last = $code; $script:phoneMisses[$w].since = [DateTime]::Now
+    }
+}
 function Stop-PhoneLink { if ($script:phoneListener) { try { $script:phoneListener.Stop() } catch {}; $script:phoneListener = $null } }
 function Test-HomeNetwork($ip) {   # private addresses only: 10.x, 172.16-31.x, 192.168.x, this PC
     if ($ip.IsIPv4MappedToIPv6) { $ip = $ip.MapToIPv4() }
@@ -1627,7 +1647,7 @@ function Poll-Phone {
 }
 function Send-PhoneResponse($stream, [int]$status, $type, $content) {
     $bytes = if ($content -is [byte[]]) { $content } else { [Text.Encoding]::UTF8.GetBytes([string]$content) }
-    $reason = @{ 200 = 'OK'; 400 = 'Bad Request'; 401 = 'Unauthorized'; 404 = 'Not Found' }[$status]
+    $reason = @{ 200 = 'OK'; 400 = 'Bad Request'; 401 = 'Unauthorized'; 404 = 'Not Found'; 429 = 'Too Many Requests' }[$status]
     $head = [Text.Encoding]::ASCII.GetBytes("HTTP/1.1 $status $reason`r`nContent-Type: $type`r`nContent-Length: $($bytes.Length)`r`nCache-Control: no-store`r`nConnection: close`r`n`r`n")
     $stream.Write($head, 0, $head.Length); $stream.Write($bytes, 0, $bytes.Length); $stream.Flush()
 }
@@ -1657,7 +1677,9 @@ function Invoke-PhoneRequest($client) {
     $json = 'application/json; charset=utf-8'
     if ($path -in '/', '/index.html') { Send-PhoneResponse $ns 200 'text/html; charset=utf-8' ([IO.File]::ReadAllBytes($PhonePage)); return }
     if ($path -notlike '/api/*') { Send-PhoneResponse $ns 404 'text/plain' 'Not found'; return }
-    if ($sentKey -ne (Get-PhoneKey)) { Send-PhoneResponse $ns 401 $json '{"error":"pair"}'; return }
+    $who = [string]$client.Client.RemoteEndPoint.Address
+    if (Test-PhoneLocked $who) { Send-PhoneResponse $ns 429 $json '{"error":"wait"}'; return }
+    if ($sentKey -ne (Get-PhoneKey)) { Add-PhoneMiss $who $sentKey; Send-PhoneResponse $ns 401 $json '{"error":"pair"}'; return }
     $in = $null; if ($body) { try { $in = $body | ConvertFrom-Json } catch { Send-PhoneResponse $ns 400 $json '{"error":"bad json"}'; return } }
 
     $out = switch ("$method $path") {

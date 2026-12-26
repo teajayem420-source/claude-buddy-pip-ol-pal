@@ -57,19 +57,25 @@ case "$answer" in
 import json, os, sys
 dest, py = sys.argv[1], sys.argv[2]
 f = os.path.expanduser("~/.claude/settings.json")
-try:
-    s = json.load(open(f))
-except Exception:
-    s = {}
+s = {}
 if os.path.exists(f):
-    open(f + ".before-pip", "w").write(open(f).read())   # backup
+    old = open(f, encoding="utf-8-sig").read()
+    try:
+        s = json.loads(old) if old.strip() else {}
+        if not isinstance(s, dict):
+            raise ValueError("not a settings file")
+    except ValueError as e:
+        print("Pip can't read", f, "(%s), so he left it alone. Fix it, then run this again." % e)
+        sys.exit(0)
+    if not os.path.exists(f + ".before-pip"):   # keep the very first backup
+        open(f + ".before-pip", "w", encoding="utf-8").write(old)
 s["statusLine"] = {"type": "command", "command": "'%s' '%s/statusline.py'" % (py, dest)}
 hooks = s.setdefault("hooks", {}).setdefault("PreToolUse", [])
 cmd = "'%s' '%s/pip_blocker.py'" % (py, dest)
 if not any("pip_blocker.py" in json.dumps(h) for h in hooks):
     hooks.append({"matcher": "Bash", "hooks": [{"type": "command", "command": cmd, "timeout": 15, "statusMessage": "Pip is sniffing the command..."}]})
 json.dump(s, open(f, "w"), indent=2)
-print("Updated", f, "(old copy saved as settings.json.before-pip)")
+print("Updated", f, "(your original is saved as settings.json.before-pip)")
 PY
         ;;
     *) echo "Skipped Claude Code settings." ;;
