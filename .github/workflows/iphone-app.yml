@@ -1,0 +1,29 @@
+# Checks that Pip's iPhone app builds, on GitHub's Mac. The result is unsigned, so it can't be installed as it is.
+name: iPhone app
+on:
+  push:
+    paths: ['buddy/ios/**', '.github/workflows/iphone-app.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Build
+        working-directory: buddy/ios
+        run: |
+          xcodebuild -version
+          xcodegen generate
+          set -o pipefail
+          xcodebuild -project Pip.xcodeproj -target Pip -configuration Release -sdk iphoneos SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build | grep -E 'error|warning: |BUILD|\.swift:' 
+          ls build/Release-iphoneos/Pip.app build/Release-iphoneos/Pip.app/PlugIns
+          plutil -p build/Release-iphoneos/Pip.app/Info.plist | grep -i -E 'usage|version'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pip-iPhone-unsigned
+          path: buddy/ios/build/Release-iphoneos/Pip.app
+          retention-days: 7
