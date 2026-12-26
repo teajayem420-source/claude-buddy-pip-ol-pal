@@ -154,12 +154,13 @@ struct Air {  // BME680
 #ifndef PROBE_KEY
 #define PROBE_KEY ""  // empty = off
 #endif
-#define LANDMARKS 15
+static_assert(sizeof(PROBE_KEY) <= 65, "PROBE_KEY must be at most 64 characters");
+#define LANDMARKS 40   // the same limit as in probes.h
 #define PROBES_VERSION 1
 
 struct Probes {  // saved by itself, like Climate
   uint32_t version;
-  uint8_t source[4];  // per zone: 0 = wired probe, 1 to 15 = that Landmark
+  uint8_t source[4];  // per zone: 0 = wired probe, 1 to 40 = that Landmark
 };
 
 struct Landmark {  // not saved: after a restart, a zone waits for a new reading
@@ -167,6 +168,7 @@ struct Landmark {  // not saved: after a restart, a zone waits for a new reading
   int32_t chip;
   int16_t mv;
   uint8_t battery;  // percent, 255 = none fitted
+  uint32_t count;   // of its last radio report
 };
 
 struct Sensors {

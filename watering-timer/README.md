@@ -251,6 +251,8 @@ version) instead of a wired probe.
 - After each pulse, the zone also waits for a reading taken after the "then wait" time. With a Landmark that is saving
   its battery, that can add up to 30 minutes.
 - For the same reason, "Skip unless dry" may notice Stop % up to 30 minutes late. The set time's own length still ends it.
+- **Up to 40 Landmarks, of any mix.** Most report over Wi-Fi. Option 4 boards report straight to the timer by radio
+  (ESP-NOW) and need the `TIMER_RADIO` address shown under **Moisture probe**. All obey the same rules. Each zone uses one.
 - Two Landmarks with the same number: the timer keeps the first and refuses the other until the first goes quiet.
 - The page shows each Landmark's last report and battery. The daily limit, drought rules and 4-hour shutoff work as before.
 

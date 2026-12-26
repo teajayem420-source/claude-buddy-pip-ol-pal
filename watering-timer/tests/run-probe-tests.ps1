@@ -11,7 +11,7 @@ function Assert-Equal($name, $got, $want) {
 }
 
 # number, mV, battery
-foreach ($c in @(@(1,0,0,$true), @(15,3300,100,$true), @(3,1500,255,$true), @(0,1500,50,$false), @(16,1500,50,$false),
+foreach ($c in @(@(1,0,0,$true), @(15,3300,100,$true), @(3,1500,255,$true), @(0,1500,50,$false), @(40,1500,50,$true), @(41,1500,50,$false),
                  @(1,-1,50,$false), @(1,3301,50,$false), @(1,1500,101,$false), @(1,1500,254,$false), @(1,1500,-1,$false))) {
   Assert-Equal "valid $($c[0]) $($c[1]) $($c[2])" ([Probes]::probeReportValid($c[0], $c[1], $c[2])) $c[3]
 }
@@ -31,6 +31,11 @@ foreach ($c in @(@(-1,-1,900,$false), @(5,-1,900,$true), @(1000,1000,900,$false)
 Assert-Equal 'same board'        ([Probes]::probeClash($true, 7, 7)) $false
 Assert-Equal 'second board'      ([Probes]::probeClash($true, 7, 8)) $true
 Assert-Equal 'replaced old one'  ([Probes]::probeClash($false, 7, 8)) $false
+
+Assert-Equal 'next report'       ([Probes]::probeCountNew($true, 7, 8)) $true
+Assert-Equal 'same report again' ([Probes]::probeCountNew($true, 7, 7)) $false
+Assert-Equal 'old recording'     ([Probes]::probeCountNew($true, 7, 3)) $false
+Assert-Equal 'swapped board'     ([Probes]::probeCountNew($false, 7, 1)) $true
 
 "$script:count checks, $script:fails failed"
 if ($script:fails) { exit 1 }

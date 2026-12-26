@@ -1,5 +1,6 @@
 // Four-zone moisture and cycle watering timer for ESP32-S3. Uses only the ESP32 Arduino core.
 #include <WiFi.h>
+#include <esp_now.h>
 #include <Wire.h>
 #include <WebServer.h>
 #include <ESPmDNS.h>
@@ -14,6 +15,7 @@
 #include "cycle.h"
 #include "climate.h"
 #include "probes.h"
+#include "probe_radio.h"
 #include "screen.h"
 #include "page.h"
 #include "icon.h"
@@ -564,7 +566,7 @@ void valveTask(void *) {
 
 void loadSettings() {
   prefs.begin("watering", false);
-  for (Landmark &m : landmarks) m = {-1, 0, 0, 255};
+  for (Landmark &m : landmarks) m = {-1, 0, 0, 255, 0};
   for (Live &l : live) l.closedAt = -1;
   if (prefs.getBytes("prb", &probes, sizeof probes) != sizeof probes || probes.version != PROBES_VERSION)
     probes = {PROBES_VERSION, {0, 0, 0, 0}};  // every probe wired
@@ -798,7 +800,41 @@ void handlePipGadgets() {
   server.send(200, "application/json", Gadgets::json());
 }
 
-// A soil reading from a Pip-Landmark. PROBE_KEY opens this and nothing else.
+// Every Landmark's reading ends up here, however it was sent. False = another board has this number.
+// Call with the lock held.
+bool storeProbe(int n, int mv, int battery, int32_t chip, uint32_t count) {
+  Landmark &m = landmarks[n];
+  int32_t now = upSeconds();
+  if (probeClash(probeFresh(now, m.at), m.chip, chip)) return false;
+  m = {now, chip, (int16_t)mv, (uint8_t)battery, count};
+  return true;
+}
+
+// ---- Radio reports from Landmarks that skip joining Wi-Fi ----
+
+QueueHandle_t radioQ;
+
+void onProbeRadio(const esp_now_recv_info_t *, const uint8_t *data, int length) {  // on the Wi-Fi task
+  if (length == sizeof(ProbeRadio) && !memcmp(data, "PLP1", 4)) xQueueSend(radioQ, data, 0);
+}
+
+void probeRadioBegin() {
+  radioQ = xQueueCreate(16, sizeof(ProbeRadio));
+  if (radioQ && esp_now_init() == ESP_OK && esp_now_register_recv_cb(onProbeRadio) == ESP_OK) return;
+  Serial.println("Landmark radio did not start");
+}
+
+void readProbeRadio() {  // one per call, so the page stays quick
+  ProbeRadio p;
+  if (!radioQ || xQueueReceive(radioQ, &p, 0) != pdTRUE) return;
+  if (!probeRadioGenuine(p, PROBE_KEY) || !probeReportValid(p.number, p.mv, p.battery)) return;
+  take();
+  const Landmark &m = landmarks[p.number];
+  if (probeCountNew(m.chip == (int32_t)p.chip, m.count, p.count)) storeProbe(p.number, p.mv, p.battery, p.chip, p.count);
+  give();
+}
+
+// A soil reading from a Pip-Landmark over Wi-Fi. PROBE_KEY opens this and nothing else.
 void handleProbe() {
   if (!sameText(server.header("X-Probe-Key"), PROBE_KEY)) {
     server.send(403, "text/plain", "Not allowed");
@@ -808,12 +844,9 @@ void handleProbe() {
   if (!argInt("n", 1, LANDMARKS, n) || !argInt("mv", 0, 3300, mv) || !argInt("batt", 0, 255, battery) ||
       !argInt("chip", 0, 0xFFFFFF, chip) || !probeReportValid(n, mv, battery)) return fail("Bad reading");
   take();
-  Landmark &m = landmarks[n];
-  int32_t now = upSeconds();
-  bool clash = probeClash(probeFresh(now, m.at), m.chip, chip);
-  if (!clash) m = {now, (int32_t)chip, (int16_t)mv, (uint8_t)battery};
+  bool stored = storeProbe(n, mv, battery, chip, landmarks[n].chip == chip ? landmarks[n].count : 0);
   give();
-  if (clash) server.send(409, "text/plain", "Another Landmark is using this number");
+  if (!stored) server.send(409, "text/plain", "Another Landmark is using this number");
   else ok();
 }
 
@@ -921,7 +954,8 @@ void handleState() {
     snprintf(b, sizeof b, "],\"probe\":%d,\"await\":%s}", pr.source[i], l[i].awaitProbe ? "true" : "false");
     j += b;
   }
-  j += String("],\"probeKey\":") + (sizeof(PROBE_KEY) > 1 ? "true" : "false") + ",\"landmarks\":[";
+  j += String("],\"probeKey\":") + (sizeof(PROBE_KEY) > 1 ? "true" : "false") + ",\"radio\":\"" +
+       (sizeof(PROBE_KEY) > 1 ? WiFi.macAddress() : String()) + "\",\"landmarks\":[";
   bool first = true;
   for (int n = 1; n <= LANDMARKS; n++) {
     if (lm[n].at < 0) continue;
@@ -1471,7 +1505,10 @@ void setup() {
   server.on("/api/login", HTTP_POST, handleLogin);
   server.on("/pip-link", HTTP_GET, handlePipLink);
   server.on("/pip-gadgets", HTTP_GET, handlePipGadgets);
-  if (sizeof(PROBE_KEY) > 1) server.on("/probe", HTTP_POST, handleProbe);
+  if (sizeof(PROBE_KEY) > 1) {
+    server.on("/probe", HTTP_POST, handleProbe);
+    probeRadioBegin();
+  }
   server.on("/api/pip", HTTP_POST, handlePipSwitch);
   server.on("/api/widgetkey", HTTP_POST, handleWidgetKey);
   server.on("/api/logout", HTTP_POST, handleLogout);
@@ -1491,6 +1528,7 @@ void setup() {
 void loop() {
   updateWifi();
   server.handleClient();
+  readProbeRadio();
   static uint32_t lastKeyTry = 0;
   if (keysDirty && millis() - lastKeyTry > 10000) {
     lastKeyTry = millis();
