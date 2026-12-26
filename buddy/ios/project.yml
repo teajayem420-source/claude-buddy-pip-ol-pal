@@ -9,8 +9,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.1"
+    CURRENT_PROJECT_VERSION: "2"
     CODE_SIGN_STYLE: Automatic
 targets:
   Pip:
@@ -27,6 +27,8 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSLocationWhenInUseUsageDescription: "Pip uses your location to find food and gas nearby and to show live weather."
+        NSBluetoothAlwaysUsageDescription: "Pip listens for trackers, cameras and other gadgets nearby. He never connects to them."
+        NSLocalNetworkUsageDescription: "Pip shares the gadgets this iPhone hears with Pip on your own PC, once you link them."
         CFBundleURLTypes:
           - CFBundleURLName: com.yourname.pip
             CFBundleURLSchemes: [pip]

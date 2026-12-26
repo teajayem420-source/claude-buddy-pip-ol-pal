@@ -6,12 +6,16 @@ import CoreLocation
 
 @main
 struct PipApp: App {
+    @Environment(\.scenePhase) private var phase
     var body: some Scene {
         WindowGroup {
             PipWebView()
                 .ignoresSafeArea(edges: .bottom)
                 .background(Color(red: 0.933, green: 0.965, blue: 0.945))
                 .onOpenURL { url in PipWeb.shared.open(panel: url.lastPathComponent) }   // pip://open/food from the widget
+                .onChange(of: phase, initial: true) { _, now in
+                    if now == .active { PipListener.shared.resume() } else { PipListener.shared.pause() }
+                }
         }
     }
 }
@@ -43,6 +47,18 @@ final class PipWeb: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessag
         getCurrentPosition: function (ok, fail) { var id = ++n; calls[id] = [ok, fail]; window.webkit.messageHandlers.pipLocation.postMessage(id); },
         watchPosition: function () { return 0; }, clearWatch: function () {}
       };
+      // gadgets heard nearby and the link to Pip on the PC: PipListener.swift sends its news to __pipHeard
+      var ears = { linked: false, state: 'off', nearby: [], bt: 'ask' };
+      var tell = function (m) { window.webkit.messageHandlers.pipListener.postMessage(m); };
+      window.__pipHeard = function (s) { ears = s; };
+      window.PipListenNative = {
+        gadgets: function () { return ears; },
+        listen: function () { tell({ do: 'listen' }); },
+        status: function () { var s = { linked: ears.linked, state: ears.state, address: ears.address }; if (ears.sent) s.ago = Math.max(0, Math.round((Date.now() - ears.sent) / 1000)); return JSON.stringify(s); },
+        link: function (a, c) { ears.state = 'linking'; tell({ do: 'link', address: a, code: c }); return ''; },
+        unlink: function () { ears.linked = false; ears.state = 'off'; tell({ do: 'unlink' }); },
+        stayAwake: function (on) { tell({ do: 'awake', on: !!on }); }
+      };
       try { Object.defineProperty(navigator, 'geolocation', { value: geo, configurable: true }); } catch (e) {}
     })();
     """
@@ -56,6 +72,11 @@ final class PipWeb: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessag
         webView = WKWebView(frame: .zero, configuration: config)
         super.init()
         config.userContentController.add(self, name: "pipLocation")
+        config.userContentController.add(self, name: "pipListener")
+        PipListener.shared.onChange = { [weak self] json in
+            guard let self = self, self.loaded else { return }
+            self.webView.evaluateJavaScript("window.__pipHeard && __pipHeard(\(json))")
+        }
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.isOpaque = false
@@ -78,7 +99,7 @@ final class PipWeb: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessag
     }
 
     // MARK: page loading and links
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { loaded = true; deliverPanel() }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { loaded = true; deliverPanel(); PipListener.shared.push() }
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else { return decisionHandler(.cancel) }
@@ -123,6 +144,10 @@ final class PipWeb: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessag
 
     // MARK: location
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        if message.name == "pipListener" {
+            if let m = message.body as? [String: Any] { PipListener.shared.handle(m) }
+            return
+        }
         guard message.name == "pipLocation", let id = message.body as? Int else { return }
         waiting.append(id)
         switch location.authorizationStatus {

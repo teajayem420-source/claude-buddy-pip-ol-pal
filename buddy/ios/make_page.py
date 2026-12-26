@@ -29,6 +29,8 @@ page = page[:at] + "<script>window.PIP_LOCAL = %s;</script>\n" % js(data) + page
 os.makedirs(os.path.join(IOS, "Pip", "web"), exist_ok=True)
 open(os.path.join(IOS, "Pip", "web", "index.html"), "w", encoding="utf-8").write(page)
 
+shutil.copy(os.path.join(BUDDY, "pip-gadgets.json"), os.path.join(IOS, "Pip", "pip-gadgets.json"))   # what gadgets look like over the air (SquachWatch-CYD, GPL-3.0)
+
 # 2. the widget's own copies of the outfits and jokes
 for name in ("pip-festive.json", "pip-jokes.txt"):
     shutil.copy(os.path.join(BUDDY, name), os.path.join(IOS, "PipWidget", name))

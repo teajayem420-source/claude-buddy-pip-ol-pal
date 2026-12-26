@@ -1104,6 +1104,7 @@ panel.addEventListener('click', e => {
 // screen or read notifications, new apps, open or fake Wi-Fi, new Bluetooth devices). He only looks, never changes.
 // Opened from the PC, the Guard panel shows the PC's Pip-Guard results instead.
 const GN = window.PipGuardNative || null;
+const LN = window.PipListenNative || null;   // the phone app's link to Pip on the PC
 let guardRes = LOCAL ? store.get('guardRes', null) : null;
 const guardIsOn = () => store.get('guardOn', true);
 const guardAlarm = () => guardIsOn() && guardRes && guardRes.issues ? guardRes.issues.filter(i => i.level !== 'info') : [];
@@ -1136,7 +1137,7 @@ function growl(force) {
     setTimeout(() => ac.close(), (len + 0.5) * 1000);
   } catch (e) {}
 }
-window.pipGuardPerms = () => { runGuard(); if ($('gPanel')) showGuard(); if ($('gdPanel')) showGadgets(); };
+window.pipGuardPerms = () => { runGuard(); if ($('gPanel')) showGuard(); if ($('gdPanel') && !$('lkForm')) showGadgets(); };
 async function showGuard() {
   let r;
   try { r = await api('/api/guard'); } catch (e) { setPanel('<h2>Guard</h2><p>Couldn\'t ask Pip-Guard right now.</p>'); return; }
@@ -1190,6 +1191,7 @@ const GADGET_COLOR = { FLOCK: '#e8605a', ALPR: '#e8605a', RAVEN: '#e8605a', AXON
   SKIMMER: '#c44fc4', DEAUTH: '#c44fc4', EVILTWIN: '#c44fc4', HACKER: '#c44fc4', DRONE: '#3bb8d8', AIRTAG: '#d9b40f', SAMSUNG_TAG: '#d9b40f', GOOGLE_TAG: '#d9b40f', TILE: '#d9b40f' };
 let gadgetTimer = null;
 async function gadgetData(scan) {
+  if (window.PIP_IOS) { if (scan) LN.listen(); const g = LN.gadgets(); return { where: 'phone', checked: g.checked, nearby: g.nearby, bt: g.bt }; }
   if (LOCAL && GN) { if (scan) runGuard(); return { where: 'phone', checked: guardRes && guardRes.checked, nearby: (guardRes && guardRes.nearby) || [], perm: !guardRes || !guardRes.perms || guardRes.perms.bt }; }
   return api(scan ? '/api/gadgets/scan' : '/api/gadgets', scan ? {} : undefined);
 }
@@ -1206,8 +1208,7 @@ function ago(iso) {
 async function showGadgets(scanning) {
   clearInterval(gadgetTimer); gadgetTimer = null;
   let h = '<div id="gdPanel"><h2>Gadgets nearby</h2>';
-  if (window.PIP_IOS) { setPanel(h + '<p>iPhones don\'t let apps listen for other gadgets\' radios in the background, so Pip can\'t list them here. Pip on your PC, Mac, Android phone or watch can.</p></div>'); return; }
-  if (LOCAL && !GN && !DESK) { setPanel(h + '<p>Pip can only listen for gadgets from inside the Pip app for Android, or on a computer running Pip.</p></div>'); return; }
+  if (LOCAL && !GN && !DESK && !window.PIP_IOS) { setPanel(h + '<p>Pip can only listen for gadgets from inside the Pip app, or on a computer running Pip.</p></div>'); return; }
   let r;
   try { r = await gadgetData(false); } catch (e) { setPanel(h + '<p>Couldn\'t ask Pip about gadgets right now.</p></div>'); return; }
   const list = (r && r.nearby) || [], here = list.filter(g => g.now);
@@ -1215,22 +1216,65 @@ async function showGadgets(scanning) {
   h += '<p>' + (scanning ? '<b>Listening...</b> ' : '') + (list.length ? '<b>' + here.length + '</b> heard just now' + (list.length > here.length ? ', ' + (list.length - here.length) + ' earlier in the last hour' : '') : 'No gadgets heard in the last hour.') +
     '<br><span class="muted">Heard by ' + where + (r.checked ? ', last listened ' + esc(ago(r.checked)) : '') + '</span></p>';
   list.forEach(g => {
-    const tags = (g.quiet ? '<span class="tag">' + esc(g.quiet) + '</span>' : '') + (!g.quiet && !g.known ? '<span class="tag new">new</span>' : '') + (g.known ? '<span class="tag">known</span>' : '');
+    const tags = (g.quiet ? '<span class="tag">' + esc(g.quiet) + '</span>' : '') + (!g.quiet && g.known === false ? '<span class="tag new">new</span>' : '') + (g.known ? '<span class="tag">known</span>' : '');
     h += '<div class="gd' + (g.now ? '' : ' gone') + '" style="--c:' + (GADGET_COLOR[g.type] || '#8fb3a4') + '"><div class="gm"><b>' + esc(g.label || g.type) + tags + '</b><span>' + esc(g.what || '') + ' &middot; ' + esc(g.via || '') + '</span><br>' +
       '<span>' + (g.now ? 'Last broadcast ' : 'Not heard since ') + esc(ago(g.last)) + '</span></div><div class="gs">' + signalBars(g.rssi) + '<br>' + (g.rssi == null ? '?' : g.rssi + ' dBm') + '</div></div>';
   });
+  h += listenHtml();
+  if (window.PIP_IOS) h += '<p class="muted">' + (r.bt === 'denied' ? 'Pip can\'t listen until you allow Bluetooth in Settings > Privacy &amp; Security > Bluetooth. ' : r.bt === 'off' ? 'Bluetooth is off. ' : '') +
+    'On an iPhone Pip only hears Bluetooth gadgets, and probably not AirTags, because Apple keeps those to itself.</p>';
   if (r.where === 'phone' && r.perm === false) h += '<p class="muted">To hear Bluetooth gadgets Pip needs the Nearby devices permission.</p><button id="gdPerm" style="width:100%">Let Pip listen for gadgets</button>';
   h += '<div class="grid"><button id="gdNow" class="primary" style="grid-column: span 3"' + (scanning ? ' disabled' : '') + '>' + (scanning ? 'Listening...' : 'Refresh') + '</button></div>' +
     '<p class="muted">Stronger signal (closer to 0 dBm, more bars) means closer. Pip only listens; nothing is sent to these gadgets. Faded rows weren\'t heard in the last check.</p></div>';
   setPanel(h);
   const b = $('gdNow'); if (b) b.onclick = refreshGadgets;
+  bindListen();
   const pb = $('gdPerm'); if (pb) pb.onclick = () => GN && GN.askPerms();
-  gadgetTimer = setInterval(() => { if ($('gdPanel')) { if (!$('gdNow') || !$('gdNow').disabled) showGadgets(); } else { clearInterval(gadgetTimer); gadgetTimer = null; } }, 30000);
+  gadgetTimer = setInterval(() => { if ($('gdPanel')) { if (!$('lkForm') && (!$('gdNow') || !$('gdNow').disabled)) showGadgets(); } else { clearInterval(gadgetTimer); gadgetTimer = null; if (LN) LN.stayAwake(false); } }, 30000);
+}
+// This phone as one more listener for the house (Android app). Linked with the address and code from Pip's menu > Phone link.
+const LINK_SAYS = { starting: 'Getting ready...', linking: 'Linking...', ok: 'Sharing what this phone hears with your PC.', nobt: 'Linked, but Bluetooth is off. Turn it on to hear trackers.',
+  away: 'Can\'t reach your PC. Is it on, with Phone link turned on?', elsewhere: 'Not on the Wi-Fi you linked on, so Pip isn\'t listening for the house.', code: 'Your PC didn\'t accept that code. Link again with the code it shows now.',
+  lan: 'Your iPhone is blocking Pip from your home network. Allow it in Settings > Privacy & Security > Local Network.',
+  wait: 'Too many wrong codes. Wait 15 minutes, then try again.', old: 'Pip on your PC needs an update before phones can join.', perm: 'Pip needs the Location and Nearby devices permissions to listen.' };
+const LINK_WRONG = { address: 'That isn\'t a home address. It looks like 192.168.1.20.', digits: 'The code is 6 digits.', wifi: 'Connect to your home Wi-Fi and turn on Location, then try again.' };
+function linkStatus() { try { return JSON.parse(LN.status()); } catch (e) { return { linked: false, state: 'off' }; } }
+function listenHtml() {
+  if (!LN) return '';
+  const s = linkStatus();
+  LN.stayAwake(!!s.linked && s.state !== 'elsewhere');
+  if (!s.linked) return '<div class="gi info"><b>Listen for the house</b><p>Link this phone to Pip on your PC, and gadgets it hears join your house list.</p><button id="lkOpen">Link to my PC</button></div>';
+  return '<div class="gi info"><b>Listening for the house</b><p>' + esc(LINK_SAYS[s.state] || '') + (s.ago != null ? ' Last sent ' + (s.ago < 60 ? s.ago + 's' : Math.floor(s.ago / 60) + ' min') + ' ago.' : '') +
+    '</p><p class="muted">Works while Pip is open. The screen stays on while you\'re on this page.</p><button id="lkOpen">Link again</button> <button id="lkOff">Unlink</button></div>';
+}
+function bindListen() {
+  const o = $('lkOpen'), f = $('lkOff');
+  if (o) o.onclick = showLink;
+  if (f) f.onclick = () => { if (confirm('Stop sharing what this phone hears with your PC?')) { LN.unlink(); LN.stayAwake(false); setTimeout(showGadgets, 300); } };
+}
+function showLink() {
+  setPanel('<div id="gdPanel"><div id="lkForm"><h2>Link to my PC</h2><p>On your PC, open Pip\'s menu &gt; Phone link. Copy the address and code it shows. This phone must be on your home Wi-Fi.</p>' +
+    '<input type="text" id="lkAddr" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="192.168.1.20" value="' + esc(linkStatus().address || '') + '">' +
+    '<input type="text" id="lkCode" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6-digit code">' +
+    '<p class="err" id="lkErr"></p><div class="grid"><button id="lkGo" class="primary" style="grid-column: span 2">Link</button><button id="lkBack">Back</button></div></div></div>');
+  $('lkBack').onclick = () => showGadgets();
+  $('lkGo').onclick = async () => {
+    const wrong = LN.link($('lkAddr').value, $('lkCode').value.trim());
+    if (wrong === 'perm') { $('lkErr').textContent = 'Allow the permissions, then tap Link again.'; GN.askPerms(); return; }
+    if (wrong) { $('lkErr').textContent = LINK_WRONG[wrong]; return; }
+    $('lkErr').textContent = LINK_SAYS.linking; $('lkGo').disabled = true;
+    let s = linkStatus();
+    for (let i = 0; i < 32 && s.state === 'linking'; i++) { await new Promise(ok => setTimeout(ok, 500)); s = linkStatus(); }
+    if (!$('lkForm')) return;
+    if (s.state === 'ok' || s.state === 'nobt') { say('Linked! I\'m all ears.', 4); showGadgets(); return; }
+    $('lkGo').disabled = false; $('lkErr').textContent = LINK_WRONG[s.state] || LINK_SAYS[s.state] || LINK_SAYS.away;
+  };
 }
 async function refreshGadgets() {
   say('Ears up! Listening...', 3);
   let before = null; try { before = (await gadgetData(false)).checked; } catch (e) {}
   await showGadgets(true);
+  if (window.PIP_IOS) { await gadgetData(true); setTimeout(() => { if ($('gdPanel') && !$('lkForm')) showGadgets(); }, 5000); return; }   // the iPhone keeps listening; just look again
   if (LOCAL && GN) { setTimeout(async () => { try { await gadgetData(true); } catch (e) {} showGadgets(); }, 80); return; }   // the phone listens for 5 s
   try { await gadgetData(true); } catch (e) {}
   for (let i = 0; i < 25; i++) {   // the computer's check takes 10-20 seconds
@@ -1241,7 +1285,7 @@ async function refreshGadgets() {
   }
   if ($('gdPanel')) showGadgets();
 }
-$('bGadgets').onclick = () => showGadgets();
+$('bGadgets').onclick = () => { if (window.PIP_IOS) LN.listen(); showGadgets(); };
 
 // ---------- home-screen widget (Android app) ----------
 // The app draws Pip's widget frames with the same pixel art, so the widget wears the same outfit and background.
