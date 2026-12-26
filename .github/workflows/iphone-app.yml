@@ -51,6 +51,7 @@ jobs:
           pid=$(xcrun simctl launch "$phone" com.yourname.pip | awk '{print $2}')
           sleep 30
           xcrun simctl io "$phone" screenshot started.png
+          sips -Z 640 -s format jpeg -s formatOptions 50 started.png --out started.jpg > /dev/null && echo "SCREEN $(base64 -i started.jpg | tr -d '\n')"   # small copy in the log
           kill -0 "$pid" && echo "Still running after 30 seconds"
       - uses: actions/upload-artifact@v4
         if: always()
