@@ -16,7 +16,9 @@
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <!-- plain http is only for the link to Pip on your own PC; PipListener refuses anything but home addresses -->
     <application
+        android:usesCleartextTraffic="true"
         android:label="Pip"
         android:icon="@drawable/ic_launcher"
         android:allowBackup="true"

@@ -306,7 +306,7 @@ public class PipGuard {
     }
 
     // What one Bluetooth advert is, or null. Mirrors the watch's detect.cpp and the PC's pip-guard.ps1.
-    private String[] bleGadget(byte[] p, String name, String addr, boolean pub) {
+    String[] bleGadget(byte[] p, String name, String addr, boolean pub) {
         JSONObject s = sig();
         StringBuilder hx = new StringBuilder(); for (byte x : p) hx.append(String.format("%02X", x & 0xFF)); String hex = hx.toString();
         if (hex.matches(".*4C0012(19|02).*") || hex.contains("1EFF4C00") || hex.matches(".*4C000719..0055.*"))
@@ -366,9 +366,11 @@ public class PipGuard {
         synchronized (found) { return new java.util.HashMap<String, String[]>(found); }
     }
 
-    private void gadgets(boolean acceptAll) throws JSONException {
-        nearby = new JSONArray();
-        java.util.Map<String, String[]> found = new java.util.LinkedHashMap<String, String[]>();   // row id -> {type, what, conf, via, baseline key, rssi, time}
+    static boolean isQuiet(String type) { return QUIET.contains(type); }
+
+    // Wi-Fi networks that look like gadgets: address -> {type, what, conf, rssi, time}
+    java.util.Map<String, String[]> wifiGadgets() {
+        java.util.Map<String, String[]> found = new java.util.LinkedHashMap<String, String[]>();
         long nowMs = System.currentTimeMillis();
         JSONObject s = sig();
         WifiManager wm = (WifiManager) ctx.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
@@ -382,7 +384,18 @@ public class PipGuard {
             if (m == null && pre != null) for (int i = 0; i < pre.length(); i++) { JSONObject o = pre.optJSONObject(i); if (o != null && ssid.toUpperCase(Locale.US).startsWith(o.optString("prefix").toUpperCase(Locale.US))) { m = new String[] { o.optString("type"), o.optString("name") + " (" + ssid + ")", "HIGH" }; break; } }
             if (m == null && b.length() >= 8) { String[] o = findBy(s.optJSONArray("oui"), "p", b.substring(0, 8)); if (o != null) m = new String[] { o[0], o[1] + " Wi-Fi '" + ssid + "'", o[2] }; }
             long at = nowMs - (android.os.SystemClock.elapsedRealtime() - r.timestamp / 1000L);   // when this network last broadcast
-            if (m != null) found.put("wifi " + b, new String[] { m[0], m[1], m[2], "Wi-Fi", m[0] + " | wifi " + b, String.valueOf(r.level), String.valueOf(at) });
+            if (m != null) found.put(b, new String[] { m[0], m[1], m[2], String.valueOf(r.level), String.valueOf(at) });
+        }
+        return found;
+    }
+
+    private void gadgets(boolean acceptAll) throws JSONException {
+        nearby = new JSONArray();
+        java.util.Map<String, String[]> found = new java.util.LinkedHashMap<String, String[]>();   // row id -> {type, what, conf, via, baseline key, rssi, time}
+        long nowMs = System.currentTimeMillis();
+        for (java.util.Map.Entry<String, String[]> e : wifiGadgets().entrySet()) {
+            String[] g = e.getValue();
+            found.put("wifi " + e.getKey(), new String[] { g[0], g[1], g[2], "Wi-Fi", g[0] + " | wifi " + e.getKey(), g[3], g[4] });
         }
         for (java.util.Map.Entry<String, String[]> e : bleListen(5000).entrySet()) {
             String[] g = e.getValue();

@@ -16,6 +16,7 @@ import android.webkit.WebViewClient;
 // Pip's Android app: shows Pip's page (bundled inside the app) full screen.
 public class MainActivity extends Activity {
     private WebView web;
+    private PipListener listener;    // shares gadgets this phone hears with Pip on your PC, once linked
     private GeolocationPermissions.Callback pendingCallback;
     private String pendingOrigin;
     private String openPanel;        // a home-screen widget button asked for this panel (joke, food, gas, guard, games)
@@ -34,7 +35,10 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(true);
         s.setAllowUniversalAccessFromFileURLs(true);   // lets Pip's own page ask OpenStreetMap for places
         s.setMediaPlaybackRequiresUserGesture(false);  // so Pip-Guard can growl when it finds something
-        web.addJavascriptInterface(new PipGuard(this, this), "PipGuardNative");   // Pip-Guard's phone checks (read-only)
+        PipGuard guard = new PipGuard(this, this);
+        listener = new PipListener(this, guard);
+        web.addJavascriptInterface(listener, "PipListenNative");
+        web.addJavascriptInterface(guard, "PipGuardNative");   // Pip-Guard's phone checks (read-only)
         web.addJavascriptInterface(new PipWidgetBridge(this), "PipWidgetNative");  // keeps the home-screen widget looking like Pip
 
         web.setWebViewClient(new WebViewClient() {
@@ -67,6 +71,13 @@ public class MainActivity extends Activity {
         if (saved != null) web.restoreState(saved);
         else web.loadUrl("file:///android_asset/index.html");
     }
+
+    @Override
+    protected void onResume() { super.onResume(); listener.resume(); }
+    @Override
+    protected void onPause() { listener.pause(); super.onPause(); }
+    @Override
+    protected void onDestroy() { listener.close(); super.onDestroy(); }
 
     @Override
     protected void onNewIntent(Intent intent) {   // widget button tapped while Pip was already open
