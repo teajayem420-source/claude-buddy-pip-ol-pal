@@ -31,20 +31,23 @@ struct Blip {
   }
 };
 bool radarOpen = false;
-struct { std::vector<Blip> blips; uint32_t dwell[12] = {}, lastStep = 0, doneAt = 0; float front = 0; bool sweeping = false; int depth = 0; } rd;
+struct { bool on = false, turning = false; uint8_t mac[6] = {}; DetectionType type = DetectionType::UNKNOWN; } tk;   // the gadget the low power face follows
+bool tracked(const uint8_t *mac, DetectionType t) { return tk.on && tk.type == t && !memcmp(tk.mac, mac, 6); }
+void faceGo(); void houseView(); void houseStop();
+struct { std::vector<Blip> blips; uint32_t dwell[12] = {}, lastStep = 0, doneAt = 0; float front = 0; bool sweeping = false, house = false; int depth = 0; } rd;   // house: showing the map in houseview.h
 float fakeTurn = 0;                              // test builds only
 float turned() { return facing - rd.front + fakeTurn; }
 Blip *blipFor(const uint8_t *mac, DetectionType t) { for (auto &x : rd.blips) if (x.type == t && !memcmp(x.mac, mac, 6)) return &x; return nullptr; }
 void radarHit(const uint8_t *mac, DetectionType t, int8_t rssi) {   // called from Detect::loop(), on the same task as the screen
+  if (!radarOpen && !tracked(mac, t)) return;
   Blip *b = blipFor(mac, t);
   if (!b) {
-    if (rd.blips.size() >= 12) rd.blips.erase(std::min_element(rd.blips.begin(), rd.blips.end(), [](const Blip &x, const Blip &y) { return x.last < y.last; }));
+    if (rd.blips.size() >= 12) rd.blips.erase(std::min_element(rd.blips.begin(), rd.blips.end(), [](const Blip &x, const Blip &y) { bool tx = tracked(x.mac, x.type), ty = tracked(y.mac, y.type); return tx != ty ? ty : x.last < y.last; }));
     rd.blips.push_back(Blip()); b = &rd.blips.back(); b->reset(); memcpy(b->mac, mac, 6); b->type = t;
   }
   b->hear(rssi); if (rd.sweeping) b->add(rssi, turned());
 }
 bool radarShowing() { return radarOpen && (int)pages.size() >= rd.depth; }
-void closeRadar() { radarOpen = false; motionOn = false; Detect::radar(nullptr); }
 void startTurn() { for (auto &b : rd.blips) b.clearTurn(); for (auto &d : rd.dwell) d = 0; rd.front = facing; rd.sweeping = true; rd.doneAt = 0; rd.lastStep = millis(); }
 void endTurn() {
   rd.sweeping = false; rd.doneAt = millis() | 1; int ahead = 0, behind = 0;
@@ -52,6 +55,20 @@ void endTurn() {
   react(ahead ? BIG : CURIOUS, ahead ? String(ahead) + " ahead of you!" : behind ? String("Nothing ahead, only behind you.") : String("I couldn't tell which way."), 5);
 }
 bool aimed(const Blip &b) { return b.known && rd.doneAt && millis() - rd.doneAt < 120000; }   // you've probably walked off by then
+void listenSync() {                              // the motion sensor and quick signal reports run only while something needs them
+  bool hear = radarOpen || (saving && tk.on), turn = radarOpen || (saving && tk.on && (tk.turning || rd.sweeping || (rd.doneAt && millis() - rd.doneAt < 120000)));
+  static bool hearing = false; if (hear != hearing) { hearing = hear; Detect::radar(hear ? radarHit : nullptr); }
+  static bool map = false; bool m = radarOpen && rd.house; if (map && !m) houseStop(); map = m;
+  if (turn != motionOn) { motionOn = turn; if (!turn) { rd.doneAt = 0; rd.sweeping = false; } }   // with the sensor off he can't know which way you've turned
+}
+void closeRadar() { radarOpen = false; listenSync(); }
+int turnStep() {                                 // notes which way you're facing during a sweep: how many of the 12 slices are done
+  uint32_t now = millis(); float t = turned(); int done = 0;
+  if (rd.sweeping && fabsf(t) <= 95) rd.dwell[max(0, min(11, (int)floorf((t + 90) / 15)))] += min((uint32_t)500, now - rd.lastStep);
+  rd.lastStep = now; for (auto d : rd.dwell) done += d >= 1000; if (rd.sweeping && done == 12) endTurn();
+  return done;
+}
+void trackThis(const uint8_t *mac, DetectionType t) { memcpy(tk.mac, mac, 6); tk.type = t; tk.on = true; tk.turning = false; }
 
 void huntPage(const uint8_t *mac, DetectionType t) {
   Blip *b = blipFor(mac, t); if (!b) { heading("Lost it!"); para("It's too far away now, or it changed its address."); return; }
@@ -65,15 +82,15 @@ void huntPage(const uint8_t *mac, DetectionType t) {
   textC(ago > 12 ? "Gone quiet..." : trend > 0 ? "WARMER!" : trend < 0 ? "Colder" : "Steady", 205, cy, 3, ago > 12 ? MUTED : trend > 0 ? 0xf2a541 : trend < 0 ? 0x4fa3e0 : MUTED); cy += 38;
   para(String((int)b->level) + " dBm, heard " + String(ago) + " s ago");
   if (aimed(*b)) { float r = turnTo(b->dir - turned()); para(fabsf(r) < 25 ? "Probably straight ahead" : fabsf(r) > 90 ? "Probably behind you" : r > 0 ? "Probably ahead, to the right" : "Probably ahead, to the left", GOLD); }
+  if (tracked(mac, t)) { if (btn("Stop tracking")) tk.on = false; } else if (btn("Track on watch face", 1)) { trackThis(mac, t); faceGo(); return; }
   para("Walk slowly and wait a few seconds between steps. Trackers can go quiet for a while, and swap addresses.");
 }
 void radarPage() {
+  if (rd.house) { houseView(); return; }
   for (auto &b : rd.blips) if (!b.what[0]) for (int i = 0; i < Detect::count(); i++) { const Catch &c = Detect::at(i); if (c.type == b.type && !memcmp(c.mac, b.mac, 6)) { b.ble = c.ble; strlcpy(b.what, c.what, sizeof(b.what)); } }
-  const int X = 205, Y = 408, R = 186; uint32_t now = millis(); float t = turned(); int done = 0;
+  const int X = 205, Y = 408, R = 186; uint32_t now = millis(); float t = turned(); int done = turnStep();
   auto rad = [](float d) { return (int)(R * logf(1 + min(d, 60.0f)) / logf(61)); };
   auto at = [&](float deg, int r, int &x, int &y) { float a = (deg - 90) * PI / 180; x = X + (int)(r * cosf(a)); y = Y + (int)(r * sinf(a)); };
-  if (rd.sweeping && fabsf(t) <= 95) rd.dwell[max(0, min(11, (int)floorf((t + 90) / 15)))] += min((uint32_t)500, now - rd.lastStep);
-  rd.lastStep = now; for (auto d : rd.dwell) done += d >= 1000; if (rd.sweeping && done == 12) endTurn();
   gfx->fillCircle(X, Y, R, C(0x0c2a1c)); for (float d : {2.0f, 5.0f, 15.0f, 40.0f}) gfx->drawCircle(X, Y, rad(d), C(0x2f6b4c));
   gfx->fillRect(0, Y + 1, 410, 502 - Y, C(PAGE)); gfx->drawFastHLine(X - R, Y, 2 * R, C(0x2f6b4c)); gfx->drawFastVLine(X, Y - R, R, C(0x1c4631));
   for (float d : {2.0f, 5.0f, 15.0f, 40.0f}) text(String((int)d) + "m", X + 4, Y - rad(d) + 4, 1, 0x7fae95);
@@ -101,7 +118,7 @@ void radarPage() {
   }
   if (!shown) textC(behind ? "Nothing ahead" : "Listening...", X, 90, 2, MUTED);
   gfx->fillTriangle(X, Y - 14, X - 9, Y, X + 9, Y, 0xFFFF);   // you, facing up
-  textC("Ahead of you", X, 24, 2, GOLD); if (btnAt(326, 8, 58, 44, "X")) { back(); return; }
+  textC("Ahead of you", X, 24, 2, GOLD); if (!rd.sweeping && btnAt(26, 8, 98, 44, "House")) { rd.house = true; return; } if (btnAt(326, 8, 58, 44, "X")) { back(); return; }
   String note; uint32_t nc = MUTED;
   if (!motionOk) { note = "Motion sensor not found"; nc = WARN; }
   else if (!motionReady) note = "Hold still a moment...";
@@ -112,6 +129,6 @@ void radarPage() {
   else if (btnAt(70, 440, 270, 50, "Find directions", 1, motionOk && motionReady)) startTurn();
 }
 void openRadar() {
-  rd.blips.clear(); for (auto &d : rd.dwell) d = 0; rd.sweeping = false; rd.doneAt = 0; rd.front = facing; motionOn = true; radarOpen = true; Detect::radar(radarHit);
+  rd.blips.erase(std::remove_if(rd.blips.begin(), rd.blips.end(), [](const Blip &b) { return !tracked(b.mac, b.type); }), rd.blips.end()); for (auto &d : rd.dwell) d = 0; rd.sweeping = false; rd.doneAt = 0; rd.front = facing; rd.house = false; radarOpen = true; listenSync();
   go(radarPage, true); rd.depth = pages.size();
 }

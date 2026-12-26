@@ -5,10 +5,17 @@ import json
 import re
 import sys
 
-RISKY = re.compile(r"(curl|wget|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^|\r\n]*\|\s*(sudo\s+)?(node|bash|sh|zsh|python3?|perl|ruby|iex|Invoke-Expression|powershell|pwsh)\b"
-                   r"|\biex\s*\(\s*(New-Object\s+Net\.WebClient|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)|-e(nc|ncodedcommand)?\s+[A-Za-z0-9+/=]{40,}"
-                   r"|certutil(\.exe)?\s+[^\r\n]*-urlcache|bitsadmin(\.exe)?\s+[^\r\n]*/transfer|mshta(\.exe)?\s+https?:"
-                   r"|\b(bash|sh|zsh)\s+(-c\s+)?[\"']?\$\(\s*(curl|wget)\b|\b(bash|sh|zsh)\s+<\(\s*(curl|wget)\b", re.I)
+RISKY = re.compile(r"""(curl|wget|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^|\r\n]*(\|[^|\r\n]+){0,3}\|\s*(sudo\s+)?(bash|sh|zsh|dash|iex|Invoke-Expression|powershell|pwsh)\b"""
+                   r"""|(curl|wget|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^|\r\n]*(\|[^|\r\n]+){0,3}\|\s*(sudo\s+)?(node|python3?|perl|ruby)(\s+-[uBsSI]+)*\s*($|[|;&)"\'\\\r\n]|-(\s|$|["\'\\]))"""
+                   r"""|(curl|wget|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^|\r\n]*(\|[^|\r\n]+){0,3}\|\s*(sudo\s+)?(node|python3?|perl|ruby)\s[^|\r\n]*\b(exec|eval)\b"""
+                   r"""|\b(bash|sh|zsh|dash|eval|source)\s+(-\w+\s+)*[\\"\']*(\$\(|`|<\()\s*(curl|wget)\b"""
+                   r"""|(^|[\s;&"\\])\.\s+<\(\s*(curl|wget)\b"""
+                   r"""|\b(iex|Invoke-Expression)\b[^|;\r\n]*(\b(iwr|irm|curl|wget|Invoke-WebRequest|Invoke-RestMethod)\b|Net\.WebClient)"""
+                   r"""|\[scriptblock\]::Create\([^|;\r\n]*\b(iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b"""
+                   r"""|\b(powershell|pwsh)(\.exe)?\b[^|;\r\n]*\s-e[a-z]*\s+[\\"\']*[A-Za-z0-9+/=]{40,}"""
+                   r"""|certutil(\.exe)?\s+[^\r\n]*-urlcache"""
+                   r"""|bitsadmin(\.exe)?\s+[^\r\n]*/transfer"""
+                   r"""|mshta(\.exe)?\s+[\\"\']*https?:""", re.I)
 
 try:
     call = json.loads(sys.stdin.read())

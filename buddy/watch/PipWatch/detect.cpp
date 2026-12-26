@@ -99,6 +99,15 @@ void countDeauth(const uint8_t *tx, const uint8_t *rx, int8_t rssi, uint8_t ch) 
   if (kick[slot].n == 12 || (bcast && kick[slot].n == 6)) push(recentW, tx, DetectionType::DEAUTH, rssi, ch, false, "");
 }
 
+// Up to three senders on your own Wi-Fi that the house map listens for: their last 16 signals.
+struct Follow { bool on; uint8_t mac[6]; uint8_t n; int8_t rssi[16]; uint32_t t[16]; };
+Follow followBuf[3]; volatile bool following = false; portMUX_TYPE followLock = portMUX_INITIALIZER_UNLOCKED;
+void noteFollow(const uint8_t *tx, int8_t rssi) {
+  portENTER_CRITICAL(&followLock);
+  for (auto &x : followBuf) if (x.on && !memcmp(x.mac, tx, 6)) { int i = x.n++ % 16; x.rssi[i] = rssi; x.t[i] = millis() | 1; }
+  portEXIT_CRITICAL(&followLock);
+}
+
 void onWifi(void *buf, wifi_promiscuous_pkt_type_t type) {
   if (type != WIFI_PKT_MGMT && type != WIFI_PKT_DATA) return;
   const wifi_promiscuous_pkt_t *p = (const wifi_promiscuous_pkt_t *)buf;
@@ -108,6 +117,7 @@ void onWifi(void *buf, wifi_promiscuous_pkt_type_t type) {
   int8_t rssi = p->rx_ctrl.rssi; uint8_t ch = p->rx_ctrl.channel;
   uint8_t ftype = (f[0] >> 2) & 3, sub = f[0] >> 4;
   const uint8_t *a1 = f + 4, *a2 = f + 10, *a3 = f + 16;
+  if (following && (ftype == 0 || !(f[1] & 0x02))) noteFollow(a2, rssi);   // only straight from its own antenna, not passed on by the router
 
   if (ftype == 0 && (sub == 8 || sub == 5)) {   // beacon or probe response: an access point
     if (len < 36) return;
@@ -259,9 +269,22 @@ void setScanMode(bool scanMode) {
   startPromisc();
 }
 
+bool wifiOn = true;
+void quiet(int level, bool wifi) {
+  if (bleOk) {                                   // a scan picks up new timings when it restarts
+    BLEScan s = BLE.getScan(); s.stop(); s.clearResults();
+    s.setInterval(level == 2 ? 1000 : 100); s.setWindow(level == 2 ? 120 : 60);
+  }
+  if (wifi == wifiOn) return;
+  wifiOn = wifi;
+  if (!wifi) { esp_wifi_set_promiscuous(false); WiFi.setAutoReconnect(false); WiFi.disconnect(false, false); WiFi.mode(WIFI_OFF); }
+  else WiFi.mode(WIFI_STA);                      // the caller joins the network and picks the scan mode again
+}
+
 void loop() {
   uint32_t now = millis();
-  if (scanning && now - lastHop > 260) {   // Scan mode: visit every channel about every 3.5 s
+  if (!wifiOn) {}                                // nothing to tune
+  else if (scanning && now - lastHop > 260) {   // Scan mode: visit every channel about every 3.5 s
     lastHop = now;
     curCh = curCh % 13 + 1;
     esp_wifi_set_channel(curCh, WIFI_SECOND_CHAN_NONE);
@@ -277,6 +300,19 @@ void loop() {
 }
 
 void radar(void (*hook)(const uint8_t *, DetectionType, int8_t)) { hitHook = hook; repeatMs = hook ? 150 : 2000; }
+void follow(int slot, const uint8_t *mac) {
+  portENTER_CRITICAL(&followLock);
+  Follow &x = followBuf[slot]; memset(&x, 0, sizeof(x)); if (mac) { memcpy(x.mac, mac, 6); x.on = true; }
+  following = followBuf[0].on || followBuf[1].on || followBuf[2].on;
+  portEXIT_CRITICAL(&followLock);
+}
+bool followed(int slot, uint32_t withinMs, int &rssi) {
+  Follow x; portENTER_CRITICAL(&followLock); x = followBuf[slot]; portEXIT_CRITICAL(&followLock);
+  int8_t v[16]; int n = 0; uint32_t now = millis(); for (int i = 0; i < 16; i++) if (x.t[i] && now - x.t[i] <= withinMs) v[n++] = x.rssi[i];
+  if (n < 2) return false;
+  for (int i = 1; i < n; i++) for (int j = i; j && v[j] < v[j - 1]; j--) { int8_t k = v[j]; v[j] = v[j - 1]; v[j - 1] = k; }
+  rssi = v[n / 2]; return true;
+}
 int count() { return logN; }
 const Catch &at(int i) { return logBuf[i]; }
 uint32_t total() { return totalCatches; }

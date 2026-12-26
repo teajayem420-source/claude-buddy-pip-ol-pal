@@ -88,26 +88,33 @@ typedef std::function<void(int, const String &)> Reply;   // HTTP status (or bel
 struct Ask { String path, body, ip, key; Reply cb; int code = -1; String res; };
 QueueHandle_t askQ, replyQ;
 bool homeAddress(const IPAddress &a) { return a[0] == 10 || (a[0] == 172 && a[1] >= 16 && a[1] <= 31) || (a[0] == 192 && a[1] == 168); }
+// One line of the answer. Resting between looks matters: the library's own readStringUntil spins without a break, and if the PC was
+// slow to answer that starved the chip's other jobs until its watchdog restarted the watch.
+String readLine(WiFiClient &c, uint32_t by) {
+  String s; while ((int32_t)(by - millis()) > 0 && s.length() < 2000) { int ch = c.available() ? c.read() : -1; if (ch == '\n') break; if (ch >= 0) s += (char)ch; else { if (!c.connected() && !c.available()) break; vTaskDelay(pdMS_TO_TICKS(5)); } }
+  return s;
+}
 void httpAsk(Ask &a) {
   IPAddress ip; if (WiFi.status() != WL_CONNECTED || !ip.fromString(a.ip) || !homeAddress(ip)) return;
   WiFiClient c; if (!c.connect(ip, PC_PORT, 2500)) return;
-  c.setTimeout(6000);
+  uint32_t by = millis() + 8000;
   bool post = a.body.length();
   String r = String(post ? "POST " : "GET ") + a.path + " HTTP/1.1\r\nHost: " + a.ip + "\r\nX-Pip-Key: " + a.key + "\r\nConnection: close\r\n";
   if (post) r += "Content-Type: application/json\r\nContent-Length: " + String(a.body.length()) + "\r\n";
   c.print(r + "\r\n" + a.body);
-  String line = c.readStringUntil('\n'); int sp = line.indexOf(' '); if (sp < 0) { c.stop(); return; }
+  String line = readLine(c, by); int sp = line.indexOf(' '); if (sp < 0) { c.stop(); return; }
   int code = line.substring(sp + 1).toInt(), len = 0;
-  while ((line = c.readStringUntil('\n')).length() > 1) { String l = line; l.toLowerCase(); if (l.startsWith("content-length:")) len = l.substring(15).toInt(); }
+  while ((line = readLine(c, by)).length() > 1) { String l = line; l.toLowerCase(); if (l.startsWith("content-length:")) len = l.substring(15).toInt(); }
   if (len < 0 || len > 200000) { c.stop(); return; }
   char *buf = (char *)ps_malloc(len + 1); if (!buf) { c.stop(); return; }
   int got = 0; uint32_t t0 = millis();
-  while (got < len && millis() - t0 < 8000) { int n = c.read((uint8_t *)buf + got, len - got); if (n > 0) got += n; else { if (!c.connected() && !c.available()) break; vTaskDelay(2); } }
+  while (got < len && millis() - t0 < 8000) { int n = c.read((uint8_t *)buf + got, len - got); if (n > 0) got += n; else { if (!c.connected() && !c.available()) break; vTaskDelay(pdMS_TO_TICKS(5)); } }
   c.stop(); buf[got] = 0;
   if (got == len) { a.res = buf; a.code = code; }
   free(buf);
 }
-void netTask(void *) { for (;;) { Ask *a; if (xQueueReceive(askQ, &a, portMAX_DELAY)) { httpAsk(*a); xQueueSend(replyQ, &a, portMAX_DELAY); } } }
+void lookUp(Ask &a) { IPAddress ip; if (WiFi.status() == WL_CONNECTED && WiFi.hostByName(a.path.c_str() + 4, ip) && homeAddress(ip)) { a.res = ip.toString(); a.code = 200; } }   // "dns:name.local" -> its address at home
+void netTask(void *) { for (;;) { Ask *a; if (xQueueReceive(askQ, &a, portMAX_DELAY)) { if (a->path.startsWith("dns:")) lookUp(*a); else httpAsk(*a); xQueueSend(replyQ, &a, portMAX_DELAY); } } }
 #ifdef PIP_SELFTEST
 void testAsk(Ask *a);
 #endif

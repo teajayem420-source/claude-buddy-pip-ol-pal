@@ -111,10 +111,19 @@ $wifi = Get-WifiState
 if ($wifi.ssid -and $wifi.auth -match '^(Open|WEP)') {
     Add-Issue 'high' "open Wi-Fi: $($wifi.ssid)" "You're connected to '$($wifi.ssid)', which uses $($wifi.auth) security, so others nearby may be able to see your traffic. Avoid signing in to anything important, or use your phone's hotspot or a VPN."
 }
-if ($wifi.ssid -and $wifi.auth) {
-    $twins = @($wifi.nearby | Where-Object { $_.ssid -eq $wifi.ssid -and $_.auth -and $_.auth -ne $wifi.auth })
+# A fake copy has no password (or old WEP). WPA2 next to WPA3 is just how many routers work, so that's fine.
+$safeTwins = @()   # copies you marked as safe, like your own guest network
+try { $safeTwins = @((Get-Content -LiteralPath $baseFile -Raw -ErrorAction Stop | ConvertFrom-Json).safeTwins | Where-Object { $_ }) } catch {}
+if ($wifi.ssid -and $wifi.auth -and $wifi.auth -notmatch '^(Open|WEP)') {
+    $twins = @(foreach ($net in $wifi.nearby) {
+        if ($net.ssid -ne $wifi.ssid -or $net.auth -notmatch '^(Open|WEP)') { continue }
+        $macs = @($net.bssids | ForEach-Object { $_.mac }); if (-not $macs.Count) { $macs = @('unknown') }
+        foreach ($mac in $macs) { @{ auth = $net.auth; key = "$($net.ssid) | $mac" } }
+    })
+    if ($Accept) { $safeTwins = @(@($safeTwins) + @($twins | ForEach-Object { $_.key }) | Sort-Object -Unique) }
+    $twins = @($twins | Where-Object { $_.key -notin $safeTwins })
     if ($twins.Count) {
-        Add-Issue 'high' "possible fake copy of your Wi-Fi" "There's another network nearby called '$($wifi.ssid)' using $($twins[0].auth) security instead of $($wifi.auth). That can be an 'evil twin' trying to trick devices into joining. Don't connect to it; if your devices drop off your Wi-Fi, check which one they rejoin."
+        Add-Issue 'high' "possible fake copy of your Wi-Fi" "There's another network nearby called '$($wifi.ssid)' using $($twins[0].auth) security instead of $($wifi.auth). That can be an 'evil twin' trying to trick devices into joining. Don't connect to it; if your devices drop off your Wi-Fi, check which one they rejoin. If it's your own (like a guest network), choose 'Mark changes as safe' in Pip's Guard menu."
     }
 }
 
@@ -241,7 +250,7 @@ $startup = Get-StartupItems
 $fingerprints = Get-ClaudeFingerprints
 
 if ($Accept -or -not (Test-Path -LiteralPath $baseFile)) {
-    [ordered]@{ saved = (Get-Date).ToString('s'); threatsSeen = $threatsSeen.ToString('s'); startup = $startup; claude = $fingerprints; wifiProfiles = $wifi.profiles; bluetooth = $bluetooth; gadgets = @($gadgets | ForEach-Object { $_.key } | Sort-Object -Unique) } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $baseFile -Encoding UTF8
+    [ordered]@{ saved = (Get-Date).ToString('s'); threatsSeen = $threatsSeen.ToString('s'); startup = $startup; claude = $fingerprints; wifiProfiles = $wifi.profiles; safeTwins = @($safeTwins); bluetooth = $bluetooth; gadgets = @($gadgets | ForEach-Object { $_.key } | Sort-Object -Unique) } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $baseFile -Encoding UTF8
 }
 $base = Get-Content -LiteralPath $baseFile -Raw | ConvertFrom-Json
 if ($null -eq $base.wifiProfiles -or $null -eq $base.bluetooth) {

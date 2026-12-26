@@ -3,7 +3,7 @@
 # Claude Code sends the tool call as JSON on stdin; printing a "deny" decision blocks it.
 # Anything else (or any error here) lets the command through as normal.
 
-$RiskyCommand = '(curl|wget|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^|\r\n]*\|\s*(sudo\s+)?(node|bash|sh|zsh|python3?|perl|ruby|iex|Invoke-Expression|powershell|pwsh)\b|\biex\s*\(\s*(New-Object\s+Net\.WebClient|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)|-e(nc|ncodedcommand)?\s+[A-Za-z0-9+/=]{40,}|certutil(\.exe)?\s+[^\r\n]*-urlcache|bitsadmin(\.exe)?\s+[^\r\n]*/transfer|mshta(\.exe)?\s+https?:'
+$RiskyCommand = '(curl|wget|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^|\r\n]*(\|[^|\r\n]+){0,3}\|\s*(sudo\s+)?(bash|sh|zsh|dash|iex|Invoke-Expression|powershell|pwsh)\b|(curl|wget|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^|\r\n]*(\|[^|\r\n]+){0,3}\|\s*(sudo\s+)?(node|python3?|perl|ruby)(\s+-[uBsSI]+)*\s*($|[|;&)"\''\\\r\n]|-(\s|$|["\''\\]))|(curl|wget|iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b[^|\r\n]*(\|[^|\r\n]+){0,3}\|\s*(sudo\s+)?(node|python3?|perl|ruby)\s[^|\r\n]*\b(exec|eval)\b|\b(bash|sh|zsh|dash|eval|source)\s+(-\w+\s+)*[\\"\'']*(\$\(|`|<\()\s*(curl|wget)\b|(^|[\s;&"\\])\.\s+<\(\s*(curl|wget)\b|\b(iex|Invoke-Expression)\b[^|;\r\n]*(\b(iwr|irm|curl|wget|Invoke-WebRequest|Invoke-RestMethod)\b|Net\.WebClient)|\[scriptblock\]::Create\([^|;\r\n]*\b(iwr|irm|Invoke-WebRequest|Invoke-RestMethod)\b|\b(powershell|pwsh)(\.exe)?\b[^|;\r\n]*\s-e[a-z]*\s+[\\"\'']*[A-Za-z0-9+/=]{40,}|certutil(\.exe)?\s+[^\r\n]*-urlcache|bitsadmin(\.exe)?\s+[^\r\n]*/transfer|mshta(\.exe)?\s+[\\"\'']*https?:'
 
 try {
     [Console]::InputEncoding = [Text.Encoding]::UTF8
