@@ -49,10 +49,15 @@ jobs:
           xcrun simctl boot "$phone" && xcrun simctl bootstatus "$phone"
           xcrun simctl install "$phone" sim/Debug-iphonesimulator/Pip.app
           pid=$(xcrun simctl launch "$phone" com.yourname.pip | awk '{print $2}')
-          sleep 30
-          xcrun simctl io "$phone" screenshot started.png
+          for i in 1 2 3 4 5 6 7 8; do   # these Macs are slow: up to 5 minutes. An empty screen makes a tiny picture
+            sleep 38
+            xcrun simctl io "$phone" screenshot started.png
+            size=$(stat -f %z started.png); echo "Picture $i: $size bytes"
+            if [ "$size" -gt 60000 ]; then break; fi
+          done
           sips -Z 640 -s format jpeg -s formatOptions 50 started.png --out started.jpg > /dev/null && echo "SCREEN $(base64 -i started.jpg | tr -d '\n')"   # small copy in the log
-          kill -0 "$pid" && echo "Still running after 30 seconds"
+          xcrun simctl spawn "$phone" log show --last 8m --style compact --predicate 'process == "Pip" AND (messageType == error OR messageType == fault OR category == "Loading" OR category == "Process")' | cut -c1-260 | tail -60 || true
+          kill -0 "$pid" && [ "$size" -gt 60000 ] && echo "Pip is running and his page showed up"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
