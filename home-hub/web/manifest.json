@@ -1,0 +1,8 @@
+{
+  "name": "Home",
+  "short_name": "Home",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#dcebe3",
+  "theme_color": "#dcebe3"
+}

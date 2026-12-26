@@ -3,9 +3,26 @@
 A pixel-art cloud for your desktop, the Claude Code status line, Android, iPhone and an ESP32 watch.
 By teajayem420-source and Claude, with gadget signatures from [SquachWatch-CYD](https://github.com/skizzophrenic/SquachWatch-CYD) by skizzophrenic. See **Credits and licence** at the end.
 
-**Other Pip projects:**
-- [Pip speaker](https://github.com/teajayem420-source/pip-speaker): ESP32 boards in your speakers that estimate where nearby Bluetooth gadgets are.
-- [Pip-Landmark](https://github.com/teajayem420-source/pip-landmark): an outdoor motion guard and WiFi extender controller.
+## All the Pip projects
+
+Everything is here, one folder each. Every folder has its own README, except `buddy`, which is described below.
+
+| Folder | What it is |
+|---|---|
+| [`buddy`](buddy) | Pip himself: desktop, status line, phone apps and watch |
+| [`home-hub`](home-hub) | One web page for the thermostat and watering timer, with Pip on it |
+| [`esp32-thermostat-3zone`](esp32-thermostat-3zone) | Thermostat for up to 3 zones, with a printable case |
+| [`watering-timer`](watering-timer) | Four-zone watering timer that uses soil moisture, with a printable case |
+| [`pip-landmark`](pip-landmark) | Outdoor motion guard and WiFi extender controller |
+| [`pip-speaker`](pip-speaker) | ESP32 boards in your speakers that estimate where nearby Bluetooth gadgets are |
+| [`bt-surround`](bt-surround) | Raspberry Pi box that plays surround sound on ordinary Bluetooth speakers |
+
+**Licence:** everything is under the GNU GPL v3.0 (see [`LICENSE`](LICENSE)), except `pip-landmark` and `pip-speaker`,
+which are under Creative Commons Attribution 4.0 apart from the gadget list in `pip-speaker` (GPL-3.0). Credits are in each folder and at the end of this page.
+
+**Before you share your own copy,** keep your WiFi name, passwords and family details out of it.
+
+## Pip
 
 ```text
 PIP - the little cloud buddy
