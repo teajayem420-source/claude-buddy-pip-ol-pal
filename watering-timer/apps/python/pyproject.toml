@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "watering-timer"
+version = "1.0.0"
+description = "Control the ESP32 watering timer over Wi-Fi"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+watering-timer = "watering_timer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
