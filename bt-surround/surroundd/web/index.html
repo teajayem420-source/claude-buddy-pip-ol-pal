@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surround Box</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #181b22; --raised: #222733; --line: #2c3240;
+    --text: #e8eaf0; --muted: #8e96aa; --accent: #4f8cff;
+    --ok: #35c47c; --warn: #f0b429; --bad: #ef5350;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+           flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 19px; margin: 0; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  main { max-width: 1000px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .between { justify-content: space-between; }
+  .grow { flex: 1; min-width: 160px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px;
+          background: var(--raised); font-size: 13px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.ready, .dot.ok { background: var(--ok); }
+  .dot.connecting, .dot.wait { background: var(--warn); }
+  .dot.offline, .dot.not-paired, .dot.dongle-missing, .dot.bad { background: var(--bad); }
+  .room { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr);
+          grid-template-areas: "FL FC FR" ".  you ." "RL .  RR"; }
+  .you { grid-area: you; display: flex; align-items: center; justify-content: center;
+         color: var(--muted); font-size: 13px; min-height: 40px; }
+  @media (max-width: 760px) {
+    .room { grid-template-columns: 1fr; grid-template-areas: "FL" "FC" "FR" "RL" "RR"; }
+    .you { display: none; }
+  }
+  .card { background: var(--raised); border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+          display: grid; gap: 6px; }
+  .card .name { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card .msg { font-size: 13px; color: var(--warn); min-height: 0; }
+  label { font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; }
+  input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+  button, select { background: #2a3040; color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+                   padding: 7px 11px; font: inherit; font-size: 14px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.on { background: var(--bad); border-color: var(--bad); color: #fff; }
+  button.small { padding: 4px 9px; font-size: 13px; }
+  button:disabled { opacity: .5; cursor: default; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px;
+           width: min(480px, 94vw); padding: 16px; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  .list { display: grid; gap: 6px; max-height: 50vh; overflow: auto; margin: 10px 0; }
+  .list button { text-align: left; display: flex; justify-content: space-between; }
+  #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--bad);
+           color: #fff; padding: 9px 14px; border-radius: 8px; display: none; max-width: 90vw; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  td { padding: 4px 6px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Surround Box</h1>
+  <div class="row">
+    <span class="chip"><span class="dot" id="phone-dot"></span><span id="phone-text">No phone</span></span>
+    <span class="chip"><span class="dot" id="engine-dot"></span><span id="engine-text">Audio engine</span></span>
+  </div>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="row">
+      <strong>Master</strong>
+      <input type="range" id="master" class="grow" min="0" max="100">
+      <span id="master-val" class="muted" style="width:3em">-</span>
+      <button id="master-mute">Mute</button>
+      <button id="pair" class="primary">Pair phone</button>
+    </div>
+    <p class="muted" id="pair-help" style="margin:8px 0 0;display:none">
+      Open Bluetooth on your phone and pick <b id="pair-name"></b>. Pairing stays open for
+      <span id="pair-secs"></span>s.
+    </p>
+  </section>
+
+  <section class="panel">
+    <div class="row between" style="margin-bottom:10px">
+      <h2 style="margin:0">Speakers</h2>
+      <button id="sync-all" class="small">Click on all speakers</button>
+    </div>
+    <div class="room" id="room"><div class="you">you sit here</div></div>
+    <p class="muted" style="margin:10px 0 0">
+      <b>Getting the sync right:</b> press <i>Sync with center</i> on a speaker. You'll hear clicks from
+      that speaker and the center at the same time. If you hear a double click, raise the delay on whichever
+      speaker clicks first, until you hear one click. Do each speaker in turn.
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>Surround from stereo</h2>
+    <div class="row">
+      <select id="upmix-mode">
+        <option value="psd">Surround (center from both sides, effects to the rear)</option>
+        <option value="simple">Simple (music copied to every speaker)</option>
+        <option value="none">Off (only front left and right play)</option>
+      </select>
+      <label class="grow" style="display:block">Rear delay <span id="rear-val"></span> ms
+        <input type="range" id="rear" min="0" max="30" step="1">
+      </label>
+      <button id="upmix-apply">Apply</button>
+    </div>
+    <p class="muted" style="margin:8px 0 0">Applying restarts the audio engine; the speakers drop out for a few seconds.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Bluetooth adapters</h2>
+    <table id="adapters"></table>
+    <p class="muted" id="footer" style="margin:10px 0 0"></p>
+  </section>
+</main>
+
+<dialog id="setup">
+  <h2 id="setup-title">Set up speaker</h2>
+  <p class="muted" style="margin:0">Turn the speaker on and put it in <b>pairing mode</b>
+    (usually hold the Bluetooth button until it flashes), then press Scan.</p>
+  <div class="row" style="margin-top:10px">
+    <button id="scan" class="primary">Scan</button>
+    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="show-all"> Show non-speakers</label>
+  </div>
+  <div class="list" id="found"></div>
+  <div class="row between">
+    <button id="unassign">Remove this speaker</button>
+    <button id="setup-close">Close</button>
+  </div>
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+const ORDER = ["FL", "FC", "FR", "RL", "RR"];
+const STATUS_TEXT = {
+  ready: "Ready", connecting: "Connecting...", offline: "Off or out of range",
+  "not-paired": "Needs setup", "dongle-missing": "Dongle unplugged", empty: "No speaker"
+};
+let state = null, dragging = false, setupCh = null, lastFound = [];
+const $ = id => document.getElementById(id);
+
+document.addEventListener("pointerdown", e => { if (e.target.type === "range") dragging = true; });
+document.addEventListener("pointerup", () => setTimeout(() => { dragging = false; }, 400));
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => { t.style.display = "none"; }, 5000);
+}
+
+async function api(path, body) {
+  const opts = body === undefined ? {} :
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+  const r = await fetch(path, opts);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+const send = (path, body) => api(path, body).catch(e => toast(e.message));
+
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+// ---- build the speaker cards once
+for (const ch of ORDER) {
+  const c = document.createElement("div");
+  c.className = "card"; c.id = "card-" + ch; c.style.gridArea = ch;
+  c.innerHTML = `
+    <div class="row between"><strong class="label"></strong>
+      <span class="row" style="gap:6px"><span class="dot"></span><span class="muted st"></span></span></div>
+    <div class="name"></div>
+    <label>Volume <span class="vol-val"></span></label>
+    <input type="range" class="vol" min="0" max="100">
+    <label>Delay <span><button class="small dm">-</button> <span class="dly-val"></span> ms
+      <button class="small dp">+</button></span></label>
+    <input type="range" class="dly" min="0" max="500" step="1">
+    <div class="row">
+      <button class="small mute">Mute</button>
+      <button class="small ident">Identify</button>
+      ${ch === "FC" ? "" : '<button class="small sync">Sync with center</button>'}
+      <button class="small setup">Set up</button>
+    </div>
+    <div class="msg"></div>`;
+  $("room").appendChild(c);
+  const q = s => c.querySelector(s);
+  const sendVol = debounce(v => send("/api/channel", { ch, volume: v / 100 }), 120);
+  const sendDelay = debounce(v => send("/api/channel", { ch, delay_ms: v }), 150);
+  q(".vol").addEventListener("input", e => { q(".vol-val").textContent = e.target.value + "%"; sendVol(+e.target.value); });
+  q(".dly").addEventListener("input", e => { q(".dly-val").textContent = e.target.value; sendDelay(+e.target.value); });
+  const nudge = d => { const s = q(".dly"); s.value = Math.max(0, Math.min(500, +s.value + d));
+                       q(".dly-val").textContent = s.value; sendDelay(+s.value); };
+  q(".dm").onclick = () => nudge(-5);
+  q(".dp").onclick = () => nudge(5);
+  q(".mute").onclick = () => { const ch_ = state.channels.find(x => x.ch === ch);
+                              send("/api/channel", { ch, mute: !ch_.mute }).then(refresh); };
+  q(".ident").onclick = () => send("/api/test", { kind: "identify", ch });
+  if (q(".sync")) q(".sync").onclick = () => send("/api/test", { kind: "sync", ch });
+  q(".setup").onclick = () => openSetup(ch);
+}
+
+// ---- master + pairing
+const sendMaster = debounce(v => send("/api/master", { volume: v / 100 }), 120);
+$("master").addEventListener("input", e => { $("master-val").textContent = e.target.value + "%"; sendMaster(+e.target.value); });
+$("master-mute").onclick = () => send("/api/master", { toggle_mute: true }).then(refresh);
+$("pair").onclick = () => send("/api/pair_phone", {}).then(refresh);
+$("sync-all").onclick = () => send("/api/test", { kind: "all" });
+
+// ---- upmix
+$("rear").addEventListener("input", e => { $("rear-val").textContent = e.target.value; });
+$("upmix-apply").onclick = () => send("/api/upmix", { mode: $("upmix-mode").value, rear_delay_ms: +$("rear").value });
+
+// ---- speaker setup dialog
+function openSetup(ch) {
+  setupCh = ch; lastFound = [];
+  const c = state.channels.find(x => x.ch === ch);
+  $("setup-title").textContent = "Set up " + c.label + " speaker";
+  $("unassign").style.display = c.speaker ? "" : "none";
+  $("found").innerHTML = "";
+  $("setup").showModal();
+}
+$("setup-close").onclick = () => $("setup").close();
+$("show-all").onchange = renderFound;
+$("scan").onclick = async () => {
+  const b = $("scan"); b.disabled = true; b.textContent = "Scanning... (12 s)";
+  $("found").innerHTML = "";
+  try { lastFound = (await api("/api/scan", { ch: setupCh })).devices; renderFound(); }
+  catch (e) { toast(e.message); }
+  b.disabled = false; b.textContent = "Scan again";
+};
+function renderFound() {
+  const list = $("found"); list.innerHTML = "";
+  const shown = lastFound.filter(d => d.audio || $("show-all").checked);
+  if (!shown.length) { list.innerHTML = '<p class="muted">Nothing found yet. Is the speaker in pairing mode?</p>'; return; }
+  for (const d of shown) {
+    const b = document.createElement("button");
+    b.innerHTML = `<span></span><span class="muted">${d.rssi === null ? "" : d.rssi + " dBm"}</span>`;
+    b.firstChild.textContent = d.name;
+    b.onclick = () => { send("/api/assign", { ch: setupCh, address: d.address, name: d.name }).then(refresh);
+                        $("setup").close(); };
+    list.appendChild(b);
+  }
+}
+$("unassign").onclick = () => { send("/api/unassign", { ch: setupCh }).then(refresh); $("setup").close(); };
+
+// ---- render state
+function render(s) {
+  state = s;
+  $("title").textContent = s.name;
+  document.title = s.name;
+  const phone = s.phone;
+  $("phone-dot").className = "dot " + (phone.streaming ? "ok" : phone.connected.length ? "wait" : "");
+  $("phone-text").textContent = phone.connected.length ? phone.connected.join(", ") : "No phone connected";
+  $("engine-dot").className = "dot " + (s.audio_ok ? "ok" : "bad");
+  $("engine-text").textContent = s.audio_ok ? "Audio engine OK" : "Audio engine not running";
+  $("pair-help").style.display = phone.pairing_seconds ? "" : "none";
+  $("pair-name").textContent = s.name;
+  $("pair-secs").textContent = phone.pairing_seconds;
+  $("pair").textContent = phone.pairing_seconds ? "Pairing open" : "Pair phone";
+  $("master-mute").classList.toggle("on", s.master.mute);
+  $("master-mute").textContent = s.master.mute ? "Muted" : "Mute";
+
+  if (!dragging) {
+    $("master").value = Math.round(s.master.volume * 100);
+    $("master-val").textContent = $("master").value + "%";
+  }
+  for (const c of s.channels) {
+    const card = $("card-" + c.ch), q = sel => card.querySelector(sel);
+    q(".label").textContent = c.label;
+    q(".dot").className = "dot " + c.status;
+    q(".st").textContent = STATUS_TEXT[c.status] || c.status;
+    q(".name").textContent = c.name || "No speaker yet: press Set up";
+    q(".msg").textContent = c.message;
+    q(".mute").classList.toggle("on", c.mute);
+    q(".mute").textContent = c.mute ? "Muted" : "Mute";
+    q(".setup").textContent = c.speaker ? "Change" : "Set up";
+    if (!dragging) {
+      q(".vol").value = Math.round(c.volume * 100); q(".vol-val").textContent = q(".vol").value + "%";
+      q(".dly").value = c.delay_ms; q(".dly-val").textContent = c.delay_ms;
+    }
+  }
+  if (document.activeElement !== $("upmix-mode") && !dragging) {
+    $("upmix-mode").value = s.upmix.mode;
+    $("rear").value = s.upmix.rear_delay_ms; $("rear-val").textContent = s.upmix.rear_delay_ms;
+  }
+  const rows = s.adapters.map(a =>
+    `<tr><td>${a.hci}</td><td>${a.address}</td><td>${a.usb ? "USB dongle" : "Built-in"}</td><td>${a.role}</td></tr>`);
+  $("adapters").innerHTML = rows.join("") || '<tr><td class="muted">No Bluetooth adapters found</td></tr>';
+  const dongles = s.adapters.filter(a => a.usb).length;
+  const wifi = s.hotspot ? "Wi-Fi: the box's own network" : s.network ? "Wi-Fi: " + s.network : "Wi-Fi: not connected";
+  $("footer").textContent = `${wifi} - address: ${s.ip || "?"}:${s.port} - profile: ${s.profile} - ` +
+    `${dongles} of 5 dongles plugged in` + (dongles < 5 ? " (you need one per speaker)" : "");
+}
+
+async function refresh() {
+  try { render(await api("/api/state")); }
+  catch (e) { $("engine-dot").className = "dot bad"; $("engine-text").textContent = "Box not reachable"; }
+}
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>

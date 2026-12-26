@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home</title>
+<meta name="theme-color" content="#dcebe3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121c20" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="/manifest.json">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Home</h1>
+  <span id="clock"></span>
+  <button id="edit" class="quiet" aria-pressed="false">Edit widgets</button>
+</header>
+<main id="board" aria-label="Widgets"></main>
+<section id="tray" hidden></section>
+<footer id="links"></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/pip.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

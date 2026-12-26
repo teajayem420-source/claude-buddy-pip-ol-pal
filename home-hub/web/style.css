@@ -1,0 +1,99 @@
+:root {
+  color-scheme: light dark;
+  --bg: #dcebe3; --card: #fbfdfb; --ink: #1d332a; --soft: #557064; --line: #cfded6;
+  --btn: #e7f0eb; --green: #23724f; --on-green: #ffffff; --heat: #b8481c; --cool: #1f6f9f; --water: #1f6f9f; --bad: #a82a2a; --bad-bg: #fbe6e2;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121c20; --card: #1d2a2e; --ink: #e6f1eb; --soft: #9db3a9; --line: #33444a;
+    --btn: #2a3a3f; --green: #7fd4aa; --on-green: #10241b; --heat: #f29a6c; --cool: #7cc4ea; --water: #7cc4ea; --bad: #ff9d92; --bad-bg: #46262a;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0 auto; max-width: 1120px; padding: 14px max(12px, env(safe-area-inset-left)) 40px; background: var(--bg); color: var(--ink); font: 16px/1.35 ui-rounded, "SF Pro Rounded", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+header { display: flex; align-items: center; gap: 12px; margin: 0 4px 12px; }
+h1 { font-size: 24px; margin: 0; }
+#clock { color: var(--soft); margin-right: auto; font-variant-numeric: tabular-nums; }
+h2 { font-size: 15px; font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+
+#board { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px; grid-auto-flow: dense; }
+.w { background: var(--card); border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; position: relative; }
+.w.wide { grid-column: span 2; }
+.w.pip { grid-column: 1 / -1; padding: 0; overflow: hidden; gap: 0; }
+@media (min-width: 720px) { .w.pip { grid-column: span 2; grid-row: span 2; } .w.pip canvas { flex: 1; min-height: 0; object-fit: cover; } }
+.pip canvas { width: 100%; display: block; image-rendering: pixelated; cursor: pointer; }
+.pip .say { margin: 0; padding: 12px 16px; min-height: 64px; display: grid; place-items: center; text-align: center; font-size: 17px; font-weight: 600; text-wrap: balance; }
+/* Pip is dancing: Pip beside one widget at a time */
+#board.cycling > [data-off] { display: none; }
+#board.cycling > .w:not(.pip) { animation: slide-in .5s ease-out; }
+@keyframes slide-in { from { opacity: 0; transform: translateY(12px); } }
+@media (min-width: 720px) {
+  #board.cycling { grid-template-columns: 3fr 2fr; align-items: center; }
+  #board.cycling > .w { grid-column: auto; grid-row: auto; }
+}
+@media (prefers-reduced-motion: reduce) { #board.cycling > .w:not(.pip) { animation: none; } }
+.w.bad { background: var(--bad-bg); }
+.w.off-line > :not(.arrange) { opacity: .55; }
+
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tag { font-size: 13px; font-weight: 600; color: var(--soft); text-align: right; }
+.tag.heat { color: var(--heat); } .tag.cool, .tag.water { color: var(--water); } .tag.good { color: var(--green); } .tag.bad { color: var(--bad); }
+.big { font-size: 40px; line-height: 1; font-weight: 650; font-variant-numeric: tabular-nums; }
+.big small { font-size: 18px; font-weight: 600; color: var(--soft); }
+.note { margin: 0; font-size: 13px; color: var(--soft); }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.w > .row:last-of-type, .w > .seg:last-of-type { margin-top: auto; }
+.split { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+button { font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); background: var(--btn); border: 0; border-radius: 12px; min-height: 44px; padding: 8px; white-space: nowrap; cursor: pointer; flex: 1; }
+button:disabled { cursor: default; opacity: .5; }
+button.go, .seg button[aria-pressed=true] { background: var(--green); color: var(--on-green); }
+button.sure { background: var(--heat); color: var(--card); }
+button.quiet { flex: none; background: none; color: var(--green); }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.seg { display: flex; gap: 3px; background: var(--btn); border-radius: 12px; padding: 3px; }
+.seg button { min-height: 40px; padding: 6px 4px; border-radius: 10px; background: none; font-size: 14px; }
+.step { display: flex; align-items: center; gap: 6px; }
+.step button { flex: none; width: 44px; font-size: 22px; line-height: 1; padding: 0; }
+.step output { min-width: 58px; text-align: center; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+.bar { height: 14px; border-radius: 7px; background: var(--btn); position: relative; }
+.bar i { position: absolute; inset: 0 auto 0 0; border-radius: 7px; background: var(--water); }
+.bar b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+
+.list { list-style: none; margin: 0; padding: 0; font-size: 15px; }
+.list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); }
+.share { flex-basis: 100%; color: var(--ink); max-width: 560px; } .share b { overflow-wrap: anywhere; user-select: all; }
+.list li:first-child { border-top: 0; }
+.list b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; } .list .bad { color: var(--bad); }
+.list .hd { font-size: 13px; font-weight: 600; color: var(--soft); padding-top: 14px; }
+.details { border-top: 1px solid var(--line); font-size: 14px; } .details span { color: var(--soft); overflow-wrap: break-word; }
+/* An opened widget gets wider, and the others keep their own height */
+.w.open { grid-column: span 2; }
+#board:has(.details) { align-items: start; }
+button.more { flex: none; align-self: flex-start; background: none; color: var(--green); min-height: 44px; margin: -6px 0 -10px; padding: 8px 0; font-size: 14px; }
+.chart h3 { font-size: 14px; font-weight: 600; margin: 0; } .chart .top { min-height: 20px; } .chart .note { text-align: right; font-variant-numeric: tabular-nums; }
+.chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; border-radius: 6px; } .chart svg:focus-visible { outline: 3px solid var(--green); }
+.chart text { font-size: 11px; fill: var(--soft); font-variant-numeric: tabular-nums; } .chart .now { fill: var(--ink); font-weight: 650; }
+.chart .grid { stroke: var(--line); } .chart .cross { stroke: var(--soft); }
+.chart .line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .chart .set { fill: none; stroke: var(--soft); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.chart .dot { fill: var(--ink); stroke: var(--card); stroke-width: 2; } .chart .track { fill: var(--btn); }
+.chart .run { fill: var(--heat); } .chart.cool .run { fill: var(--cool); } .chart.fan .run { fill: var(--green); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--soft); } .legend span { display: flex; align-items: center; gap: 6px; }
+.legend i { width: 16px; border-top: 2px solid var(--ink); } .legend i.set { border-top: 2px dashed var(--soft); } .legend i.run { height: 8px; border: 0; border-radius: 2px; background: var(--heat); } .legend i.run.fan { background: var(--green); }
+form { display: flex; flex-direction: column; gap: 8px; }
+label { font-size: 13px; color: var(--soft); display: grid; gap: 3px; }
+input { font: inherit; min-height: 44px; width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; background: var(--bg); color: var(--ink); }
+.err { margin: 0; color: var(--bad); font-size: 14px; }
+
+.arrange { display: flex; gap: 4px; }
+.pip .arrange { padding: 10px; }
+.arrange button { min-height: 40px; padding: 4px; font-size: 14px; }
+#tray { margin: 16px 4px; }
+#tray .row { margin-top: 8px; } #tray button { flex: none; }
+footer { margin: 24px 4px 0; font-size: 14px; color: var(--soft); display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center; }
+footer a { color: var(--green); padding: 10px 0; }
+#toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); background: var(--ink); color: var(--card); border-radius: 14px; padding: 12px 18px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+#toast.show { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }

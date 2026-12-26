@@ -1,0 +1,2459 @@
+{
+    "credit":  "Signature tables from SquachWatch-CYD by skizzophrenic (https://github.com/skizzophrenic/SquachWatch-CYD), GPL-3.0, and the researchers it credits.",
+    "oui":  [
+                {
+                    "p":  "00:25:DF",
+                    "name":  "Axon",
+                    "type":  "AXON",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "E4:05:40",
+                    "name":  "Axon-Body",
+                    "type":  "AXON",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "28:24:FF",
+                    "name":  "Axon-Signal",
+                    "type":  "AXON",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "00:1D:96",
+                    "name":  "WatchGuard",
+                    "type":  "AXON",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "00:23:BD",
+                    "name":  "DigitalAlly",
+                    "type":  "AXON",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "00:09:BC",
+                    "name":  "BodyWorn",
+                    "type":  "AXON",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "00:16:ED",
+                    "name":  "BodyWorn",
+                    "type":  "AXON",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "FC:01:9E",
+                    "name":  "VIEVU",
+                    "type":  "AXON",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "9C:83:BF",
+                    "name":  "PRO-VISION",
+                    "type":  "AXON",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "48:46:8D",
+                    "name":  "Zepcam",
+                    "type":  "AXON",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "00:24:39",
+                    "name":  "DigitalBarr",
+                    "type":  "AXON",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "D4:11:D6",
+                    "name":  "ShotSpotter",
+                    "type":  "RAVEN",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "B4:1E:52",
+                    "name":  "Flock-MA-L",
+                    "type":  "FLOCK",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "24:B2:B9",
+                    "name":  "Flock-Liteo",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "D0:39:57",
+                    "name":  "Flock",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "00:F4:8D",
+                    "name":  "Flock",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "14:5A:FC",
+                    "name":  "Flock",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "80:30:49",
+                    "name":  "Flock",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "E0:0A:F6",
+                    "name":  "Flock",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "70:C9:4E",
+                    "name":  "Flock",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "3C:91:80",
+                    "name":  "Flock",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "D8:F3:BC",
+                    "name":  "Flock",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "B8:35:32",
+                    "name":  "Flock",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "82:6B:F2",
+                    "name":  "Flock-DeFlk",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "74:4C:A1",
+                    "name":  "Flock-Liteo",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "9C:2F:9D",
+                    "name":  "Flock-Liteo",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "C0:35:32",
+                    "name":  "Flock-Liteo",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "94:08:53",
+                    "name":  "Flock-Liteo",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "E4:AA:EA",
+                    "name":  "Flock-Liteo",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "F4:6A:DD",
+                    "name":  "Flock-Liteo",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "E8:D0:FC",
+                    "name":  "Flock-Liteo",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "B8:1E:A4",
+                    "name":  "Flock-Liteo",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "70:08:94",
+                    "name":  "Flock-Liteo",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "58:00:E3",
+                    "name":  "Flock-Liteo",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "5C:93:A2",
+                    "name":  "Flock-Liteo",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "64:6E:69",
+                    "name":  "Flock-Liteo",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "14:B5:CD",
+                    "name":  "Flock-Liteo",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "08:3A:88",
+                    "name":  "Flock-UGSI",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "E0:4F:43",
+                    "name":  "Flock-UGSI",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "58:8E:81",
+                    "name":  "Flock-SiLab",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "EC:1B:BD",
+                    "name":  "Flock-SiLab",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "90:35:EA",
+                    "name":  "Flock-SiLab",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "00:03:7F",
+                    "name":  "Flock-QCA",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "00:A0:D8",
+                    "name":  "Flock-OEM",
+                    "type":  "FLOCK",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "00:04:7D",
+                    "name":  "ALPR-Mtrla",
+                    "type":  "ALPR",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "00:18:85",
+                    "name":  "ALPR-Mtrla",
+                    "type":  "ALPR",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "00:1F:92",
+                    "name":  "ALPR-Mtrla",
+                    "type":  "ALPR",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "4C:CC:34",
+                    "name":  "ALPR-Mtrla",
+                    "type":  "ALPR",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "B8:E2:8C",
+                    "name":  "ALPR-Mtrla",
+                    "type":  "ALPR",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "00:BF:15",
+                    "name":  "ALPR-Gentec",
+                    "type":  "ALPR",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "0C:BF:15",
+                    "name":  "ALPR-Gentec",
+                    "type":  "ALPR",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "10:74:6F",
+                    "name":  "ALPR-Mtrla",
+                    "type":  "ALPR",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "9C:86:2B",
+                    "name":  "ALPR-Mtrla",
+                    "type":  "ALPR",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "00:1D:4D",
+                    "name":  "ALPR-Carmen",
+                    "type":  "ALPR",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "00:30:7E",
+                    "name":  "Redflex",
+                    "type":  "ALPR",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "20:13:00",
+                    "name":  "Skim-Linvor",
+                    "type":  "SKIMMER",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "98:D3:31",
+                    "name":  "Skim-HC05",
+                    "type":  "SKIMMER",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "00:1A:7D",
+                    "name":  "Skim-CSR",
+                    "type":  "SKIMMER",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "2C:AA:8E",
+                    "name":  "Wyze",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "D0:3F:27",
+                    "name":  "Wyze",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "7C:78:B2",
+                    "name":  "Wyze",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "F0:C8:8B",
+                    "name":  "Wyze",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "80:48:2C",
+                    "name":  "Wyze",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "F8:51:28",
+                    "name":  "SimpliSafe",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "B8:D7:AF",
+                    "name":  "Wyze-Mod",
+                    "type":  "CAMERA",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "34:D2:70",
+                    "name":  "Amazon",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "F0:27:2D",
+                    "name":  "Amazon",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "C0:56:E3",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "44:19:B6",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "28:57:BE",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "00:E0:4C",
+                    "name":  "Realtek",
+                    "type":  "CAMERA",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "FC:9C:98",
+                    "name":  "Arlo",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "48:62:64",
+                    "name":  "Arlo",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "A4:11:62",
+                    "name":  "Arlo",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "4C:69:05",
+                    "name":  "Blink",
+                    "type":  "CAMERA",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "A4:C1:38",
+                    "name":  "Tuya",
+                    "type":  "CAMERA",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "3C:A0:70",
+                    "name":  "Blink",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "70:AD:43",
+                    "name":  "Blink",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "74:13:48",
+                    "name":  "Blink",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "74:AB:93",
+                    "name":  "Blink",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "C8:19:D8",
+                    "name":  "Blink",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "F0:74:C1",
+                    "name":  "Blink",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "D4:2D:C5",
+                    "name":  "i-PRO",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "FC:65:DE",
+                    "name":  "Ring",
+                    "type":  "RING",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "68:37:E9",
+                    "name":  "Ring",
+                    "type":  "RING",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "AC:9F:C3",
+                    "name":  "Ring",
+                    "type":  "RING",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "18:7F:88",
+                    "name":  "Ring",
+                    "type":  "RING",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "34:3E:A4",
+                    "name":  "Ring",
+                    "type":  "RING",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "54:E0:19",
+                    "name":  "Ring",
+                    "type":  "RING",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "5C:47:5E",
+                    "name":  "Ring",
+                    "type":  "RING",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "64:9A:63",
+                    "name":  "Ring",
+                    "type":  "RING",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "90:48:6C",
+                    "name":  "Ring",
+                    "type":  "RING",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "9C:76:13",
+                    "name":  "Ring",
+                    "type":  "RING",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "CC:3B:FB",
+                    "name":  "Ring",
+                    "type":  "RING",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "C4:DB:AD",
+                    "name":  "Ring",
+                    "type":  "RING",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "24:2B:D6",
+                    "name":  "Ring",
+                    "type":  "RING",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "00:B4:63",
+                    "name":  "Ring",
+                    "type":  "RING",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "50:E4:67",
+                    "name":  "Ring",
+                    "type":  "RING",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "E0:A7:00",
+                    "name":  "Verkada",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "70:1A:D5",
+                    "name":  "Avigilon",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "00:40:8C",
+                    "name":  "Axis",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "B8:A4:4F",
+                    "name":  "Axis",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "00:BC:99",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "04:03:12",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "04:EE:CD",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "08:3B:C1",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "08:54:11",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "08:A1:89",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "08:CC:81",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "0C:75:D2",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "10:12:FB",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "18:68:CB",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "18:80:25",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "24:0F:9B",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "24:28:FD",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "24:32:AE",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "24:48:45",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "24:B1:05",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "2C:A5:9C",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "34:09:62",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "3C:1B:F8",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "40:AC:BF",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "40:B5:70",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "44:47:CC",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "44:A6:42",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "48:78:5B",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "4C:1F:86",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "4C:62:DF",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "4C:BD:8F",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "4C:F5:DC",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "50:E5:38",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "54:8C:81",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "54:C4:15",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "58:03:FB",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "58:50:ED",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "5C:34:5B",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "64:DB:8B",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "68:6D:BC",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "74:3F:C2",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "80:48:9F",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "80:7C:62",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "80:BE:AF",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "80:F5:AE",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "84:94:59",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "84:9A:40",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "88:DE:39",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "8C:22:D2",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "8C:E7:48",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "94:E1:AC",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "98:8B:0A",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "98:9D:E5",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "98:DF:82",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "98:F1:12",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "A0:FF:0C",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "A4:14:37",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "A4:29:02",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "A4:4B:D9",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "A4:A4:59",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "A4:D5:C2",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "AC:B9:2F",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "AC:CB:51",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "B0:FF:0D",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "B4:A3:82",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "BC:29:78",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "BC:5E:33",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "BC:9B:5E",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "BC:AD:28",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "BC:BA:C2",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "C0:51:7E",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "C0:6D:ED",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "C4:2F:90",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "C8:A7:02",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "CC:13:F3",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "D4:E8:53",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "DC:07:F8",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "DC:D2:6A",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "E0:BA:AD",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "E0:CA:3C",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "E0:DF:13",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "E4:D5:8B",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "E8:A0:ED",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "EC:A9:71",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "EC:C8:9C",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "F8:4D:FC",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "FC:9F:FD",
+                    "name":  "Hikvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "08:ED:ED",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "14:A7:8B",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "40:12:33",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "24:52:6A",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "30:DD:AA",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "38:AF:29",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "3C:E3:6B",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "3C:EF:8C",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "40:7A:A4",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "4C:11:BF",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "4C:99:E8",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "5C:F5:1A",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "64:FD:29",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "6C:1C:71",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "74:C9:29",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "8C:E9:B4",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "90:02:A9",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "98:F9:CC",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "9C:14:63",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "A0:BD:1D",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "B4:4C:3B",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "BC:32:5F",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "C0:39:5A",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "C4:AA:C4",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "D4:43:0E",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "E0:2E:FE",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "E0:50:8B",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "E4:24:6C",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "F4:B1:C2",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "F8:CE:07",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "FC:5F:49",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "FC:B6:9D",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "20:2C:05",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "A8:CA:87",
+                    "name":  "Dahua",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "14:BA:88",
+                    "name":  "Uniview",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "48:EA:63",
+                    "name":  "Uniview",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "6C:F1:7E",
+                    "name":  "Uniview",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "88:26:3F",
+                    "name":  "Uniview",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "C4:79:05",
+                    "name":  "Uniview",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "3C:DA:6D",
+                    "name":  "Tiandy",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "BC:51:6C",
+                    "name":  "Tiandy",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "E4:E6:6C",
+                    "name":  "Tiandy",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "00:09:18",
+                    "name":  "Hanwha",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "44:B4:23",
+                    "name":  "Hanwha",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "8C:1D:55",
+                    "name":  "Hanwha",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "E4:30:22",
+                    "name":  "Hanwha",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "AC:CC:8E",
+                    "name":  "Axis",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "E8:27:25",
+                    "name":  "Axis",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "00:01:31",
+                    "name":  "Bosch",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "00:04:63",
+                    "name":  "Bosch",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "00:02:D1",
+                    "name":  "Vivotek",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "00:03:C5",
+                    "name":  "Mobotix",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "00:13:E2",
+                    "name":  "GeoVision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "70:B9:BB",
+                    "name":  "Hankvision",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "00:65:1E",
+                    "name":  "Amcrest",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "9C:8E:CD",
+                    "name":  "Amcrest",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "A0:60:32",
+                    "name":  "Amcrest",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "00:1F:54",
+                    "name":  "Lorex",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "BC:51:FE",
+                    "name":  "Swann",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "EC:71:DB",
+                    "name":  "Reolink",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "0C:A6:4C",
+                    "name":  "EZVIZ",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "20:BB:BC",
+                    "name":  "EZVIZ",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "34:C6:DD",
+                    "name":  "EZVIZ",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "38:F2:5D",
+                    "name":  "EZVIZ",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "54:D6:0D",
+                    "name":  "EZVIZ",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "58:8F:CF",
+                    "name":  "EZVIZ",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "64:24:4D",
+                    "name":  "EZVIZ",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "64:F2:FB",
+                    "name":  "EZVIZ",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "78:A6:A0",
+                    "name":  "EZVIZ",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "78:C1:AE",
+                    "name":  "EZVIZ",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "94:EC:13",
+                    "name":  "EZVIZ",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "AC:1C:26",
+                    "name":  "EZVIZ",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "EC:97:E0",
+                    "name":  "EZVIZ",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "F4:70:18",
+                    "name":  "EZVIZ",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "FC:24:22",
+                    "name":  "EZVIZ",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "08:53:B1",
+                    "name":  "EZVIZ",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "58:70:C6",
+                    "name":  "Yi",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "60:7E:A4",
+                    "name":  "Imilab",
+                    "type":  "CAMERA",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "78:DF:72",
+                    "name":  "Imilab",
+                    "type":  "CAMERA",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "94:F8:27",
+                    "name":  "Imilab",
+                    "type":  "CAMERA",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "B4:10:1C",
+                    "name":  "Imilab",
+                    "type":  "CAMERA",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "B8:88:80",
+                    "name":  "Imilab",
+                    "type":  "CAMERA",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "18:B4:30",
+                    "name":  "Nest",
+                    "type":  "CAMERA",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "64:16:66",
+                    "name":  "Nest",
+                    "type":  "CAMERA",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "04:41:69",
+                    "name":  "GoPro",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "04:57:47",
+                    "name":  "GoPro",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "24:74:F7",
+                    "name":  "GoPro",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "AC:04:AA",
+                    "name":  "GoPro",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "D4:32:60",
+                    "name":  "GoPro",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "D4:D9:19",
+                    "name":  "GoPro",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "D8:96:85",
+                    "name":  "GoPro",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "F4:DD:9E",
+                    "name":  "GoPro",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "F0:55:82",
+                    "name":  "Insta360",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "98:A4:0E",
+                    "name":  "Snap",
+                    "type":  "META",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "00:1B:D8",
+                    "name":  "FLIR",
+                    "type":  "CAMERA",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "00:40:7F",
+                    "name":  "FLIR",
+                    "type":  "CAMERA",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "38:47:12",
+                    "name":  "Luxottica",
+                    "type":  "META",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "80:AA:1C",
+                    "name":  "Luxottica",
+                    "type":  "META",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "60:99:D1",
+                    "name":  "Vuzix",
+                    "type":  "META",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "00:25:42",
+                    "name":  "BlackVue",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "44:27:F3",
+                    "name":  "70mai",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "B8:59:C8",
+                    "name":  "70mai",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "00:1F:4F",
+                    "name":  "Thinkware",
+                    "type":  "CAMERA",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "00:16:B2",
+                    "name":  "Lytx",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "2C:42:05",
+                    "name":  "Lytx",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "50:DF:95",
+                    "name":  "Lytx",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "70:E4:6E",
+                    "name":  "Lytx",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "58:A7:48",
+                    "name":  "Lytx",
+                    "type":  "CAMERA",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "FC:DB:21",
+                    "name":  "Samsara",
+                    "type":  "CAMERA",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "28:EA:5B",
+                    "name":  "Samsara",
+                    "type":  "CAMERA",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "98:59:49",
+                    "name":  "Luxottica",
+                    "type":  "META",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "28:E8:88",
+                    "name":  "Rokid",
+                    "type":  "META",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "98:DA:92",
+                    "name":  "Vuzix",
+                    "type":  "META",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "60:60:1F",
+                    "name":  "DJI",
+                    "type":  "DRONE",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "34:D2:62",
+                    "name":  "DJI",
+                    "type":  "DRONE",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "48:1C:B9",
+                    "name":  "DJI",
+                    "type":  "DRONE",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "E4:7A:2C",
+                    "name":  "DJI",
+                    "type":  "DRONE",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "58:B8:58",
+                    "name":  "DJI",
+                    "type":  "DRONE",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "04:A8:5A",
+                    "name":  "DJI",
+                    "type":  "DRONE",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "8C:58:23",
+                    "name":  "DJI",
+                    "type":  "DRONE",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "0C:9A:E6",
+                    "name":  "DJI",
+                    "type":  "DRONE",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "88:29:85",
+                    "name":  "DJI",
+                    "type":  "DRONE",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "4C:43:F6",
+                    "name":  "DJI",
+                    "type":  "DRONE",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "9C:5A:8A",
+                    "name":  "DJI-BW",
+                    "type":  "DRONE",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "EC:72:F7",
+                    "name":  "DJI-BW",
+                    "type":  "DRONE",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "34:91:F0",
+                    "name":  "DJI-BW",
+                    "type":  "DRONE",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "C8:A1:62",
+                    "name":  "DJI-BW",
+                    "type":  "DRONE",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "38:1D:14",
+                    "name":  "Skydio",
+                    "type":  "DRONE",
+                    "conf":  "HIGH"
+                },
+                {
+                    "p":  "90:03:B7",
+                    "name":  "Parrot",
+                    "type":  "DRONE",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "90:3A:E6",
+                    "name":  "Parrot",
+                    "type":  "DRONE",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "A0:14:3D",
+                    "name":  "Parrot",
+                    "type":  "DRONE",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "00:12:1C",
+                    "name":  "Parrot",
+                    "type":  "DRONE",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "00:26:7E",
+                    "name":  "Parrot",
+                    "type":  "DRONE",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "B0:30:C8",
+                    "name":  "Teal",
+                    "type":  "DRONE",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "14:DD:48",
+                    "name":  "ShieldAI",
+                    "type":  "DRONE",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "02:C0:CA",
+                    "name":  "Hak5-LA",
+                    "type":  "HACKER",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "02:13:37",
+                    "name":  "Hak5-LA",
+                    "type":  "HACKER",
+                    "conf":  "LOW"
+                },
+                {
+                    "p":  "00:0E:58",
+                    "name":  "Sonos",
+                    "type":  "LISTENER",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "34:7E:5C",
+                    "name":  "Sonos",
+                    "type":  "LISTENER",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "38:42:0B",
+                    "name":  "Sonos",
+                    "type":  "LISTENER",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "48:A6:B8",
+                    "name":  "Sonos",
+                    "type":  "LISTENER",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "54:2A:1B",
+                    "name":  "Sonos",
+                    "type":  "LISTENER",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "5C:AA:FD",
+                    "name":  "Sonos",
+                    "type":  "LISTENER",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "60:F6:20",
+                    "name":  "Sonos",
+                    "type":  "LISTENER",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "9C:06:CF",
+                    "name":  "PLAUD",
+                    "type":  "LISTENER",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "74:CA:60",
+                    "name":  "Sonos",
+                    "type":  "LISTENER",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "78:28:CA",
+                    "name":  "Sonos",
+                    "type":  "LISTENER",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "80:4A:F2",
+                    "name":  "Sonos",
+                    "type":  "LISTENER",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "94:9F:3E",
+                    "name":  "Sonos",
+                    "type":  "LISTENER",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "B8:E9:37",
+                    "name":  "Sonos",
+                    "type":  "LISTENER",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "C4:38:75",
+                    "name":  "Sonos",
+                    "type":  "LISTENER",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "F0:F6:C1",
+                    "name":  "Sonos",
+                    "type":  "LISTENER",
+                    "conf":  "MED"
+                },
+                {
+                    "p":  "F8:5C:24",
+                    "name":  "Sonos",
+                    "type":  "LISTENER",
+                    "conf":  "MED"
+                }
+            ],
+    "uuid":  [
+                 {
+                     "id":  4353,
+                     "name":  "Skim-SPP",
+                     "type":  "SKIMMER"
+                 },
+                 {
+                     "id":  65261,
+                     "name":  "Tile",
+                     "type":  "TILE"
+                 },
+                 {
+                     "id":  65260,
+                     "name":  "Tile",
+                     "type":  "TILE"
+                 },
+                 {
+                     "id":  64900,
+                     "name":  "Tile",
+                     "type":  "TILE"
+                 },
+                 {
+                     "id":  64641,
+                     "name":  "Axon",
+                     "type":  "AXON"
+                 },
+                 {
+                     "id":  65131,
+                     "name":  "Axon",
+                     "type":  "AXON"
+                 },
+                 {
+                     "id":  65132,
+                     "name":  "Axon",
+                     "type":  "AXON"
+                 },
+                 {
+                     "id":  65207,
+                     "name":  "Meta",
+                     "type":  "META"
+                 },
+                 {
+                     "id":  65208,
+                     "name":  "Meta",
+                     "type":  "META"
+                 },
+                 {
+                     "id":  65093,
+                     "name":  "Snap",
+                     "type":  "META"
+                 },
+                 {
+                     "id":  64690,
+                     "name":  "Tracker",
+                     "type":  "GOOGLE_TAG"
+                 },
+                 {
+                     "id":  65075,
+                     "name":  "Chipolo",
+                     "type":  "GOOGLE_TAG"
+                 },
+                 {
+                     "id":  65125,
+                     "name":  "Chipolo",
+                     "type":  "GOOGLE_TAG"
+                 },
+                 {
+                     "id":  64863,
+                     "name":  "RayBanMeta",
+                     "type":  "META"
+                 },
+                 {
+                     "id":  12544,
+                     "name":  "Raven",
+                     "type":  "RAVEN"
+                 },
+                 {
+                     "id":  12800,
+                     "name":  "Raven",
+                     "type":  "RAVEN"
+                 },
+                 {
+                     "id":  13056,
+                     "name":  "Raven",
+                     "type":  "RAVEN"
+                 },
+                 {
+                     "id":  13312,
+                     "name":  "Raven",
+                     "type":  "RAVEN"
+                 },
+                 {
+                     "id":  13568,
+                     "name":  "Raven",
+                     "type":  "RAVEN"
+                 },
+                 {
+                     "id":  65530,
+                     "name":  "DroneID",
+                     "type":  "DRONE"
+                 },
+                 {
+                     "id":  64858,
+                     "name":  "SmartTag",
+                     "type":  "SAMSUNG_TAG"
+                 },
+                 {
+                     "id":  65194,
+                     "name":  "FindHub",
+                     "type":  "GOOGLE_TAG"
+                 },
+                 {
+                     "id":  12417,
+                     "name":  "Flipper",
+                     "type":  "HACKER"
+                 },
+                 {
+                     "id":  12418,
+                     "name":  "Flipper",
+                     "type":  "HACKER"
+                 },
+                 {
+                     "id":  12419,
+                     "name":  "Flipper",
+                     "type":  "HACKER"
+                 },
+                 {
+                     "id":  65031,
+                     "name":  "Sonos",
+                     "type":  "LISTENER"
+                 },
+                 {
+                     "id":  64826,
+                     "name":  "Verkada",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "id":  64827,
+                     "name":  "Verkada",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "id":  64556,
+                     "name":  "Verkada",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "id":  65190,
+                     "name":  "GoPro",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "id":  65189,
+                     "name":  "GoPro",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "id":  64557,
+                     "name":  "Insta360",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "id":  64558,
+                     "name":  "Insta360",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "id":  64559,
+                     "name":  "Insta360",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "id":  64560,
+                     "name":  "Insta360",
+                     "type":  "CAMERA"
+                 }
+             ],
+    "names":  [
+                  {
+                      "name":  "HC-03",
+                      "type":  "SKIMMER"
+                  },
+                  {
+                      "name":  "HC-05",
+                      "type":  "SKIMMER"
+                  },
+                  {
+                      "name":  "HC-06",
+                      "type":  "SKIMMER"
+                  },
+                  {
+                      "name":  "RN42",
+                      "type":  "SKIMMER"
+                  },
+                  {
+                      "name":  "BT04-A",
+                      "type":  "SKIMMER"
+                  },
+                  {
+                      "name":  "Flock_Setup",
+                      "type":  "FLOCK"
+                  },
+                  {
+                      "name":  "FS Ext Battery",
+                      "type":  "FLOCK"
+                  }
+              ],
+    "ssid":  [
+                 {
+                     "prefix":  "AB2-",
+                     "name":  "Axon-Body2",
+                     "type":  "AXON"
+                 },
+                 {
+                     "prefix":  "AB3-",
+                     "name":  "Axon-Body3",
+                     "type":  "AXON"
+                 },
+                 {
+                     "prefix":  "AB4-",
+                     "name":  "Axon-Body4",
+                     "type":  "AXON"
+                 },
+                 {
+                     "prefix":  "AXON-",
+                     "name":  "Axon-Field",
+                     "type":  "AXON"
+                 },
+                 {
+                     "prefix":  "flock-",
+                     "name":  "Flock-Setup",
+                     "type":  "FLOCK"
+                 },
+                 {
+                     "prefix":  "Flock Camera",
+                     "name":  "Flock-Cam",
+                     "type":  "FLOCK"
+                 },
+                 {
+                     "prefix":  "Pineapple_",
+                     "name":  "Pineapple",
+                     "type":  "HACKER"
+                 },
+                 {
+                     "prefix":  "pwned",
+                     "name":  "Deauther",
+                     "type":  "HACKER"
+                 },
+                 {
+                     "prefix":  "VIOFO_",
+                     "name":  "Viofo",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "prefix":  "VIOFO-",
+                     "name":  "Viofo",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "prefix":  "BlackVue",
+                     "name":  "BlackVue",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "prefix":  "70mai_",
+                     "name":  "70mai",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "prefix":  "thinkware",
+                     "name":  "Thinkware",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "prefix":  "NEXTBASE ",
+                     "name":  "Nextbase",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "prefix":  "ROVE_R",
+                     "name":  "Rove",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "prefix":  "REDTIGER_",
+                     "name":  "Redtiger",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "prefix":  "AuxCamera_",
+                     "name":  "Lytx",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "prefix":  "DGK-",
+                     "name":  "HDWifiCam",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "prefix":  "ACCQ-",
+                     "name":  "LookCam",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "prefix":  "BCCQ-",
+                     "name":  "LookCam",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "prefix":  "XCCQ-",
+                     "name":  "LookCam",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "prefix":  "HCAM-",
+                     "name":  "TinyCam",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "prefix":  "CLOUDCAM_",
+                     "name":  "YCC365",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "prefix":  "MEYE_",
+                     "name":  "Sricam",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "prefix":  "GW_IPC",
+                     "name":  "Yoosee",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "prefix":  "IPC_AP_",
+                     "name":  "Zosi",
+                     "type":  "CAMERA"
+                 },
+                 {
+                     "prefix":  "GoogleHome",
+                     "name":  "Google speaker",
+                     "type":  "LISTENER"
+                 }
+             ],
+    "mfg":  [
+                {
+                    "id":  76,
+                    "name":  "Apple",
+                    "type":  "AIRTAG"
+                },
+                {
+                    "id":  2504,
+                    "name":  "XUNTONG",
+                    "type":  "FLOCK"
+                },
+                {
+                    "id":  427,
+                    "name":  "Meta",
+                    "type":  "META"
+                },
+                {
+                    "id":  3411,
+                    "name":  "Luxottica",
+                    "type":  "META"
+                },
+                {
+                    "id":  962,
+                    "name":  "Snap",
+                    "type":  "META"
+                },
+                {
+                    "id":  1548,
+                    "name":  "Vuzix",
+                    "type":  "META"
+                },
+                {
+                    "id":  845,
+                    "name":  "Axon",
+                    "type":  "AXON"
+                },
+                {
+                    "id":  3097,
+                    "name":  "Arlo",
+                    "type":  "CAMERA"
+                },
+                {
+                    "id":  3621,
+                    "name":  "Hikvision",
+                    "type":  "CAMERA"
+                },
+                {
+                    "id":  1441,
+                    "name":  "Yi",
+                    "type":  "CAMERA"
+                },
+                {
+                    "id":  754,
+                    "name":  "GoPro",
+                    "type":  "CAMERA"
+                },
+                {
+                    "id":  3419,
+                    "name":  "Axis",
+                    "type":  "CAMERA"
+                },
+                {
+                    "id":  4311,
+                    "name":  "Insta360",
+                    "type":  "CAMERA"
+                },
+                {
+                    "id":  2243,
+                    "name":  "Chipolo",
+                    "type":  "GOOGLE_TAG"
+                },
+                {
+                    "id":  1447,
+                    "name":  "Sonos",
+                    "type":  "LISTENER"
+                },
+                {
+                    "id":  4018,
+                    "name":  "PLAUD",
+                    "type":  "LISTENER"
+                }
+            ]
+}
