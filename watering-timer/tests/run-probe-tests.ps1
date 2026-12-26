@@ -16,7 +16,7 @@ foreach ($c in @(@(1,0,0,$true), @(15,3300,100,$true), @(3,1500,255,$true), @(0,
   Assert-Equal "valid $($c[0]) $($c[1]) $($c[2])" ([Probes]::probeReportValid($c[0], $c[1], $c[2])) $c[3]
 }
 
-# now, readAt: one missed 20-minute report is fine, two are not
+# now, readAt: good for 50 minutes
 foreach ($c in @(@(100,-1,$false), @(100,100,$true), @(2500,100,$true), @(3100,100,$true), @(3101,100,$false),
                  @(3700,100,$false), @(100,101,$false), @(2000000000,100,$false))) {
   Assert-Equal "fresh now $($c[0]) read $($c[1])" ([Probes]::probeFresh($c[0], $c[1])) $c[2]

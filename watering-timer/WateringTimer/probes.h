@@ -3,8 +3,9 @@
 // Keep this file to plain int/bool functions: tests/run-probe-tests.ps1 compiles it on a PC.
 // All times are seconds since the timer started.
 
-// Landmarks report every minute, or every 20 minutes while saving their battery. A reading
-// may be this old, so one missed report is fine and two in a row are not.
+// Landmarks report every minute while they are on. On a low battery they sleep for 20 minutes at
+// a time, or 30 when it is very low. A reading may be this old: longer than either gap, but a
+// Landmark that misses a whole turn stops counting until it is back.
 static inline int probeStaleSec() { return 3000; }
 
 // Is a report believable? battery: percent, or 255 when no battery is fitted.

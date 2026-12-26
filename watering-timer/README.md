@@ -249,8 +249,8 @@ version) instead of a wired probe.
 - **No reading for 50 minutes counts as no probe:** the zone does not water by moisture, and a pulse that is running stops.
   After the timer restarts, the zone waits for a new reading.
 - After each pulse, the zone also waits for a reading taken after the "then wait" time. With a Landmark that is saving
-  its battery, that can add up to 20 minutes.
-- For the same reason, "Skip unless dry" may notice Stop % up to 20 minutes late. The set time's own length still ends it.
+  its battery, that can add up to 30 minutes.
+- For the same reason, "Skip unless dry" may notice Stop % up to 30 minutes late. The set time's own length still ends it.
 - Two Landmarks with the same number: the timer keeps the first and refuses the other until the first goes quiet.
 - The page shows each Landmark's last report and battery. The daily limit, drought rules and 4-hour shutoff work as before.
 
