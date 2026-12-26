@@ -41,7 +41,7 @@ if [ "$SRC" != "$DEST" ]; then
     for f in "$SRC"/*; do
         name="$(basename "$f")"
         case "$name" in
-            pip-settings.json|pip-places.json|guard-baseline.json|guard.json|pip-jokes-told.json|pip-gas-prices.json|pip-phone.json|pip-desktop.json|pip-friends.json|pip-desktop.log|net-state.txt|growl.wav|stories) continue ;;
+            pip-settings.json|pip-places.json|guard-baseline.json|guard.json|pip-jokes-told.json|pip-gas-prices.json|pip-phone.json|pip-desktop.json|pip-friends.json|pip-desktop.log|pip-gadgets-seen.json|pip-house.json|pip-phone-gadgets.json|net-state.txt|growl.wav|stories) continue ;;
         esac
         cp -R "$f" "$DEST/"
     done

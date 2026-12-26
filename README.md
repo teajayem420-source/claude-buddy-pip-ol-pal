@@ -263,6 +263,10 @@ every 2 minutes while Guard is on. Where to find it:
   Watch         press BOOT for its list; the AMOLED 2.06 also has a radar
 Pip keeps this hour-long list only on that device (pip-gadgets-seen.json on a computer).
 
+Phone as a house listener (Android app 1.9, Windows Pip): Gadgets > Link to my PC, then enter the address and code
+from Pip's menu > Phone link. While the app is open on that Wi-Fi, the phone sends your PC the gadgets it heard in the
+last hour, with their addresses. The PC keeps them in pip-phone-gadgets.json; the house list has no addresses in it.
+
 DICE GAMES (in Games; on Windows: Games -> Dice, Letters, Magic, Yacht & 10,000..., which opens in your browser)
   Dice      Tap d4, d6, d8, d10, d12, d20 or d100 to fill the tray (up to 6, any mix), add or take away a
             number, and roll. Pip cheers a natural 20.
