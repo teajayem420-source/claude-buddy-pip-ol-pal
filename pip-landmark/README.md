@@ -90,7 +90,6 @@ Solar wiring: panel + → switch → INA219 VIN+ → VIN- → charger +.
 
 ## Known problems
 
-- **Pico W motion detection stops after about 6 days of non-stop running.** The board's millisecond counter wraps around, so the warm-up check starts ignoring motion for about 6 days at a time. Restarting the board clears it for another 6 days. Not fixed yet.
 - Guarding needs solar power. On soil power, the Pico W is off between short Bluetooth bursts and will miss motion.
 - The battery percentage is an estimate for a 3.7 V lithium-ion cell. Other battery types will read wrong.
 

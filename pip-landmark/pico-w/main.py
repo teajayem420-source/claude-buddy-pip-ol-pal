@@ -137,6 +137,9 @@ def advertise(battery, soil, motion, solar):
 
 
 def send_alert(text):
+    if "change-me" in ALERT_URL:
+        print("Alert not sent: choose your own ALERT_URL topic first")
+        return False
     try:
         reply = requests.post(ALERT_URL, data=text, timeout=10)
         ok = 200 <= reply.status_code < 300
@@ -147,8 +150,22 @@ def send_alert(text):
         return False
 
 
+last_ticks = time.ticks_ms()
+uptime = 0
+
+
+def uptime_ms():
+    # ticks_ms() starts over every 12 days, so add up the small steps instead.
+    # The main loop calls this many times a second, so no step is ever missed.
+    global last_ticks, uptime
+    ticks = time.ticks_ms()
+    uptime += time.ticks_diff(ticks, last_ticks)
+    last_ticks = ticks
+    return uptime
+
+
 def seconds_since(moment):
-    return time.ticks_diff(time.ticks_ms(), moment) // 1000
+    return (uptime_ms() - moment) // 1000
 
 
 ble.active(True)
@@ -160,7 +177,7 @@ time.sleep(3)
 arm_clock()
 time.sleep(1)
 
-started = time.ticks_ms()
+started = uptime_ms()
 pir.irq(trigger=Pin.IRQ_RISING, handler=on_motion)
 
 full_power = False
@@ -184,7 +201,7 @@ while True:
     if motion_seen:
         motion_seen = False
         if seconds_since(started) > PIR_WARMUP_S:
-            last_motion = time.ticks_ms()
+            last_motion = uptime_ms()
             alert_waiting = True
             last_advert = None          # update Bluetooth straight away
     if last_motion is not None and seconds_since(last_motion) > MOTION_HOLD_S:
@@ -215,7 +232,7 @@ while True:
             print("WiFi and extender:", "on" if full_power else "off")
 
         advertise(battery, soil, last_motion is not None, solar)
-        last_advert = time.ticks_ms()
+        last_advert = uptime_ms()
         print("Battery", battery, "% soil", soil, "% motion",
               last_motion is not None, "solar", solar, "mA")
 
@@ -223,15 +240,15 @@ while True:
         if not wlan.isconnected():
             if last_connect is None or seconds_since(last_connect) >= 30:
                 wlan.connect(WIFI_NAME, WIFI_PASSWORD)
-                last_connect = time.ticks_ms()
+                last_connect = uptime_ms()
         elif alert_waiting and (last_alert is None
                                 or seconds_since(last_alert) >= ALERT_GAP_S):
             if send_alert("Pip-Landmark: motion detected"):
                 alert_waiting = False
-            last_alert = time.ticks_ms()
+            last_alert = uptime_ms()
         elif last_sync is None or seconds_since(last_sync) >= sync_gap_s:
             # Once a day, or every 10 minutes until it works
             sync_gap_s = 86400 if set_clock() else 600
-            last_sync = time.ticks_ms()
+            last_sync = uptime_ms()
 
     time.sleep_ms(50)

@@ -91,6 +91,10 @@ void updateBluetooth(int battery, int soil, float solar) {
 }
 
 bool sendAlert(const char *text) {
+  if (strstr(ALERT_TOPIC, "change-me")) {
+    Serial.println("Alert not sent: choose your own ALERT_TOPIC first");
+    return false;
+  }
   WiFiSSLClient client;
   if (!client.connect("ntfy.sh", 443)) return false;
   client.print("POST /"); client.print(ALERT_TOPIC); client.println(" HTTP/1.1");
