@@ -13,6 +13,7 @@ Everything is here, one folder each. Every folder has its own README, except `bu
 | [`home-hub`](home-hub) | One web page for the thermostat and watering timer, with Pip on it |
 | [`esp32-thermostat-3zone`](esp32-thermostat-3zone) | Thermostat for up to 3 zones, with a printable case |
 | [`watering-timer`](watering-timer) | Four-zone watering timer that uses soil moisture, with a printable case |
+| [`pip-repeater`](pip-repeater) | Plug-in board that carries the Wi-Fi further for the timer and listens for gadgets |
 | [`pip-landmark`](pip-landmark) | Outdoor motion guard and WiFi extender controller |
 | [`pip-speaker`](pip-speaker) | ESP32 boards in your speakers that estimate where nearby Bluetooth gadgets are |
 | [`bt-surround`](bt-surround) | Raspberry Pi box that plays surround sound on ordinary Bluetooth speakers |
