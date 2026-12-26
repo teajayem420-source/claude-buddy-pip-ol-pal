@@ -1215,8 +1215,8 @@ async function showGadgets(scanning) {
   h += '<p>' + (scanning ? '<b>Listening...</b> ' : '') + (list.length ? '<b>' + here.length + '</b> heard just now' + (list.length > here.length ? ', ' + (list.length - here.length) + ' earlier in the last hour' : '') : 'No gadgets heard in the last hour.') +
     '<br><span class="muted">Heard by ' + where + (r.checked ? ', last listened ' + esc(ago(r.checked)) : '') + '</span></p>';
   list.forEach(g => {
-    const tags = (g.quiet ? '<span class="tag">' + esc(g.quiet) + '</span>' : '') + (!g.quiet && g.known === false ? '<span class="tag new">new</span>' : '') + (g.known ? '<span class="tag">known</span>' : '');
-    h += '<div class="gd' + (g.now ? '' : ' gone') + '" style="--c:' + (GADGET_COLOR[g.type] || '#8fb3a4') + '"><div class="gm"><b>' + esc(g.label || g.type) + tags + '</b><span>' + esc(g.what || '') + ' &middot; ' + esc(g.via || '') + '</span><br>' +
+    const tags = (g.quiet ? '<span class="tag">' + esc(g.quiet) + '</span>' : '') + (!g.quiet && g.known === false ? '<span class="tag new">new</span>' : '') + (g.known ? '<span class="tag">known</span>' : '') + (g.maybe ? '<span class="tag">maybe: ' + esc(g.maybe) + '</span>' : '');
+    h += '<div class="gd' + (g.now ? '' : ' gone') + '" style="--c:' + (GADGET_COLOR[g.type] || '#8fb3a4') + '"><div class="gm"><b>' + esc(g.label || g.type) + tags + '</b><span>' + esc(g.what || '') + ' &middot; ' + esc(g.via || '') + (g.ip ? ' &middot; ' + esc(g.ip) : '') + '</span><br>' +
       '<span>' + (g.now ? 'Last broadcast ' : 'Not heard since ') + esc(ago(g.last)) + '</span></div><div class="gs">' + signalBars(g.rssi) + '<br>' + (g.rssi == null ? '?' : g.rssi + ' dBm') + '</div></div>';
   });
   h += listenHtml();
