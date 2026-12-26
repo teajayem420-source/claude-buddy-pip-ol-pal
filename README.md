@@ -3,6 +3,10 @@
 A pixel-art cloud for your desktop, the Claude Code status line, Android, iPhone and an ESP32 watch.
 By teajayem420-source and Claude, with gadget signatures from [SquachWatch-CYD](https://github.com/skizzophrenic/SquachWatch-CYD) by skizzophrenic. See **Credits and licence** at the end.
 
+**Other Pip projects:**
+- [Pip speaker](https://github.com/teajayem420-source/pip-speaker): ESP32 boards in your speakers that estimate where nearby Bluetooth gadgets are.
+- [Pip-Landmark](https://github.com/teajayem420-source/pip-landmark): an outdoor motion guard and WiFi extender controller.
+
 ```text
 PIP - the little cloud buddy
 ============================
